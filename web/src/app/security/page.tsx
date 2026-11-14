@@ -15,112 +15,122 @@ export default async function SecurityPage() {
           <span
             style={{
               display: 'inline-block', width: 8, height: 8, borderRadius: '50%',
-              background: 'var(--success)', animation: 'pulse 2s infinite',
+              background: '#059669', animation: 'live-pulse 2s infinite',
             }}
           />
-          <p style={{ margin: 0, fontFamily: 'ui-monospace, monospace', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--blue)' }}>
+          <p style={{ margin: 0, fontFamily: 'ui-monospace, monospace', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#0052FF', fontWeight: 600 }}>
             Verification · Invariants · Rules Compliance
           </p>
         </div>
-        <h1 id="security-heading" style={{ margin: '6px 0 0', fontSize: 'clamp(1.4rem, 3vw, 1.75rem)', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text)' }}>
+        <h1 id="security-heading" style={{ margin: '6px 0 0', fontSize: 'clamp(1.4rem, 3vw, 1.85rem)', fontWeight: 700, letterSpacing: '-0.025em', color: '#0A0B0D' }}>
           Audit Proofs, Formal Invariants &amp; Disclosures
         </h1>
-        <p className="sg-muted" style={{ marginTop: 6, fontSize: '13px', maxWidth: '48rem' }}>
+        <p className="sg-muted" style={{ marginTop: 6, fontSize: '14px', maxWidth: '48rem', color: '#475569' }}>
           Immutable, non-upgradeable, zero-owner, zero-fee contract design verified across Foundry fuzzing (150,000 runs),
           Base Cobalt Mainnet fork replays, Chainlink Automation adapters, and Slither static analysis.
         </p>
       </section>
 
       {/* Top 4 Audit KPI Cards */}
-      <div style={{ display: 'grid', gap: '16px', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
+      <div style={{ display: 'grid', gap: '16px', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
         {/* 42 Tests */}
-        <div className="sg-card" style={{ padding: '16px', borderLeft: '3px solid var(--success)' }}>
-          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', fontWeight: 500 }}>Unit &amp; Invariant Suite</p>
-          <p style={{ margin: '6px 0 0', display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '17px', fontWeight: 700, color: 'var(--success)' }}>
+        <div className="sg-card" style={{ padding: '18px 20px', borderLeft: '4px solid #059669' }}>
+          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#64748B', fontWeight: 600 }}>Unit &amp; Invariant Suite</p>
+          <p style={{ margin: '6px 0 0', display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '18px', fontWeight: 700, color: '#059669' }}>
             <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span>42 Tests Passing (100%)</span>
           </p>
-          <p className="sg-muted" style={{ marginTop: '8px', fontSize: '12px' }}>32 Unit + 3 Invariant (150k calls) + 7 Integration</p>
+          <p className="sg-muted" style={{ marginTop: '8px', fontSize: '12px', color: '#475569' }}>32 Unit + 3 Invariant (150k calls) + 7 Integration</p>
         </div>
 
         {/* Fork tests */}
-        <div className="sg-card" style={{ padding: '16px', borderLeft: '3px solid var(--success)' }}>
-          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', fontWeight: 500 }}>Base Cobalt Fork Replay</p>
-          <p style={{ margin: '6px 0 0', display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '17px', fontWeight: 700, color: 'var(--success)' }}>
+        <div className="sg-card" style={{ padding: '18px 20px', borderLeft: '4px solid #059669' }}>
+          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#64748B', fontWeight: 600 }}>Base Cobalt Fork Replay</p>
+          <p style={{ margin: '6px 0 0', display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '18px', fontWeight: 700, color: '#059669' }}>
             <ShieldCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span>2/2 Fork Tests Passing</span>
           </p>
-          <p className="sg-muted" style={{ marginTop: '8px', fontSize: '12px' }}>HF 1.2642 -&gt; 1.4500 exact repay &amp; 1-click revoke</p>
+          <p className="sg-muted" style={{ marginTop: '8px', fontSize: '12px', color: '#475569' }}>HF 1.2642 -&gt; 1.4500 exact repay &amp; 1-click revoke</p>
         </div>
 
         {/* Slither */}
-        <div className="sg-card" style={{ padding: '16px', borderLeft: '3px solid var(--success)' }}>
-          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', fontWeight: 500 }}>Slither Static Analysis</p>
-          <p style={{ margin: '6px 0 0', display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '17px', fontWeight: 700, color: 'var(--success)' }}>
+        <div className="sg-card" style={{ padding: '18px 20px', borderLeft: '4px solid #059669' }}>
+          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#64748B', fontWeight: 600 }}>Slither Static Analysis</p>
+          <p style={{ margin: '6px 0 0', display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '18px', fontWeight: 700, color: '#059669' }}>
             <FileCheck2 className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span>0 Open High / Med</span>
           </p>
-          <p className="sg-muted" style={{ marginTop: '8px', fontSize: '12px' }}>Strict audit triage logged in <code>docs/slither-report.txt</code></p>
+          <p className="sg-muted" style={{ marginTop: '8px', fontSize: '12px', color: '#475569' }}>Strict audit triage logged in <code>docs/slither-report.txt</code></p>
         </div>
 
         {/* Invariants */}
-        <div className="sg-card" style={{ padding: '16px', borderLeft: '3px solid var(--blue)' }}>
-          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', fontWeight: 500 }}>INV-1 / INV-2 Formal Status</p>
-          <p style={{ margin: '6px 0 0', display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '17px', fontWeight: 700, color: 'var(--blue)' }}>
-            <Lock className="h-5 w-5 shrink-0" aria-hidden="true" />
+        <div className="sg-card" style={{ padding: '18px 20px', borderLeft: '4px solid #0052FF' }}>
+          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#64748B', fontWeight: 600 }}>INV-1 / INV-2 Formal Status</p>
+          <p style={{ margin: '6px 0 0', display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '18px', fontWeight: 700, color: '#0052FF' }}>
+            <Lock className="h-5 w-5 shrink-0" style={{ color: '#0052FF' }} aria-hidden="true" />
             <span>0 USDC / 0 ALLOW</span>
           </p>
-          <p className="sg-muted" style={{ marginTop: '8px', fontSize: '12px' }}>Strict mathematical invariant holds on every call</p>
+          <p className="sg-muted" style={{ marginTop: '8px', fontSize: '12px', color: '#475569' }}>Strict mathematical invariant holds on every call</p>
         </div>
       </div>
 
       {/* 4 Cryptographic Invariant Shield Cards */}
       <section aria-labelledby="invariants-heading" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        <h2 id="invariants-heading" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>
+        <h2 id="invariants-heading" style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0A0B0D' }}>
           Formal Mathematical Invariants (INV-1 through INV-4)
         </h2>
-        <div style={{ display: 'grid', gap: '14px', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
+        <div style={{ display: 'grid', gap: '14px', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
           {[
             {
               label: 'INV-1: ZERO CUSTODY',
               code: 'balanceOf(this) == 0',
               desc: 'ShadowGuard never holds user funds before, during, or after execution. Any residual token triggers a revert.',
-              color: 'var(--success)',
+              color: '#059669',
+              bg: '#ECFDF5',
+              border: '#A7F3D0',
             },
             {
               label: 'INV-2: ZERO ALLOWANCE',
               code: 'allowance(this, spoke) == 0',
               desc: 'Persistent allowance to external protocols is strictly 0 at function boundaries, preventing drain vectors.',
-              color: 'var(--success)',
+              color: '#059669',
+              bg: '#ECFDF5',
+              border: '#A7F3D0',
             },
             {
               label: 'INV-3: EXACT REPAYMENT',
               code: 'repayAmount == neededUsdc',
               desc: "Onchain spoke math solves for exact debt needed to reach `targetHf`. Never over-repays or under-repays.",
-              color: 'var(--blue)',
+              color: '#0052FF',
+              bg: '#EBF2FF',
+              border: '#BFDBFE',
             },
             {
               label: 'INV-4: UNCONDITIONAL REVOKE',
               code: 'revokeAuthorization(user)',
               desc: 'Borrower retains unilateral 1-click power to revoke GIVER authorization anytime with zero timelock delay.',
-              color: 'var(--text-secondary)',
+              color: '#475569',
+              bg: '#F8FAFC',
+              border: '#E2E8F0',
             },
-          ].map(({ label, code, desc, color }) => (
-            <div key={label} className="sg-card" style={{ padding: '16px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                <Shield className="h-4 w-4 shrink-0" style={{ color }} />
+          ].map(({ label, code, desc, color, bg, border }) => (
+            <div key={label} className="sg-card" style={{ padding: '18px 20px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+                <span style={{ display: 'inline-flex', padding: '6px', borderRadius: '6px', background: bg, border: `1px solid ${border}` }}>
+                  <Shield className="h-4 w-4 shrink-0" style={{ color }} />
+                </span>
                 <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '11px', fontWeight: 700, color, textTransform: 'uppercase' }}>{label}</span>
               </div>
-              <p style={{ margin: '0 0 8px', fontFamily: 'ui-monospace, monospace', fontSize: '12px', fontWeight: 600, color: 'var(--text)' }}>{code}</p>
-              <p className="sg-muted" style={{ margin: 0, fontSize: '12px', lineHeight: 1.6 }}>{desc}</p>
+              <p style={{ margin: '0 0 8px', fontFamily: 'ui-monospace, monospace', fontSize: '13px', fontWeight: 700, color: '#0A0B0D' }}>{code}</p>
+              <p className="sg-muted" style={{ margin: 0, fontSize: '12px', lineHeight: 1.6, color: '#475569' }}>{desc}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Verified Dependencies Table */}
-      <section aria-labelledby="deps-heading" className="sg-card" style={{ padding: '20px' }}>
-        <h2 id="deps-heading" style={{ margin: '0 0 12px', fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>
+      <section aria-labelledby="deps-heading" className="sg-card" style={{ padding: '22px' }}>
+        <h2 id="deps-heading" style={{ margin: '0 0 14px', fontSize: '16px', fontWeight: 700, color: '#0A0B0D' }}>
           Verified Base Mainnet (<code>8453</code>) Protocol Architecture &amp; Contracts
         </h2>
         <div className="sg-table-wrap">
@@ -136,11 +146,11 @@ export default async function SecurityPage() {
             </thead>
             <tbody>
               <tr>
-                <td style={{ fontWeight: 600, color: 'var(--text)', fontFamily: 'ui-sans-serif, sans-serif' }}>ShadowGuard.sol</td>
-                <td style={{ fontFamily: 'ui-monospace, monospace', fontSize: '11px', color: 'var(--blue)' }}>{status.guardAddress || '0x628469Fe59d04268e30b6Febe7CE3d790dF3Cbe5 (Standby)'}</td>
-                <td style={{ fontFamily: 'ui-sans-serif, sans-serif', fontSize: '12px' }}>Core non-custodial guardrail enforcing <code>INV-1..INV-4</code></td>
+                <td style={{ fontWeight: 700, color: '#0A0B0D' }}>ShadowGuard.sol</td>
+                <td style={{ fontFamily: 'ui-monospace, monospace', fontSize: '12px', color: '#0052FF', fontWeight: 600 }}>{status.guardAddress || '0x628469Fe59d04268e30b6Febe7CE3d790dF3Cbe5 (Standby)'}</td>
+                <td style={{ fontSize: '12px', color: '#475569' }}>Core non-custodial guardrail enforcing <code>INV-1..INV-4</code></td>
                 <td>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', borderRadius: '4px', background: 'var(--blue-muted)', padding: '3px 8px', fontSize: '11px', color: 'var(--blue)' }}>
+                  <span className="pill pill-blue">
                     <CheckCircle2 className="h-3 w-3" />
                     Verified
                   </span>
@@ -167,15 +177,15 @@ export default async function SecurityPage() {
                 },
               ].map(({ name, addr, role, link }) => (
                 <tr key={name}>
-                  <td style={{ fontWeight: 600, color: 'var(--text)', fontFamily: 'ui-sans-serif, sans-serif' }}>{name}</td>
-                  <td style={{ fontFamily: 'ui-monospace, monospace', fontSize: '11px', color: 'var(--text-secondary)' }}>{addr}</td>
-                  <td style={{ fontFamily: 'ui-sans-serif, sans-serif', fontSize: '12px' }}>{role}</td>
+                  <td style={{ fontWeight: 700, color: '#0A0B0D' }}>{name}</td>
+                  <td style={{ fontFamily: 'ui-monospace, monospace', fontSize: '12px', color: '#475569' }}>{addr}</td>
+                  <td style={{ fontSize: '12px', color: '#475569' }}>{role}</td>
                   <td>
                     <a
                       href={link}
                       target="_blank"
                       rel="noreferrer"
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--blue)', fontSize: '12px', textDecoration: 'none' }}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#0052FF', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}
                     >
                       Basescan
                       <ExternalLink className="h-3 w-3" />
@@ -201,11 +211,11 @@ export default async function SecurityPage() {
                 },
               ].map(({ name, addr, role }) => (
                 <tr key={name}>
-                  <td style={{ fontWeight: 600, color: 'var(--text)', fontFamily: 'ui-sans-serif, sans-serif' }}>{name}</td>
-                  <td style={{ fontFamily: 'ui-monospace, monospace', fontSize: '11px', color: 'var(--text-muted)' }}>{addr}</td>
-                  <td style={{ fontFamily: 'ui-sans-serif, sans-serif', fontSize: '12px' }}>{role}</td>
+                  <td style={{ fontWeight: 700, color: '#0A0B0D' }}>{name}</td>
+                  <td style={{ fontFamily: 'ui-monospace, monospace', fontSize: '12px', color: '#64748B' }}>{addr}</td>
+                  <td style={{ fontSize: '12px', color: '#475569' }}>{role}</td>
                   <td>
-                    <span style={{ borderRadius: '4px', background: 'rgba(0,200,5,0.1)', padding: '3px 8px', fontSize: '11px', color: 'var(--success)', fontFamily: 'ui-sans-serif, sans-serif' }}>Unit Tested</span>
+                    <span className="pill pill-green">Unit Tested</span>
                   </td>
                 </tr>
               ))}
@@ -215,10 +225,10 @@ export default async function SecurityPage() {
       </section>
 
       {/* §6.2 Prior Work Disclosure */}
-      <section aria-labelledby="prior-heading" className="sg-card" style={{ padding: '20px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-          <Scale className="h-5 w-5" style={{ color: 'var(--blue)' }} aria-hidden="true" />
-          <h2 id="prior-heading" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>
+      <section aria-labelledby="prior-heading" className="sg-card" style={{ padding: '22px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
+          <Scale className="h-5 w-5" style={{ color: '#0052FF' }} aria-hidden="true" />
+          <h2 id="prior-heading" style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0A0B0D' }}>
             Base StocksMaxxing §6.2 Prior-Work Boundary Disclosure
           </h2>
         </div>
@@ -234,18 +244,18 @@ export default async function SecurityPage() {
             </thead>
             <tbody>
               <tr>
-                <td style={{ fontWeight: 600, color: 'var(--text-secondary)', fontFamily: 'ui-sans-serif, sans-serif' }}>Prior Concept (Pre-Contest)</td>
-                <td style={{ fontFamily: 'ui-monospace, monospace', fontSize: '11px', color: 'var(--text-muted)' }}>sharath2525/PositionLayer (Solana)</td>
-                <td style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                <td style={{ fontWeight: 700, color: '#475569' }}>Prior Concept (Pre-Contest)</td>
+                <td style={{ fontFamily: 'ui-monospace, monospace', fontSize: '12px', color: '#64748B' }}>sharath2525/PositionLayer (Solana)</td>
+                <td style={{ fontSize: '12px', color: '#64748B' }}>
                   Conceptual cross-protocol risk visibility inspiration only. Zero Solana code reused in ShadowGuard.
                 </td>
               </tr>
               <tr>
-                <td style={{ fontWeight: 600, color: 'var(--success)', fontFamily: 'ui-sans-serif, sans-serif' }}>100% Net-New Nov 5–Dec 5 Base Work</td>
-                <td style={{ fontFamily: 'ui-monospace, monospace', fontSize: '11px', color: 'var(--text)' }}>
+                <td style={{ fontWeight: 700, color: '#059669' }}>100% Net-New Nov 5–Dec 5 Base Work</td>
+                <td style={{ fontFamily: 'ui-monospace, monospace', fontSize: '12px', color: '#0A0B0D', fontWeight: 600 }}>
                   foundry/src/ShadowGuard*.sol, tests, scripts/gate0–3, worker/, web/, ERC-8021 &amp; 451 Geo-Gate
                 </td>
-                <td style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                <td style={{ fontSize: '12px', color: '#475569' }}>
                   Authored specifically for Base (8453), Aave V4 <code>MAG7_SPOKE</code> + <code>GIVER_POSITION_MANAGER</code>, B20 <code>ERC-8056</code>{' '}
                   feeds, and Coinbase <code>ox/erc8021</code> attribution during StocksMaxxing Season.
                 </td>
@@ -256,28 +266,28 @@ export default async function SecurityPage() {
       </section>
 
       {/* §6.6 & §6.7 Compliance & Privacy */}
-      <section aria-labelledby="legal-heading" className="sg-card" style={{ padding: '20px', fontSize: '13px', lineHeight: 1.7 }}>
-        <h2 id="legal-heading" style={{ margin: '0 0 10px', fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>
+      <section aria-labelledby="legal-heading" className="sg-card" style={{ padding: '22px', fontSize: '13px', lineHeight: 1.7 }}>
+        <h2 id="legal-heading" style={{ margin: '0 0 12px', fontSize: '16px', fontWeight: 700, color: '#0A0B0D' }}>
           §6.6 / §6.7 Legal, Geo-Blocking &amp; Privacy Controls
         </h2>
-        <ul className="sg-muted" style={{ margin: 0, paddingLeft: '20px', listStyle: 'disc' }}>
+        <ul style={{ margin: 0, paddingLeft: '20px', listStyle: 'disc', color: '#475569' }}>
           <li style={{ marginBottom: '8px' }}>
-            <strong style={{ color: 'var(--text)' }}>No US Stock Trading (<code>§6.6</code>):</strong> ShadowGuard executes exclusively USDC debt repayments via
+            <strong style={{ color: '#0A0B0D' }}>No US Stock Trading (<code>§6.6</code>):</strong> ShadowGuard executes exclusively USDC debt repayments via
             Aave V4 <code>GIVER_POSITION_MANAGER</code>. It never lists, routes, swaps, or custodies B20 tokenized stocks.
           </li>
           <li style={{ marginBottom: '8px' }}>
-            <strong style={{ color: 'var(--text)' }}>HTTP <code>451</code> Jurisdiction Enforcement:</strong> Interactive configuration, keeper, and simulation
+            <strong style={{ color: '#0A0B0D' }}>HTTP <code>451</code> Jurisdiction Enforcement:</strong> Interactive configuration, keeper, and simulation
             endpoints (<code>/guard</code>, <code>/api/keeper/*</code>, <code>/api/simulate/*</code>) return <code>451 Unavailable For Legal Reasons</code> for
             <code>US</code>, OFAC jurisdictions (<code>CU</code>, <code>IR</code>, <code>KP</code>, <code>SY</code>), <code>RU</code>, <code>BY</code>, and restricted Ukraine regions (<code>UA-43</code>,{' '}
             <code>UA-14</code>, <code>UA-09</code>).
           </li>
           <li style={{ marginBottom: '8px' }}>
-            <strong style={{ color: 'var(--text)' }}>Non-Endorsement &amp; No Equity Rights (<code>§6.7</code>):</strong> ShadowGuard is independent open-source
+            <strong style={{ color: '#0A0B0D' }}>Non-Endorsement &amp; No Equity Rights (<code>§6.7</code>):</strong> ShadowGuard is independent open-source
             software not affiliated with or endorsed by Base, Coinbase, Aave Labs, Chainlink, or public equity issuers.
             Tokenized stock positions confer zero shareholder voting or dividend governance rights via ShadowGuard.
           </li>
           <li>
-            <strong style={{ color: 'var(--text)' }}>Privacy-Preserving Radar:</strong> Market Radar aggregates live borrower counts into 5 anonymized HF
+            <strong style={{ color: '#0A0B0D' }}>Privacy-Preserving Radar:</strong> Market Radar aggregates live borrower counts into 5 anonymized HF
             buckets and never exposes sorted third-party borrower hit-lists.
           </li>
         </ul>

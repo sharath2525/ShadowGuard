@@ -393,22 +393,22 @@ export function GuardConsole({
 
   const dataSuffixPreview = getBuilderDataSuffix();
 
-  /* ── Shared card style shortcuts ── */
-  const card: React.CSSProperties = { padding: '20px' };
-  const fieldLabel: React.CSSProperties = { display: 'block', fontSize: '12px', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '5px' };
-  const fieldHint: React.CSSProperties = { display: 'block', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '6px' };
+  /* ── Clean White Card shortcuts ── */
+  const card: React.CSSProperties = { padding: '22px' };
+  const fieldLabel: React.CSSProperties = { display: 'block', fontSize: '12px', fontWeight: 600, color: '#475569', marginBottom: '5px' };
+  const fieldHint: React.CSSProperties = { display: 'block', fontSize: '11px', color: '#64748B', marginBottom: '6px' };
 
   return (
     <div className="space-y-6">
       {/* Page Header */}
       <section aria-labelledby="guard-heading">
-        <p style={{ margin: 0, fontFamily: 'ui-monospace, monospace', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--blue)' }}>
+        <p style={{ margin: 0, fontFamily: 'ui-monospace, monospace', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#0052FF', fontWeight: 600 }}>
           Geo-Gated Non-US Route (HTTP 451 Active) · Per-Call ERC-8021 Attribution
         </p>
-        <h1 id="guard-heading" style={{ margin: '6px 0 0', fontSize: 'clamp(1.4rem, 3vw, 1.75rem)', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text)' }}>
+        <h1 id="guard-heading" style={{ margin: '6px 0 0', fontSize: 'clamp(1.4rem, 3vw, 1.85rem)', fontWeight: 700, letterSpacing: '-0.025em', color: '#0A0B0D' }}>
           Configure, Simulate &amp; Execute Guardrail
         </h1>
-        <p className="sg-muted" style={{ marginTop: 6, fontSize: '13px', maxWidth: '48rem' }}>
+        <p className="sg-muted" style={{ marginTop: 6, fontSize: '14px', maxWidth: '48rem', color: '#475569' }}>
           100% non-custodial protection: USDC remains inside your own wallet until an off-hours close, Thanksgiving
           holiday, or emergency Health Factor trigger becomes executable.
         </p>
@@ -426,7 +426,7 @@ export function GuardConsole({
       {/* Address Inspection & Coverage Honesty Card */}
       <div style={{ display: 'grid', gap: '24px', gridTemplateColumns: '1fr' }} className="lg:grid-cols-12">
         <section aria-labelledby="inspect-heading" className="sg-card lg:col-span-6" style={card}>
-          <h2 id="inspect-heading" style={{ margin: '0 0 12px', fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>
+          <h2 id="inspect-heading" style={{ margin: '0 0 12px', fontSize: '16px', fontWeight: 700, color: '#0A0B0D' }}>
             Borrower Address &amp; Live Coverage Capacity
           </h2>
 
@@ -445,13 +445,13 @@ export function GuardConsole({
                 placeholder="0x…"
                 required
                 className="sg-input"
-                style={{ flex: 1, fontFamily: 'ui-monospace, monospace', fontSize: '13px', minHeight: '44px' }}
+                style={{ flex: 1, fontFamily: 'ui-monospace, monospace', fontSize: '13px', minHeight: '42px' }}
               />
               <button
                 type="submit"
                 disabled={simLoading}
                 className="btn-primary"
-                style={{ flexShrink: 0, minHeight: '44px', fontSize: '13px' }}
+                style={{ flexShrink: 0, minHeight: '42px', fontSize: '13px' }}
               >
                 {simLoading ? 'Loading…' : 'Load'}
               </button>
@@ -469,32 +469,32 @@ export function GuardConsole({
             role="region"
             aria-label="Coverage Capacity Honesty Card"
             className="sg-inset"
-            style={{ padding: '14px', borderRadius: '8px' }}
+            style={{ padding: '16px', borderRadius: '8px', background: '#F8FAFC' }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <span style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', fontWeight: 500 }}>
+              <span style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#64748B', fontWeight: 600 }}>
                 Coverage Capacity = min(Wallet USDC, Allowance, maxPerTx)
               </span>
-              <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '14px', fontWeight: 700, color: 'var(--text)' }}>
+              <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '15px', fontWeight: 700, color: '#0A0B0D' }}>
                 {effectiveCoverage != null ? `${effectiveCoverage.toFixed(2)} USDC` : '—'}
               </span>
             </div>
 
             {walletUsdc === 0 ? (
               <div role="alert" className="notice notice--red" style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '12px' }}>
-                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--danger)' }} aria-hidden="true" />
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" style={{ color: '#DC2626' }} aria-hidden="true" />
                 <span>
                   <strong>$0.00 Wallet USDC Unprotected:</strong> ShadowGuard never custodies funds. Keep idle USDC +
                   Guard allowance above <code>10 USDC</code> in your wallet for repayments to execute.
                 </span>
               </div>
             ) : (
-              <p className="sg-muted" style={{ fontSize: '12px', margin: 0 }}>
-                Wallet USDC: <span style={{ fontFamily: 'ui-monospace, monospace' }}>{walletUsdc?.toFixed(2) ?? '—'}</span>
+              <p className="sg-muted" style={{ fontSize: '12px', margin: 0, color: '#475569' }}>
+                Wallet USDC: <span style={{ fontFamily: 'ui-monospace, monospace', fontWeight: 600, color: '#0A0B0D' }}>{walletUsdc?.toFixed(2) ?? '—'}</span>
                 {' '}· Guard Allowance:{' '}
-                <span style={{ fontFamily: 'ui-monospace, monospace' }}>{allowanceUsdc?.toFixed(2) ?? '—'}</span>
+                <span style={{ fontFamily: 'ui-monospace, monospace', fontWeight: 600, color: '#0A0B0D' }}>{allowanceUsdc?.toFixed(2) ?? '—'}</span>
                 {' '}· Debt:{' '}
-                <span style={{ fontFamily: 'ui-monospace, monospace' }}>{simData ? Number(simData.spoke.usdcDebt).toFixed(2) : '—'} USDC</span>
+                <span style={{ fontFamily: 'ui-monospace, monospace', fontWeight: 600, color: '#0A0B0D' }}>{simData ? Number(simData.spoke.usdcDebt).toFixed(2) : '—'} USDC</span>
               </p>
             )}
           </div>
@@ -503,7 +503,7 @@ export function GuardConsole({
         {/* Decision Explainer + Dry Run Report */}
         <section aria-labelledby="explainer-heading" className="sg-card lg:col-span-6" style={card}>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '12px' }}>
-            <h2 id="explainer-heading" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>
+            <h2 id="explainer-heading" style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0A0B0D' }}>
               Decision Explainer &amp; Dry-Run Report
             </h2>
             <button
@@ -513,7 +513,7 @@ export function GuardConsole({
               className="btn-secondary"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', minHeight: '36px' }}
             >
-              {copiedReport ? <Check className="h-3.5 w-3.5" style={{ color: 'var(--success)' }} /> : <ClipboardCopy className="h-3.5 w-3.5" />}
+              {copiedReport ? <Check className="h-3.5 w-3.5" style={{ color: '#059669' }} /> : <ClipboardCopy className="h-3.5 w-3.5" />}
               <span>{copiedReport ? 'Copied Markdown' : 'Copy Dry-Run Report'}</span>
             </button>
           </div>
@@ -522,32 +522,32 @@ export function GuardConsole({
             {simData ? (
               <>
                 {/* Stats grid */}
-                <div className="sg-inset" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', padding: '12px', borderRadius: '8px', marginBottom: '12px' }}>
+                <div className="sg-inset" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', padding: '14px', borderRadius: '8px', background: '#F8FAFC', marginBottom: '12px' }}>
                   {[
                     { label: 'Current HF', value: simData.spoke.healthFactor },
                     { label: 'Needed USDC', value: simData.preview ? `${Number(simData.preview.neededUsdc).toFixed(2)}` : '—' },
                     { label: 'Executable Now', value: simData.preview ? `${Number(simData.preview.executableUsdc).toFixed(2)}` : '—' },
                   ].map(({ label, value }) => (
-                    <div key={label}>
-                      <span className="sg-muted" style={{ display: 'block', fontSize: '11px' }}>{label}</span>
-                      <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '14px', fontWeight: 700, color: 'var(--text)' }}>{value}</span>
+                    <div key={label} style={{ background: '#FFFFFF', padding: '10px 12px', borderRadius: '6px', border: '1px solid #E2E8F0' }}>
+                      <span className="sg-muted" style={{ display: 'block', fontSize: '11px', color: '#64748B', fontWeight: 600 }}>{label}</span>
+                      <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '15px', fontWeight: 700, color: '#0A0B0D' }}>{value}</span>
                     </div>
                   ))}
                 </div>
 
                 {simData.preview ? (
                   <div
-                    className={simData.preview.executable ? 'notice notice--green' : 'sg-inset'}
-                    style={{ borderRadius: '8px', padding: '12px', fontSize: '12px' }}
+                    className={simData.preview.executable ? 'notice notice--green' : 'notice notice--blue'}
+                    style={{ borderRadius: '8px', padding: '12px 14px', fontSize: '13px' }}
                   >
-                    <p style={{ margin: '0 0 4px', fontFamily: 'ui-monospace, monospace', fontWeight: 600 }}>
+                    <p style={{ margin: '0 0 4px', fontFamily: 'ui-monospace, monospace', fontWeight: 700 }}>
                       previewRepay() &rarr; {simData.preview.executable ? 'WILL FIRE' : 'WILL NOT FIRE'} [
                       {simData.preview.reasonCode}: {simData.preview.reasonName}]
                     </p>
                     <p style={{ margin: 0 }}>{simData.preview.reasonSummary}</p>
                   </div>
                 ) : (
-                  <p className="sg-muted" style={{ fontSize: '12px' }}>
+                  <p className="sg-muted" style={{ fontSize: '13px', color: '#475569' }}>
                     Single-USDC debt check:{' '}
                     <strong>{simData.spoke.isSingleUsdcDebt ? 'Eligible (borrowCount == 1)' : 'Not active single-USDC debt'}</strong>
                     {' '}· GIVER Auth: <strong>{simData.spoke.isGiverAuthorized ? 'YES' : 'NO'}</strong>
@@ -555,7 +555,7 @@ export function GuardConsole({
                 )}
               </>
             ) : (
-              <p className="sg-muted" style={{ padding: '16px', border: '1px dashed var(--border)', borderRadius: '8px', fontSize: '12px' }}>
+              <p className="sg-muted" style={{ padding: '20px', border: '1px dashed #CBD5E1', borderRadius: '8px', fontSize: '13px', background: '#F8FAFC', color: '#64748B' }}>
                 Enter or connect a wallet address to inspect live <code>MAG7_SPOKE</code> state and deterministic <code>previewRepay()</code> evaluation.
               </p>
             )}
@@ -580,11 +580,11 @@ export function GuardConsole({
       <section aria-labelledby="setup-heading" className="sg-card" style={card}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '20px' }}>
           <div>
-            <h2 id="setup-heading" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <SlidersHorizontal className="h-4 w-4" style={{ color: 'var(--blue)' }} aria-hidden="true" />
+            <h2 id="setup-heading" style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0A0B0D', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <SlidersHorizontal className="h-4 w-4" style={{ color: '#0052FF' }} aria-hidden="true" />
               <span>3-Step Non-Custodial Guard Onboarding</span>
             </h2>
-            <p className="sg-muted" style={{ marginTop: 4, fontSize: '12px' }}>
+            <p className="sg-muted" style={{ marginTop: 4, fontSize: '13px', color: '#475569' }}>
               Every write transaction attaches per-call <code>ox/erc8021</code> <code>dataSuffix</code> (
               {builderCode ? `Code: ${builderCode}` : 'Set NEXT_PUBLIC_BASE_BUILDER_CODE in .env'} ·{' '}
               <span style={{ fontFamily: 'ui-monospace, monospace' }}>{dataSuffixPreview ? `${dataSuffixPreview.slice(0, 18)}…` : 'no suffix'}</span>).
@@ -593,17 +593,17 @@ export function GuardConsole({
         </div>
 
         {/* 1-Click Atomic Onboarding Banner */}
-        <div style={{ marginBottom: '24px', padding: '16px', borderRadius: '10px', border: '1px solid var(--border-blue)', background: 'var(--blue-subtle)' }}>
+        <div style={{ marginBottom: '24px', padding: '18px 20px', borderRadius: '10px', border: '1px solid #BFDBFE', background: '#EBF2FF' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
             <div>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', borderRadius: '99px', background: 'var(--blue-muted)', padding: '3px 10px', fontSize: '11px', fontWeight: 600, color: 'var(--blue)' }}>
-                <Zap className="h-3.5 w-3.5" style={{ color: '#FFB800' }} />
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', borderRadius: '99px', background: '#FFFFFF', padding: '3px 10px', fontSize: '11px', fontWeight: 700, color: '#0052FF', border: '1px solid #BFDBFE' }}>
+                <Zap className="h-3.5 w-3.5" style={{ color: '#D97706' }} />
                 ERC-5792 / Smart Wallet Acceleration
               </span>
-              <h3 style={{ margin: '8px 0 4px', fontSize: '14px', fontWeight: 700, color: 'var(--text)' }}>
+              <h3 style={{ margin: '8px 0 4px', fontSize: '15px', fontWeight: 700, color: '#1E3A8A' }}>
                 1-Click Atomic Onboarding (All 3 Steps in 1 Signature)
               </h3>
-              <p className="sg-muted" style={{ margin: 0, fontSize: '12px', maxWidth: '36rem' }}>
+              <p style={{ margin: 0, fontSize: '13px', maxWidth: '38rem', color: '#1E40AF', lineHeight: 1.5 }}>
                 For Coinbase Smart Wallet, Safe, or ERC-4337 accounts. Bundles GIVER authorization, USDC allowance,
                 and onchain configuration into a single atomic user signature with ERC-8021 attribution.
               </p>
@@ -615,7 +615,7 @@ export function GuardConsole({
               className="btn-primary"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexShrink: 0, minHeight: '44px', fontSize: '13px' }}
             >
-              <Zap className="h-4 w-4" style={{ color: '#FFB800' }} aria-hidden="true" />
+              <Zap className="h-4 w-4" style={{ color: '#FCD34D' }} aria-hidden="true" />
               <span>1-Click Atomic Onboarding</span>
             </button>
           </div>
@@ -625,8 +625,8 @@ export function GuardConsole({
           {/* Step 1 + Step 2 */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }} className="lg:col-span-5">
             {/* Step 1 */}
-            <div className="sg-inset" style={{ padding: '16px', borderRadius: '10px' }}>
-              <h3 style={{ margin: '0 0 8px', fontSize: '13px', fontWeight: 600, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div className="sg-inset" style={{ padding: '18px', borderRadius: '10px', background: '#F8FAFC' }}>
+              <h3 style={{ margin: '0 0 8px', fontSize: '14px', fontWeight: 700, color: '#0A0B0D', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span
                   className={`step-badge ${simData?.spoke.isGiverAuthorized ? 'step-badge--done' : 'step-badge--active'}`}
                 >
@@ -634,7 +634,7 @@ export function GuardConsole({
                 </span>
                 Authorize Governance GIVER Manager
               </h3>
-              <p className="sg-muted" style={{ margin: '0 0 12px', fontSize: '12px' }}>
+              <p className="sg-muted" style={{ margin: '0 0 12px', fontSize: '12px', color: '#475569' }}>
                 Grants Aave V4 <code>GIVER_POSITION_MANAGER</code> (<code>0x9E81…5F08</code>) permission to accept repayments on your behalf.
                 GIVER cannot borrow or withdraw collateral.
               </p>
@@ -647,7 +647,7 @@ export function GuardConsole({
               >
                 {simData?.spoke.isGiverAuthorized ? (
                   <>
-                    <CheckCircle2 className="h-4 w-4" style={{ color: '#a0ffa0' }} aria-hidden="true" />
+                    <CheckCircle2 className="h-4 w-4" style={{ color: '#FFFFFF' }} aria-hidden="true" />
                     <span>GIVER Already Authorized (Re-confirm)</span>
                   </>
                 ) : (
@@ -657,8 +657,8 @@ export function GuardConsole({
             </div>
 
             {/* Step 2 */}
-            <form onSubmit={(e) => void handleStep2ApproveUsdc(e)} className="sg-inset" style={{ padding: '16px', borderRadius: '10px' }}>
-              <h3 style={{ margin: '0 0 8px', fontSize: '13px', fontWeight: 600, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <form onSubmit={(e) => void handleStep2ApproveUsdc(e)} className="sg-inset" style={{ padding: '18px', borderRadius: '10px', background: '#F8FAFC' }}>
+              <h3 style={{ margin: '0 0 8px', fontSize: '14px', fontWeight: 700, color: '#0A0B0D', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span className="step-badge step-badge--todo">2</span>
                 Bounded USDC Allowance Cap
               </h3>
@@ -674,7 +674,7 @@ export function GuardConsole({
                 value={allowanceCapUsdc}
                 onChange={(e) => setAllowanceCapUsdc(e.target.value)}
                 className="sg-input"
-                style={{ width: '100%', fontFamily: 'ui-monospace, monospace', fontSize: '13px', minHeight: '44px', marginBottom: '12px' }}
+                style={{ width: '100%', fontFamily: 'ui-monospace, monospace', fontSize: '13px', minHeight: '42px', marginBottom: '12px' }}
               />
               <button
                 type="submit"
@@ -688,9 +688,9 @@ export function GuardConsole({
           </div>
 
           {/* Step 3: setConfig */}
-          <form onSubmit={(e) => void handleStep3SaveConfig(e)} className="sg-inset lg:col-span-7" style={{ padding: '16px', borderRadius: '10px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <form onSubmit={(e) => void handleStep3SaveConfig(e)} className="sg-inset lg:col-span-7" style={{ padding: '18px', borderRadius: '10px', background: '#F8FAFC', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-              <h3 style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: '#0A0B0D', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span className="step-badge step-badge--todo">3</span>
                 Schedule, Bounds &amp; Emergency Trigger
               </h3>
@@ -707,7 +707,7 @@ export function GuardConsole({
                   type="button"
                   onClick={applyThanksgivingPreset}
                   className="btn-secondary"
-                  style={{ fontSize: '11px', minHeight: '32px', padding: '0 10px', color: 'var(--warning)' }}
+                  style={{ fontSize: '11px', minHeight: '32px', padding: '0 10px', color: '#B45309' }}
                 >
                   Thanksgiving 2026 Preset
                 </button>
@@ -717,13 +717,13 @@ export function GuardConsole({
             <div style={{ display: 'grid', gap: '12px', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
               {[
                 { id: 'target-hf', label: 'Target HF at Market Close', hint: 'Allowed range: 1.05 to 10.00', value: targetHf, setter: setTargetHf, step: '0.01', min: '1.05', max: '10', hintId: 'target-hf-hint' },
-                { id: 'emergency-hf', label: 'Emergency Active-Hour Trigger HF', hint: '0 = disabled; otherwise >= 1.02 and < Target HF', value: emergencyHf, setter: setEmergencyHf, step: '0.01', min: '0', max: '9.99', hintId: 'emerg-hf-hint' },
+                { id: 'emergency-hf', label: 'Emergency Active-Hour Trigger HF', hint: '0 = disabled; >= 1.02 and < Target HF', value: emergencyHf, setter: setEmergencyHf, step: '0.01', min: '0', max: '9.99', hintId: 'emerg-hf-hint' },
                 { id: 'max-per-tx', label: 'Max USDC Per Repay Tx', hint: 'Minimum 10 USDC', value: maxPerTx, setter: setMaxPerTx, step: '1', min: '10', hintId: 'max-tx-hint' },
-                { id: 'cooldown-sec', label: 'Keeper Cooldown (Seconds)', hint: 'Minimum 300s (self-calls bypass cooldown)', value: cooldownSec, setter: setCooldownSec, step: '1', min: '300', hintId: 'cooldown-hint' },
-                { id: 'win-start', label: 'Weekly Start (UTC Sec-of-Week, Mon 00:00 = 0)', hint: '410400 = Friday 18:00 UTC', value: windowStartSec, setter: setWindowStartSec, step: '1', min: '0', max: '604799', hintId: 'win-start-hint' },
-                { id: 'win-end', label: 'Weekly End (UTC Sec-of-Week)', hint: '5400 = Monday 01:30 UTC (wraps midnight cleanly)', value: windowEndSec, setter: setWindowEndSec, step: '1', min: '0', max: '604799', hintId: 'win-end-hint' },
-                { id: 'hol-start', label: 'One-Shot Holiday Start (Unix Timestamp)', hint: '0 = none; Thanksgiving 2026 = 1795638600', value: holidayStart, setter: setHolidayStart, step: '1', min: '0', hintId: 'hol-start-hint' },
-                { id: 'hol-end', label: 'One-Shot Holiday End (Unix Timestamp)', hint: '0 = none; Thanksgiving 2026 = 1796002200', value: holidayEnd, setter: setHolidayEnd, step: '1', min: '0', hintId: 'hol-end-hint' },
+                { id: 'cooldown-sec', label: 'Keeper Cooldown (Seconds)', hint: 'Minimum 300s', value: cooldownSec, setter: setCooldownSec, step: '1', min: '300', hintId: 'cooldown-hint' },
+                { id: 'win-start', label: 'Weekly Start (UTC Sec-of-Week)', hint: '410400 = Friday 18:00 UTC', value: windowStartSec, setter: setWindowStartSec, step: '1', min: '0', max: '604799', hintId: 'win-start-hint' },
+                { id: 'win-end', label: 'Weekly End (UTC Sec-of-Week)', hint: '5400 = Monday 01:30 UTC', value: windowEndSec, setter: setWindowEndSec, step: '1', min: '0', max: '604799', hintId: 'win-end-hint' },
+                { id: 'hol-start', label: 'One-Shot Holiday Start (Unix)', hint: 'Thanksgiving 2026 = 1795638600', value: holidayStart, setter: setHolidayStart, step: '1', min: '0', hintId: 'hol-start-hint' },
+                { id: 'hol-end', label: 'One-Shot Holiday End (Unix)', hint: 'Thanksgiving 2026 = 1796002200', value: holidayEnd, setter: setHolidayEnd, step: '1', min: '0', hintId: 'hol-end-hint' },
               ].map(({ id, label, hint, value, setter, step, min, max, hintId }) => (
                 <div key={id}>
                   <label htmlFor={id} style={fieldLabel}>{label}</label>
@@ -739,7 +739,7 @@ export function GuardConsole({
                     value={value}
                     onChange={(e) => setter(e.target.value)}
                     className="sg-input"
-                    style={{ width: '100%', fontFamily: 'ui-monospace, monospace', fontSize: '13px', minHeight: '44px' }}
+                    style={{ width: '100%', fontFamily: 'ui-monospace, monospace', fontSize: '13px', minHeight: '42px' }}
                   />
                 </div>
               ))}
@@ -751,9 +751,9 @@ export function GuardConsole({
                 type="checkbox"
                 checked={enabled}
                 onChange={(e) => setEnabled(e.target.checked)}
-                style={{ width: '18px', height: '18px', borderRadius: '4px', cursor: 'pointer' }}
+                style={{ width: '18px', height: '18px', borderRadius: '4px', cursor: 'pointer', accentColor: '#0052FF' }}
               />
-              <label htmlFor="guard-enabled" style={{ fontSize: '13px', fontWeight: 500, cursor: 'pointer' }}>
+              <label htmlFor="guard-enabled" style={{ fontSize: '13px', fontWeight: 600, color: '#0A0B0D', cursor: 'pointer' }}>
                 Enable automated guardrail immediately upon saving config
               </label>
             </div>
@@ -772,7 +772,7 @@ export function GuardConsole({
 
       {/* Execution & 1-Click Revoke */}
       <section aria-labelledby="actions-heading" className="sg-card" style={card}>
-        <h2 id="actions-heading" style={{ margin: '0 0 14px', fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>
+        <h2 id="actions-heading" style={{ margin: '0 0 14px', fontSize: '16px', fontWeight: 700, color: '#0A0B0D' }}>
           Manual Execution, Skip Window &amp; 1-Click Full Revoke
         </h2>
         <div style={{ display: 'grid', gap: '12px', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
@@ -814,11 +814,11 @@ export function GuardConsole({
       <section aria-labelledby="flash-heading" className="sg-card" style={card}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
           <div>
-            <h2 id="flash-heading" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Layers className="h-4 w-4" style={{ color: 'var(--success)' }} aria-hidden="true" />
+            <h2 id="flash-heading" style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0A0B0D', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Layers className="h-4 w-4" style={{ color: '#059669' }} aria-hidden="true" />
               Self-Deleveraging Auto-Unwind (Zero Idle USDC Required)
             </h2>
-            <p className="sg-muted" style={{ marginTop: 6, fontSize: '12px', maxWidth: '48rem' }}>
+            <p className="sg-muted" style={{ marginTop: 6, fontSize: '13px', maxWidth: '48rem', color: '#475569' }}>
               If your wallet has $0 idle USDC, <code>ShadowGuardFlashRepay.sol</code> borrows USDC via Aerodrome flash-loan,
               pays down Aave V4 debt, withdraws freed equity collateral, swaps it on Aerodrome, and repays the flash loan.
               Any surplus USDC is refunded directly to your wallet with zero residual custody.
@@ -836,7 +836,7 @@ export function GuardConsole({
         </div>
 
         {flashSimResult ? (
-          <pre className="sg-inset" style={{ marginTop: '16px', padding: '14px', borderRadius: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '12px', color: 'var(--success)', whiteSpace: 'pre-wrap', border: '1px solid rgba(0,200,5,0.2)' }}>
+          <pre className="sg-inset" style={{ marginTop: '16px', padding: '16px', borderRadius: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '12px', color: '#065F46', background: '#ECFDF5', whiteSpace: 'pre-wrap', border: '1px solid #A7F3D0' }}>
             {flashSimResult}
           </pre>
         ) : null}
@@ -847,11 +847,11 @@ export function GuardConsole({
         <div style={{ display: 'grid', gap: '24px' }} className="lg:grid-cols-12">
           {/* Alert Bot */}
           <div className="lg:col-span-6" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <h2 id="alerts-heading" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Bell className="h-4 w-4" style={{ color: 'var(--warning)' }} aria-hidden="true" />
+            <h2 id="alerts-heading" style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0A0B0D', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Bell className="h-4 w-4" style={{ color: '#D97706' }} aria-hidden="true" />
               Real-Time Alert Bot (Telegram / Discord / Push Protocol)
             </h2>
-            <p className="sg-muted" style={{ margin: 0, fontSize: '12px' }}>
+            <p className="sg-muted" style={{ margin: 0, fontSize: '13px', color: '#475569' }}>
               Receive instant alerts before Friday market close if your Health Factor is near liquidation danger,
               or get confirmed transaction receipts whenever ShadowGuard executes a defensive repayment.
             </p>
@@ -865,7 +865,7 @@ export function GuardConsole({
                     value={alertChannel}
                     onChange={(e) => setAlertChannel(e.target.value as 'telegram' | 'discord' | 'push_protocol')}
                     className="sg-select"
-                    style={{ width: '100%', minHeight: '44px', fontSize: '13px' }}
+                    style={{ width: '100%', minHeight: '42px', fontSize: '13px' }}
                   >
                     <option value="telegram">Telegram Bot</option>
                     <option value="discord">Discord Webhook</option>
@@ -883,7 +883,7 @@ export function GuardConsole({
                     value={alertThresholdHf}
                     onChange={(e) => setAlertThresholdHf(e.target.value)}
                     className="sg-input"
-                    style={{ width: '100%', fontFamily: 'ui-monospace, monospace', fontSize: '13px', minHeight: '44px' }}
+                    style={{ width: '100%', fontFamily: 'ui-monospace, monospace', fontSize: '13px', minHeight: '42px' }}
                   />
                 </div>
               </div>
@@ -911,13 +911,13 @@ export function GuardConsole({
                     value={alertContact}
                     onChange={(e) => setAlertContact(e.target.value)}
                     className="sg-input"
-                    style={{ flex: 1, fontFamily: 'ui-monospace, monospace', fontSize: '12px', minHeight: '44px' }}
+                    style={{ flex: 1, fontFamily: 'ui-monospace, monospace', fontSize: '12px', minHeight: '42px' }}
                   />
                   <button
                     type="submit"
                     disabled={alertLoading}
                     className="btn-primary"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0, minHeight: '44px', fontSize: '12px' }}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0, minHeight: '42px', fontSize: '12px' }}
                   >
                     <Bot className="h-4 w-4" aria-hidden="true" />
                     <span>{alertLoading ? 'Saving…' : 'Activate Bot'}</span>
@@ -938,24 +938,24 @@ export function GuardConsole({
 
           {/* Chainlink Automation Info */}
           <div className="lg:col-span-6" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Bot className="h-4 w-4" style={{ color: 'var(--blue)' }} aria-hidden="true" />
+            <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#0A0B0D', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Bot className="h-4 w-4" style={{ color: '#0052FF' }} aria-hidden="true" />
               Decentralized Chainlink Automation Backup
             </h3>
-            <p className="sg-muted" style={{ margin: 0, fontSize: '12px' }}>
+            <p className="sg-muted" style={{ margin: 0, fontSize: '13px', color: '#475569' }}>
               Alongside the standalone Node keeper worker, <code>ShadowGuardAutomationAdapter.sol</code> exposes standard
               Chainlink Automation (<code>checkUpkeep</code> &amp; <code>performUpkeep</code>) interfaces to monitor positions across
               decentralized Chainlink node networks.
             </p>
-            <div className="sg-inset" style={{ padding: '14px', borderRadius: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div className="sg-inset" style={{ padding: '16px', borderRadius: '8px', background: '#F8FAFC', fontFamily: 'ui-monospace, monospace', fontSize: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {[
-                { label: 'Adapter Interface:', value: 'AutomationCompatibleInterface', color: 'var(--success)' },
-                { label: 'Multi-Node Redundancy:', value: 'Active (Batch Limit: 10 Borrowers)', color: 'var(--blue)' },
-                { label: 'Secondary Standby Market:', value: 'Morpho Blue (62.5% LLTV Adapter Ready)', color: 'var(--text-secondary)' },
+                { label: 'Adapter Interface:', value: 'AutomationCompatibleInterface', color: '#059669' },
+                { label: 'Multi-Node Redundancy:', value: 'Active (Batch Limit: 10 Borrowers)', color: '#0052FF' },
+                { label: 'Secondary Standby Market:', value: 'Morpho Blue (62.5% LLTV Adapter Ready)', color: '#475569' },
               ].map(({ label, value, color }) => (
                 <div key={label} style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-                  <span className="sg-muted">{label}</span>
-                  <span style={{ color }}>{value}</span>
+                  <span className="sg-muted" style={{ color: '#64748B' }}>{label}</span>
+                  <span style={{ color, fontWeight: 600 }}>{value}</span>
                 </div>
               ))}
             </div>

@@ -76,9 +76,9 @@ export function SiteHeader() {
         position: 'sticky',
         top: 0,
         zIndex: 40,
-        backgroundColor: 'rgba(3, 9, 26, 0.96)',
-        backdropFilter: 'blur(12px)',
-        borderBottom: '1px solid rgba(255,255,255,0.08)',
+        backgroundColor: '#FFFFFF',
+        borderBottom: '1px solid #E2E8F0',
+        boxShadow: '0 1px 3px rgba(0, 0, 0, 0.02)',
       }}
     >
       <div
@@ -86,7 +86,7 @@ export function SiteHeader() {
           maxWidth: 1280,
           margin: '0 auto',
           padding: '0 24px',
-          height: 56,
+          height: 60,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -106,23 +106,24 @@ export function SiteHeader() {
         >
           <span
             style={{
-              width: 32,
-              height: 32,
+              width: 34,
+              height: 34,
               borderRadius: 8,
               background: '#0052FF',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
+              boxShadow: '0 2px 4px rgba(0, 82, 255, 0.25)',
             }}
           >
-            <ShieldCheck size={16} color="#fff" />
+            <ShieldCheck size={18} color="#FFFFFF" />
           </span>
-          <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
-            <span style={{ fontSize: 15, fontWeight: 700, color: '#E8EDF5', letterSpacing: '-0.02em' }}>
+          <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
+            <span style={{ fontSize: 16, fontWeight: 700, color: '#0A0B0D', letterSpacing: '-0.02em' }}>
               ShadowGuard
             </span>
-            <span style={{ fontSize: 10, color: '#4E5E7A', fontWeight: 500, letterSpacing: '0.02em' }}>
+            <span style={{ fontSize: 11, color: '#64748B', fontWeight: 500, letterSpacing: '0.01em' }}>
               Aave V4 · Base · MAG7
             </span>
           </span>
@@ -131,7 +132,7 @@ export function SiteHeader() {
         {/* ── Nav links ────────────────── */}
         <nav
           aria-label="Primary"
-          style={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}
+          style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}
         >
           {NAV_LINKS.map(({ href, label }) => {
             const active = pathname === href;
@@ -141,21 +142,27 @@ export function SiteHeader() {
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 style={{
-                  padding: '5px 12px',
+                  padding: '6px 14px',
                   borderRadius: 6,
                   fontSize: 13,
                   fontWeight: active ? 600 : 500,
-                  color: active ? '#fff' : '#8A9AB5',
-                  background: active ? 'rgba(0, 82, 255, 0.18)' : 'transparent',
+                  color: active ? '#0052FF' : '#475569',
+                  background: active ? '#EBF2FF' : 'transparent',
                   textDecoration: 'none',
-                  transition: 'color 0.1s, background 0.1s',
+                  transition: 'color 0.15s, background 0.15s',
                   whiteSpace: 'nowrap',
                 }}
                 onMouseEnter={e => {
-                  if (!active) (e.currentTarget as HTMLAnchorElement).style.color = '#E8EDF5';
+                  if (!active) {
+                    (e.currentTarget as HTMLAnchorElement).style.color = '#0A0B0D';
+                    (e.currentTarget as HTMLAnchorElement).style.backgroundColor = '#F8FAFC';
+                  }
                 }}
                 onMouseLeave={e => {
-                  if (!active) (e.currentTarget as HTMLAnchorElement).style.color = '#8A9AB5';
+                  if (!active) {
+                    (e.currentTarget as HTMLAnchorElement).style.color = '#475569';
+                    (e.currentTarget as HTMLAnchorElement).style.backgroundColor = 'transparent';
+                  }
                 }}
               >
                 {label}
@@ -170,14 +177,10 @@ export function SiteHeader() {
           <span
             className="pill"
             style={{
-              background: nyse.isOpen
-                ? 'rgba(0, 200, 5, 0.1)'
-                : 'rgba(255, 140, 0, 0.1)',
-              borderColor: nyse.isOpen
-                ? 'rgba(0, 200, 5, 0.3)'
-                : 'rgba(255, 140, 0, 0.3)',
-              color: nyse.isOpen ? '#2ED62E' : '#FFB340',
-              display: 'none',  // show on sm+
+              background: nyse.isOpen ? '#ECFDF5' : '#FFFBEB',
+              borderColor: nyse.isOpen ? '#A7F3D0' : '#FDE68A',
+              color: nyse.isOpen ? '#047857' : '#B45309',
+              display: 'none',
             }}
             title="NYSE trading session status. ShadowGuard defends positions during off-hours."
           >
@@ -185,7 +188,7 @@ export function SiteHeader() {
               className={`live-dot live-dot--${nyse.isOpen ? 'green' : 'amber'}`}
               style={{ width: 6, height: 6 }}
             />
-            <Clock size={10} />
+            <Clock size={11} />
             {nyse.label}
           </span>
 
@@ -194,15 +197,15 @@ export function SiteHeader() {
             <span
               style={{
                 fontFamily: 'ui-monospace, monospace',
-                fontSize: 11,
-                color: blockAge > 15 ? '#FFB340' : '#4E5E7A',
+                fontSize: 12,
+                color: blockAge > 15 ? '#B45309' : '#64748B',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 4,
               }}
               title={`Block #${liveBlock} · ${blockAge}s old`}
             >
-              <Box size={11} color={blockAge > 15 ? '#FFB340' : '#3B4F6B'} />
+              <Box size={12} color={blockAge > 15 ? '#B45309' : '#94A3B8'} />
               #{Number(liveBlock).toLocaleString()}
             </span>
           )}
@@ -212,19 +215,19 @@ export function SiteHeader() {
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: 5,
+              gap: 6,
               padding: '4px 10px',
               borderRadius: 6,
-              border: '1px solid rgba(255,255,255,0.08)',
-              backgroundColor: 'rgba(255,255,255,0.03)',
-              fontSize: 11,
+              border: '1px solid #E2E8F0',
+              backgroundColor: '#F8FAFC',
+              fontSize: 12,
               fontWeight: 600,
-              color: '#4E5E7A',
-              letterSpacing: '0.03em',
+              color: '#475569',
+              letterSpacing: '0.01em',
               whiteSpace: 'nowrap',
             }}
           >
-            <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#0052FF', display: 'inline-block' }} />
+            <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#0052FF', display: 'inline-block' }} />
             Base
           </span>
 
@@ -239,9 +242,9 @@ export function SiteHeader() {
                 gap: 6,
                 padding: '5px 12px',
                 borderRadius: 7,
-                background: 'rgba(255, 140, 0, 0.15)',
-                border: '1px solid rgba(255, 140, 0, 0.35)',
-                color: '#FFB340',
+                background: '#FFFBEB',
+                border: '1px solid #FDE68A',
+                color: '#B45309',
                 fontSize: 12,
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -261,19 +264,19 @@ export function SiteHeader() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: 7,
-                padding: '5px 12px',
+                padding: '6px 14px',
                 borderRadius: 7,
-                background: 'rgba(0, 82, 255, 0.1)',
-                border: '1px solid rgba(0, 82, 255, 0.3)',
-                color: '#8AADFF',
-                fontSize: 12,
+                background: '#EBF2FF',
+                border: '1px solid #BFDBFE',
+                color: '#0052FF',
+                fontSize: 13,
                 fontFamily: 'ui-monospace, monospace',
                 fontWeight: 600,
                 cursor: 'pointer',
               }}
               title="Connected — click to disconnect"
             >
-              <Wallet size={12} color="#0052FF" />
+              <Wallet size={13} color="#0052FF" />
               {shortAddr}
             </button>
           ) : (
@@ -282,7 +285,7 @@ export function SiteHeader() {
               disabled={isPending || connectors.length === 0}
               onClick={() => connectors[0] && connect({ connector: connectors[0] })}
               className="btn-primary"
-              style={{ padding: '5px 16px', fontSize: 13, minHeight: 34 }}
+              style={{ padding: '6px 16px', fontSize: 13, minHeight: 36 }}
             >
               <Wallet size={13} />
               {isPending ? 'Connecting…' : 'Connect Wallet'}
@@ -291,22 +294,20 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {/* NYSE status bar on mobile — single row below header */}
+      {/* NYSE status strip below header */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           gap: 8,
-          padding: '4px 24px',
-          borderTop: '1px solid rgba(255,255,255,0.05)',
-          background: nyse.isOpen
-            ? 'rgba(0, 200, 5, 0.04)'
-            : 'rgba(255, 140, 0, 0.04)',
+          padding: '5px 24px',
+          borderTop: '1px solid #F1F5F9',
+          background: nyse.isOpen ? '#ECFDF5' : '#FFFBEB',
           fontSize: 11,
           fontWeight: 600,
-          color: nyse.isOpen ? '#2ED62E' : '#FFB340',
-          letterSpacing: '0.03em',
+          color: nyse.isOpen ? '#047857' : '#B45309',
+          letterSpacing: '0.02em',
         }}
       >
         <span
@@ -317,7 +318,7 @@ export function SiteHeader() {
           ? 'NYSE REGULAR SESSION OPEN — Chainlink feeds live'
           : 'NYSE CLOSED — ShadowGuard off-hours protection active · Chainlink feeds frozen'}
         {liveBlock && (
-          <span style={{ color: '#3B4F6B', marginLeft: 8 }}>
+          <span style={{ color: nyse.isOpen ? '#065F46' : '#92400E', marginLeft: 8, opacity: 0.85 }}>
             Block #{Number(liveBlock).toLocaleString()} · {blockAge}s
           </span>
         )}

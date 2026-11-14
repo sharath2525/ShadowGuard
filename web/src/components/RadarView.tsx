@@ -112,11 +112,11 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
 
   const hist = data.borrowerTelemetryAnonymized.hfHistogram;
   const chartData = [
-    { bucket: '< 1.05', count: hist.lt_1_05, color: '#FF4D2E' },
-    { bucket: '1.05–1.15', count: hist.b_1_05_1_15, color: '#FF8C00' },
-    { bucket: '1.15–1.30', count: hist.b_1_15_1_30, color: '#FFB800' },
+    { bucket: '< 1.05', count: hist.lt_1_05, color: '#DC2626' },
+    { bucket: '1.05–1.15', count: hist.b_1_05_1_15, color: '#EA580C' },
+    { bucket: '1.15–1.30', count: hist.b_1_15_1_30, color: '#D97706' },
     { bucket: '1.30–1.50', count: hist.b_1_30_1_50, color: '#0052FF' },
-    { bucket: '> 1.50', count: hist.gt_1_50, color: '#00C805' },
+    { bucket: '> 1.50', count: hist.gt_1_50, color: '#059669' },
   ];
 
   const under130 = hist.lt_1_05 + hist.b_1_05_1_15 + hist.b_1_15_1_30;
@@ -140,14 +140,14 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
           <span
             style={{
               display: 'inline-block', width: 8, height: 8, borderRadius: '50%',
-              background: 'var(--success)', animation: 'pulse 2s infinite',
+              background: '#059669', animation: 'live-pulse 2s infinite',
             }}
           />
-          <p style={{ fontFamily: 'ui-monospace, monospace', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--blue)', margin: 0 }}>
+          <p style={{ fontFamily: 'ui-monospace, monospace', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#0052FF', fontWeight: 600, margin: 0 }}>
             Base Mainnet (8453) · Block {data.lastIndexedBlock} · Source: {data.source}
           </p>
           {lastRefreshedAt ? (
-            <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '10px', color: 'var(--text-muted)' }}>
+            <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '10px', color: '#64748B' }}>
               · refreshed {lastRefreshedAt.toLocaleTimeString()}
             </span>
           ) : null}
@@ -155,10 +155,10 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
 
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
           <div>
-            <h1 id="radar-heading" style={{ margin: 0, fontSize: 'clamp(1.4rem, 3vw, 1.75rem)', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text)' }}>
+            <h1 id="radar-heading" style={{ margin: 0, fontSize: 'clamp(1.4rem, 3vw, 1.85rem)', fontWeight: 700, letterSpacing: '-0.025em', color: '#0A0B0D' }}>
               MAG7_SPOKE Risk &amp; Off-Hours Radar
             </h1>
-            <p className="sg-muted" style={{ marginTop: 4, fontSize: '13px', maxWidth: '48rem' }}>
+            <p className="sg-muted" style={{ marginTop: 4, fontSize: '14px', maxWidth: '48rem', color: '#475569' }}>
               Live Aave V4 Equities Hub reserve telemetry, Chainlink 24/5 oracle freshness, ERC-8056 corporate-action
               multipliers, and anonymized borrower Health Factor exposure.
             </p>
@@ -173,7 +173,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
               className="btn-secondary"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '40px' }}
             >
-              <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} style={{ color: 'var(--text-secondary)' }} aria-hidden="true" />
+              <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} style={{ color: '#475569' }} aria-hidden="true" />
               <span className="hidden sm:inline">{refreshing ? 'Refreshing…' : 'Refresh'}</span>
             </button>
 
@@ -190,78 +190,78 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
       </section>
 
       {/* Top KPI Strip */}
-      <section aria-label="Protocol telemetry summary" style={{ display: 'grid', gap: '16px', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
+      <section aria-label="Protocol telemetry summary" style={{ display: 'grid', gap: '16px', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
         {/* KPI 1 */}
-        <div className="sg-card" style={{ padding: '16px', borderLeft: '3px solid var(--blue)' }}>
-          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', fontWeight: 500 }}>
+        <div className="sg-card" style={{ padding: '18px 20px', borderLeft: '4px solid #0052FF' }}>
+          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#64748B', fontWeight: 600 }}>
             USDC Supplied / Borrowed
           </p>
-          <p style={{ margin: '4px 0 0', fontFamily: 'ui-monospace, monospace', fontSize: '18px', fontWeight: 700, letterSpacing: '-0.01em', color: 'var(--text)' }}>
+          <p style={{ margin: '6px 0 0', fontFamily: 'ui-monospace, monospace', fontSize: '20px', fontWeight: 700, letterSpacing: '-0.01em', color: '#0A0B0D' }}>
             {formatUsd(usdcSupplied)} / {formatUsd(usdcBorrowed)}
           </p>
           <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <div style={{ flex: 1, height: '4px', background: 'rgba(255,255,255,0.08)', borderRadius: '2px', overflow: 'hidden' }}>
+            <div style={{ flex: 1, height: '5px', background: '#E2E8F0', borderRadius: '3px', overflow: 'hidden' }}>
               <div
-                style={{ height: '100%', background: 'var(--blue)', borderRadius: '2px', width: `${Math.min(utilizationNum, 100)}%` }}
+                style={{ height: '100%', background: '#0052FF', borderRadius: '3px', width: `${Math.min(utilizationNum, 100)}%` }}
               />
             </div>
-            <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '11px', color: 'var(--blue)', flexShrink: 0 }}>{utilizationPct}% util</span>
+            <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '11px', fontWeight: 600, color: '#0052FF', flexShrink: 0 }}>{utilizationPct}% util</span>
           </div>
         </div>
 
         {/* KPI 2 */}
-        <div className="sg-card" style={{ padding: '16px', borderLeft: '3px solid var(--blue)' }}>
-          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', fontWeight: 500 }}>
+        <div className="sg-card" style={{ padding: '18px 20px', borderLeft: '4px solid #0052FF' }}>
+          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#64748B', fontWeight: 600 }}>
             Active Single-USDC Borrowers
           </p>
-          <p style={{ margin: '4px 0 0', fontFamily: 'ui-monospace, monospace', fontSize: '18px', fontWeight: 700, letterSpacing: '-0.01em', color: 'var(--text)' }}>
+          <p style={{ margin: '6px 0 0', fontFamily: 'ui-monospace, monospace', fontSize: '20px', fontWeight: 700, letterSpacing: '-0.01em', color: '#0A0B0D' }}>
             {data.borrowerTelemetryAnonymized.singleUsdcBorrowCount} / {data.borrowerTelemetryAnonymized.activeBorrowers}
           </p>
-          <p className="sg-muted" style={{ marginTop: '8px', fontSize: '12px' }}>
-            Median HF: <span style={{ fontFamily: 'ui-monospace, monospace', fontWeight: 600, color: 'var(--text)' }}>{data.borrowerTelemetryAnonymized.medianHf?.toFixed(2) ?? '—'}</span>
+          <p className="sg-muted" style={{ marginTop: '8px', fontSize: '12px', color: '#475569' }}>
+            Median HF: <span style={{ fontFamily: 'ui-monospace, monospace', fontWeight: 700, color: '#0A0B0D' }}>{data.borrowerTelemetryAnonymized.medianHf?.toFixed(2) ?? '—'}</span>
             {' '}· Min:{' '}
-            <span style={{ fontFamily: 'ui-monospace, monospace', fontWeight: 600, color: 'var(--warning)' }}>{data.borrowerTelemetryAnonymized.minHf?.toFixed(3) ?? '—'}</span>
+            <span style={{ fontFamily: 'ui-monospace, monospace', fontWeight: 700, color: '#D97706' }}>{data.borrowerTelemetryAnonymized.minHf?.toFixed(3) ?? '—'}</span>
           </p>
         </div>
 
         {/* KPI 3 */}
-        <div className="sg-card" style={{ padding: '16px', borderLeft: `3px solid ${under130 > 0 ? 'var(--warning)' : 'var(--border-strong)'}` }}>
-          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', fontWeight: 500 }}>
+        <div className="sg-card" style={{ padding: '18px 20px', borderLeft: `4px solid ${under130 > 0 ? '#D97706' : '#CBD5E1'}` }}>
+          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#64748B', fontWeight: 600 }}>
             Positions Under 1.30 HF
           </p>
-          <p style={{ margin: '4px 0 0', fontFamily: 'ui-monospace, monospace', fontSize: '18px', fontWeight: 700, letterSpacing: '-0.01em', color: under130 > 0 ? 'var(--warning)' : 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <p style={{ margin: '6px 0 0', fontFamily: 'ui-monospace, monospace', fontSize: '20px', fontWeight: 700, letterSpacing: '-0.01em', color: under130 > 0 ? '#D97706' : '#0A0B0D', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <span>{under130} accounts</span>
             {under130 > 0 ? (
-              <span style={{ fontSize: '10px', fontFamily: 'ui-sans-serif, sans-serif', fontWeight: 600, padding: '2px 8px', borderRadius: '99px', background: 'var(--warning-bg)', color: 'var(--warning)', border: '1px solid var(--warning-border)', textTransform: 'uppercase' }}>
+              <span className="pill pill-amber" style={{ fontSize: '10px' }}>
                 Off-Hours Sensitive
               </span>
             ) : null}
           </p>
-          <p className="sg-muted" style={{ marginTop: '8px', fontSize: '12px' }}>
+          <p className="sg-muted" style={{ marginTop: '8px', fontSize: '12px', color: '#475569' }}>
             {data.borrowerTelemetryAnonymized.giverAuthorizedActiveCount} /{' '}
             {data.borrowerTelemetryAnonymized.activeBorrowers} authorized GIVER router
           </p>
         </div>
 
         {/* KPI 4 */}
-        <div className="sg-card" style={{ padding: '16px', borderLeft: `3px solid ${data.isGiverActive ? 'var(--success)' : 'var(--danger)'}` }}>
-          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', fontWeight: 500 }}>
+        <div className="sg-card" style={{ padding: '18px 20px', borderLeft: `4px solid ${data.isGiverActive ? '#059669' : '#DC2626'}` }}>
+          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#64748B', fontWeight: 600 }}>
             GIVER Position Manager
           </p>
-          <p style={{ margin: '4px 0 0', fontFamily: 'ui-monospace, monospace', fontSize: '18px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <p style={{ margin: '6px 0 0', fontFamily: 'ui-monospace, monospace', fontSize: '20px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
             {data.isGiverActive ? (
               <>
-                <CheckCircle2 className="h-5 w-5" style={{ color: 'var(--success)' }} aria-hidden="true" />
-                <span style={{ color: 'var(--success)' }}>ACTIVE</span>
+                <CheckCircle2 className="h-5 w-5" style={{ color: '#059669' }} aria-hidden="true" />
+                <span style={{ color: '#059669' }}>ACTIVE</span>
               </>
             ) : (
               <>
-                <AlertTriangle className="h-5 w-5" style={{ color: 'var(--danger)' }} aria-hidden="true" />
-                <span style={{ color: 'var(--danger)' }}>INACTIVE</span>
+                <AlertTriangle className="h-5 w-5" style={{ color: '#DC2626' }} aria-hidden="true" />
+                <span style={{ color: '#DC2626' }}>INACTIVE</span>
               </>
             )}
           </p>
-          <p className="sg-muted" style={{ marginTop: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '11px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <p className="sg-muted" style={{ marginTop: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '11px', color: '#64748B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             0x9E81c2fDE4…BAED95F08
           </p>
         </div>
@@ -271,33 +271,34 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
       <div style={{ display: 'grid', gap: '24px', gridTemplateColumns: '1fr' }}>
         <div style={{ display: 'grid', gap: '24px' }} className="lg:grid-cols-12">
           {/* HF Distribution Histogram */}
-          <section aria-labelledby="hist-heading" className="sg-card lg:col-span-7" style={{ padding: '20px' }}>
+          <section aria-labelledby="hist-heading" className="sg-card lg:col-span-7" style={{ padding: '22px' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
               <div>
-                <h2 id="hist-heading" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>
+                <h2 id="hist-heading" style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0A0B0D' }}>
                   Anonymized Health Factor Distribution
                 </h2>
-                <p className="sg-muted" style={{ marginTop: 4, fontSize: '12px' }}>
+                <p className="sg-muted" style={{ marginTop: 4, fontSize: '13px', color: '#475569' }}>
                   Aggregated across {data.borrowerTelemetryAnonymized.activeBorrowers} active MAG7_SPOKE borrowers. Zero
                   third-party addresses or sorted liquidation targets are published.
                 </p>
               </div>
-              <Activity className="h-5 w-5" style={{ color: 'var(--blue)' }} aria-hidden="true" />
+              <Activity className="h-5 w-5" style={{ color: '#0052FF' }} aria-hidden="true" />
             </div>
 
             <div className="mt-4 h-64 w-full" role="img" aria-label="Bar chart of borrower counts grouped into 5 Health Factor buckets">
               {mounted ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                    <XAxis dataKey="bucket" tick={{ fill: '#8A9AB5', fontSize: 11 }} />
-                    <YAxis tick={{ fill: '#8A9AB5', fontSize: 11 }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis dataKey="bucket" tick={{ fill: '#64748B', fontSize: 11 }} />
+                    <YAxis tick={{ fill: '#64748B', fontSize: 11 }} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#071630',
-                        border: '1px solid rgba(255,255,255,0.1)',
+                        backgroundColor: '#FFFFFF',
+                        border: '1px solid #CBD5E1',
                         borderRadius: '8px',
-                        color: '#E8EDF5',
+                        color: '#0A0B0D',
+                        boxShadow: '0 4px 6px -1px rgba(0,0,0,0.08)',
                         fontSize: '12px',
                       }}
                     />
@@ -309,7 +310,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="sg-inset" style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px', fontSize: '13px', color: 'var(--text-muted)' }}>
+                <div className="sg-inset" style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px', fontSize: '13px', color: '#64748B' }}>
                   Loading distribution chart…
                 </div>
               )}
@@ -317,22 +318,22 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
           </section>
 
           {/* Private Position Lookup */}
-          <section aria-labelledby="lookup-heading" className="sg-card lg:col-span-5" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <section aria-labelledby="lookup-heading" className="sg-card lg:col-span-5" style={{ padding: '22px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <h2 id="lookup-heading" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>
+                <h2 id="lookup-heading" style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0A0B0D' }}>
                   Private Position Self-Check
                 </h2>
-                <span style={{ padding: '2px 8px', borderRadius: '99px', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', fontSize: '10px', fontFamily: 'ui-monospace, monospace', color: 'var(--text-muted)' }}>
+                <span className="pill pill-blue" style={{ fontSize: '10px' }}>
                   Read-Only RPC
                 </span>
               </div>
-              <p className="sg-muted" style={{ marginTop: '6px', fontSize: '12px' }}>
+              <p className="sg-muted" style={{ marginTop: '6px', fontSize: '13px', color: '#475569' }}>
                 Check your connected wallet or paste any Base address to verify Aave V4 debt parameters, GIVER authorization, and idle USDC coverage.
               </p>
 
               <form onSubmit={handleLookupSubmit} style={{ marginTop: '16px' }}>
-                <label htmlFor="lookup-addr" style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+                <label htmlFor="lookup-addr" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#475569', marginBottom: '6px' }}>
                   Wallet Address (Base `0x…`)
                 </label>
                 <div style={{ display: 'flex', gap: '8px' }}>
@@ -344,13 +345,13 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                     placeholder="0x…"
                     required
                     className="sg-input"
-                    style={{ flex: 1, fontFamily: 'ui-monospace, monospace', fontSize: '12px', minHeight: '40px' }}
+                    style={{ flex: 1, fontFamily: 'ui-monospace, monospace', fontSize: '13px', minHeight: '42px' }}
                   />
                   <button
                     type="submit"
                     disabled={lookupLoading}
                     className="btn-primary"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0, minHeight: '40px', fontSize: '12px' }}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0, minHeight: '42px', fontSize: '13px' }}
                   >
                     <Search className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{lookupLoading ? 'Checking…' : 'Inspect'}</span>
@@ -367,15 +368,15 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
               ) : null}
 
               {lookupResult ? (
-                <div className="sg-inset" style={{ padding: '14px', borderRadius: '8px' }}>
+                <div className="sg-inset" style={{ padding: '16px', borderRadius: '8px', background: '#F8FAFC' }}>
                   {/* Visual Health Factor Gauge */}
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)' }}>Position Health Factor</span>
+                      <span style={{ fontSize: '12px', fontWeight: 600, color: '#475569' }}>Position Health Factor</span>
                       <span
                         style={{
-                          fontFamily: 'ui-monospace, monospace', fontSize: '16px', fontWeight: 700,
-                          color: !isHfFinite || hfVal >= 1.30 ? 'var(--success)' : hfVal >= 1.10 ? 'var(--warning)' : 'var(--danger)',
+                          fontFamily: 'ui-monospace, monospace', fontSize: '17px', fontWeight: 700,
+                          color: !isHfFinite || hfVal >= 1.30 ? '#059669' : hfVal >= 1.10 ? '#D97706' : '#DC2626',
                         }}
                       >
                         {lookupResult.spoke.healthFactor}
@@ -384,10 +385,10 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
 
                     {/* Multi-zone gauge */}
                     <div style={{ position: 'relative', marginBottom: '4px' }}>
-                      <div style={{ display: 'flex', height: '10px', borderRadius: '5px', overflow: 'hidden', background: 'rgba(255,255,255,0.05)' }}>
-                        <div style={{ width: '10%', background: 'var(--danger)', opacity: 0.8 }} title="Critical Zone (< 1.10)" />
-                        <div style={{ width: '20%', background: 'var(--warning)', opacity: 0.8 }} title="At-Risk Zone (1.10–1.30)" />
-                        <div style={{ width: '70%', background: 'var(--success)', opacity: 0.6 }} title="Safe Buffer (> 1.30)" />
+                      <div style={{ display: 'flex', height: '10px', borderRadius: '5px', overflow: 'hidden', background: '#E2E8F0' }}>
+                        <div style={{ width: '10%', background: '#F87171' }} title="Critical Zone (< 1.10)" />
+                        <div style={{ width: '20%', background: '#FBBF24' }} title="At-Risk Zone (1.10–1.30)" />
+                        <div style={{ width: '70%', background: '#34D399' }} title="Safe Buffer (> 1.30)" />
                       </div>
                       {isHfFinite ? (
                         <div style={{ position: 'relative', height: '8px' }}>
@@ -398,13 +399,13 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                               width: 0, height: 0,
                               borderLeft: '4px solid transparent',
                               borderRight: '4px solid transparent',
-                              borderBottom: '5px solid #E8EDF5',
+                              borderBottom: '5px solid #0A0B0D',
                             }}
                           />
                         </div>
                       ) : null}
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace', paddingTop: '4px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: '#64748B', fontFamily: 'ui-monospace, monospace', paddingTop: '4px' }}>
                       <span>1.00 (Liquidates)</span>
                       <span>1.10</span>
                       <span>1.30</span>
@@ -415,17 +416,17 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                     <div style={{ marginTop: '10px' }}>
                       {isHfFinite && hfVal < 1.10 ? (
                         <div className="notice notice--red" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px' }}>
-                          <ShieldAlert className="h-4 w-4 shrink-0" style={{ color: 'var(--danger)' }} />
+                          <ShieldAlert className="h-4 w-4 shrink-0" style={{ color: '#DC2626' }} />
                           <span><strong>CRITICAL LIQUIDATION RISK:</strong> Position will liquidate on a minor price move.</span>
                         </div>
                       ) : isHfFinite && hfVal < 1.30 ? (
                         <div className="notice notice--amber" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px' }}>
-                          <AlertTriangle className="h-4 w-4 shrink-0" style={{ color: 'var(--warning)' }} />
+                          <AlertTriangle className="h-4 w-4 shrink-0" style={{ color: '#D97706' }} />
                           <span><strong>OFF-HOURS GAP RISK:</strong> Vulnerable to weekend equity drop &gt; 9.09%.</span>
                         </div>
                       ) : (
                         <div className="notice notice--green" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px' }}>
-                          <CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: 'var(--success)' }} />
+                          <CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: '#059669' }} />
                           <span><strong>PROTECTED BUFFER:</strong> Position maintains &gt; 1.30 HF safety zone.</span>
                         </div>
                       )}
@@ -433,20 +434,20 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                   </div>
 
                   {/* Telemetry micro-grid */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '12px', paddingTop: '12px', borderTop: '1px solid var(--border)' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '12px', paddingTop: '12px', borderTop: '1px solid #E2E8F0' }}>
                     {[
                       { label: 'USDC Debt', value: `${Number(lookupResult.spoke.usdcDebt).toFixed(2)} USDC` },
                       { label: 'Wallet USDC', value: `${Number(lookupResult.wallet.usdcBalance).toFixed(2)} USDC` },
                       {
                         label: 'GIVER Authorized',
                         value: lookupResult.spoke.isGiverAuthorized ? 'YES (Ready)' : 'NO (Setup Req)',
-                        color: lookupResult.spoke.isGiverAuthorized ? 'var(--success)' : 'var(--warning)',
+                        color: lookupResult.spoke.isGiverAuthorized ? '#059669' : '#D97706',
                       },
                       { label: 'Borrow Count', value: `${lookupResult.spoke.borrowCount} (Single USDC)` },
                     ].map(({ label, value, color }) => (
-                      <div key={label} style={{ background: 'rgba(255,255,255,0.03)', borderRadius: '6px', padding: '8px' }}>
-                        <span style={{ display: 'block', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '2px' }}>{label}</span>
-                        <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '11px', fontWeight: 600, color: color || 'var(--text)' }}>{value}</span>
+                      <div key={label} style={{ background: '#FFFFFF', borderRadius: '6px', padding: '8px 10px', border: '1px solid #E2E8F0' }}>
+                        <span style={{ display: 'block', fontSize: '10px', color: '#64748B', marginBottom: '2px', fontWeight: 500 }}>{label}</span>
+                        <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '12px', fontWeight: 700, color: color || '#0A0B0D' }}>{value}</span>
                       </div>
                     ))}
                   </div>
@@ -454,14 +455,14 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                   <Link
                     href="/guard"
                     className="btn-primary"
-                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginTop: '12px', textDecoration: 'none', fontSize: '12px' }}
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginTop: '14px', textDecoration: 'none', fontSize: '13px' }}
                   >
                     <span>Configure Guard for this Address</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
               ) : (
-                <p className="sg-muted" style={{ padding: '16px', textAlign: 'center', fontSize: '12px', border: '1px dashed var(--border)', borderRadius: '8px' }}>
+                <p className="sg-muted" style={{ padding: '20px', textAlign: 'center', fontSize: '13px', border: '1px dashed #CBD5E1', borderRadius: '8px', background: '#F8FAFC', color: '#64748B' }}>
                   Connect your wallet or enter an address above to inspect Aave V4 MAG7_SPOKE debt status and live health gauge.
                 </p>
               )}
@@ -471,13 +472,13 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
       </div>
 
       {/* Live Reserves & Chainlink Table */}
-      <section aria-labelledby="reserves-heading" className="sg-card" style={{ padding: '20px' }}>
+      <section aria-labelledby="reserves-heading" className="sg-card" style={{ padding: '22px' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', marginBottom: '16px' }}>
           <div>
-            <h2 id="reserves-heading" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>
+            <h2 id="reserves-heading" style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0A0B0D' }}>
               MAG7_SPOKE Listed Reserves, Chainlink 24/5 Feeds &amp; ERC-8056 State
             </h2>
-            <p className="sg-muted" style={{ marginTop: 4, fontSize: '12px' }}>
+            <p className="sg-muted" style={{ marginTop: 4, fontSize: '13px', color: '#475569' }}>
               Onchain listed reserves (0–8) on MAG7_SPOKE — unminted offchain Coinbase items strictly filtered out.
             </p>
           </div>
@@ -485,21 +486,21 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
           {/* Quick Search */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <div style={{ position: 'relative' }}>
-              <Search style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', width: '13px', height: '13px', color: 'var(--text-muted)', pointerEvents: 'none' }} />
+              <Search style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', width: '14px', height: '14px', color: '#64748B', pointerEvents: 'none' }} />
               <input
                 type="text"
                 value={reserveSearch}
                 onChange={(e) => setReserveSearch(e.target.value)}
-                placeholder="Filter by ticker (e.g. NVDA, AAPL)..."
+                placeholder="Filter by ticker (NVDA, AAPL)..."
                 className="sg-input"
-                style={{ paddingLeft: '32px', height: '36px', fontFamily: 'ui-monospace, monospace', fontSize: '12px', width: '220px' }}
+                style={{ paddingLeft: '32px', height: '38px', fontFamily: 'ui-monospace, monospace', fontSize: '12px', width: '230px' }}
               />
             </div>
             {reserveSearch ? (
               <button
                 type="button"
                 onClick={() => setReserveSearch('')}
-                style={{ fontSize: '12px', color: 'var(--blue)', background: 'none', border: 'none', cursor: 'pointer', padding: '0 4px' }}
+                style={{ fontSize: '12px', color: '#0052FF', background: 'none', border: 'none', cursor: 'pointer', padding: '0 4px', fontWeight: 600 }}
               >
                 Clear
               </button>
@@ -538,29 +539,29 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                   <tr key={r.reserveId}>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ display: 'inline-flex', width: '24px', height: '24px', alignItems: 'center', justifyContent: 'center', borderRadius: '5px', background: 'var(--blue-muted)', color: 'var(--blue)', fontFamily: 'ui-monospace, monospace', fontSize: '10px', border: '1px solid var(--border-blue)', flexShrink: 0 }}>
+                        <span style={{ display: 'inline-flex', width: '26px', height: '26px', alignItems: 'center', justifyContent: 'center', borderRadius: '6px', background: '#EBF2FF', color: '#0052FF', fontFamily: 'ui-monospace, monospace', fontSize: '11px', fontWeight: 700, border: '1px solid #BFDBFE', flexShrink: 0 }}>
                           {r.symbol.slice(0, 2)}
                         </span>
-                        <span style={{ fontWeight: 600, fontSize: '13px', color: 'var(--text)' }}>{r.symbol}</span>
+                        <span style={{ fontWeight: 700, fontSize: '14px', color: '#0A0B0D' }}>{r.symbol}</span>
                       </div>
                     </td>
-                    <td style={{ fontWeight: 600, color: 'var(--text)', fontFamily: 'ui-monospace, monospace' }}>{formatUsd(r.oraclePriceUsd)}</td>
+                    <td style={{ fontWeight: 700, color: '#0A0B0D', fontFamily: 'ui-monospace, monospace' }}>{formatUsd(r.oraclePriceUsd)}</td>
                     <td>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: isStale ? 'var(--warning)' : 'var(--success)', fontFamily: 'ui-monospace, monospace' }}>
-                        <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: isStale ? 'var(--warning)' : 'var(--success)', flexShrink: 0 }} />
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: isStale ? '#D97706' : '#059669', fontFamily: 'ui-monospace, monospace', fontWeight: 600 }}>
+                        <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: isStale ? '#D97706' : '#059669', flexShrink: 0 }} />
                         {r.symbol === 'USDC' ? 'Spoke Fixed' : formatAge(r.chainlinkAgeSec)}
                       </span>
                     </td>
                     <td>
                       {r.collateralFactorBps > 0 ? (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <div style={{ width: '48px', height: '5px', background: 'rgba(255,255,255,0.08)', borderRadius: '3px', overflow: 'hidden' }}>
-                            <div style={{ height: '100%', background: 'var(--blue)', borderRadius: '3px', width: `${cfPercent}%` }} />
+                          <div style={{ width: '56px', height: '5px', background: '#E2E8F0', borderRadius: '3px', overflow: 'hidden' }}>
+                            <div style={{ height: '100%', background: '#0052FF', borderRadius: '3px', width: `${cfPercent}%` }} />
                           </div>
-                          <span style={{ fontFamily: 'ui-monospace, monospace' }}>{cfPercent.toFixed(0)}%</span>
+                          <span style={{ fontFamily: 'ui-monospace, monospace', fontWeight: 600 }}>{cfPercent.toFixed(0)}%</span>
                         </div>
                       ) : (
-                        <span style={{ color: 'var(--text-muted)' }}>0% (Debt)</span>
+                        <span style={{ color: '#94A3B8' }}>0% (Debt)</span>
                       )}
                     </td>
                     <td style={{ fontFamily: 'ui-monospace, monospace' }}>
@@ -572,8 +573,8 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                     <td style={{ fontFamily: 'ui-monospace, monospace' }}>
                       <span>{multDisplay}</span>
                       {pendingMult ? (
-                        <span style={{ marginLeft: '6px', borderRadius: '4px', background: 'var(--blue-muted)', padding: '2px 6px', fontSize: '10px', color: 'var(--blue)' }}>
-                          Corp Action Pending
+                        <span style={{ marginLeft: '6px', borderRadius: '4px', background: '#EBF2FF', padding: '2px 6px', fontSize: '10px', color: '#0052FF', fontWeight: 600 }}>
+                          Corp Action
                         </span>
                       ) : null}
                     </td>
