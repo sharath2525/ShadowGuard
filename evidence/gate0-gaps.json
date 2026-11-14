@@ -1,0 +1,1064 @@
+{
+  "generatedAt": "2026-11-12T19:17:26.164Z",
+  "tickers": [
+    "AAPL",
+    "AMZN",
+    "GOOGL",
+    "META",
+    "MSFT",
+    "NVDA",
+    "TSLA"
+  ],
+  "sources": {
+    "AAPL": {
+      "source": "yahoo",
+      "tradingDays": 1255,
+      "startDate": "2021-11-12",
+      "endDate": "2026-11-12"
+    },
+    "AMZN": {
+      "source": "yahoo",
+      "tradingDays": 1255,
+      "startDate": "2021-11-12",
+      "endDate": "2026-11-12"
+    },
+    "GOOGL": {
+      "source": "yahoo",
+      "tradingDays": 1255,
+      "startDate": "2021-11-12",
+      "endDate": "2026-11-12"
+    },
+    "META": {
+      "source": "yahoo",
+      "tradingDays": 1255,
+      "startDate": "2021-11-12",
+      "endDate": "2026-11-12"
+    },
+    "MSFT": {
+      "source": "yahoo",
+      "tradingDays": 1255,
+      "startDate": "2021-11-12",
+      "endDate": "2026-11-12"
+    },
+    "NVDA": {
+      "source": "yahoo",
+      "tradingDays": 1255,
+      "startDate": "2021-11-12",
+      "endDate": "2026-11-12"
+    },
+    "TSLA": {
+      "source": "yahoo",
+      "tradingDays": 1255,
+      "startDate": "2021-11-12",
+      "endDate": "2026-11-12"
+    }
+  },
+  "aggregate": {
+    "weekend_fri_mon": {
+      "observations": 1575,
+      "downsideCount": 735,
+      "p95DropPct": 0.02326282182851987,
+      "p99DropPct": 0.04794574808243118,
+      "maxDropPct": 0.14179173637044934,
+      "worstEvent": {
+        "ticker": "NVDA",
+        "prevDate": "2024-08-02",
+        "currDate": "2024-08-05",
+        "deltaDays": 3,
+        "dropPct": 14.18
+      },
+      "exceedanceCounts": {
+        ">4.76% (HF 1.05)": 16,
+        ">5.00%": 15,
+        ">9.09% (HF 1.10)": 4,
+        ">13.04% (HF 1.15)": 1,
+        ">16.67% (HF 1.20)": 0,
+        ">23.08% (HF 1.30)": 0
+      }
+    },
+    "holiday_all": {
+      "observations": 350,
+      "downsideCount": 205,
+      "p95DropPct": 0.02394762981896205,
+      "p99DropPct": 0.036172169142481905,
+      "maxDropPct": 0.07604252583542534,
+      "worstEvent": {
+        "ticker": "TSLA",
+        "prevDate": "2025-07-03",
+        "currDate": "2025-07-07",
+        "deltaDays": 4,
+        "dropPct": 7.6
+      },
+      "exceedanceCounts": {
+        ">4.76% (HF 1.05)": 1,
+        ">5.00%": 1,
+        ">9.09% (HF 1.10)": 0,
+        ">13.04% (HF 1.15)": 0,
+        ">16.67% (HF 1.20)": 0,
+        ">23.08% (HF 1.30)": 0
+      }
+    },
+    "holiday_3d_plus": {
+      "observations": 252,
+      "downsideCount": 153,
+      "p95DropPct": 0.025794741044741946,
+      "p99DropPct": 0.041981447167712085,
+      "maxDropPct": 0.07604252583542534,
+      "worstEvent": {
+        "ticker": "TSLA",
+        "prevDate": "2025-07-03",
+        "currDate": "2025-07-07",
+        "deltaDays": 4,
+        "dropPct": 7.6
+      },
+      "exceedanceCounts": {
+        ">4.76% (HF 1.05)": 1,
+        ">5.00%": 1,
+        ">9.09% (HF 1.10)": 0,
+        ">13.04% (HF 1.15)": 0,
+        ">16.67% (HF 1.20)": 0,
+        ">23.08% (HF 1.30)": 0
+      }
+    },
+    "overnight_1d": {
+      "observations": 6853,
+      "downsideCount": 3198,
+      "p95DropPct": 0.020734157483438355,
+      "p99DropPct": 0.04524282268976245,
+      "maxDropPct": 0.24526268811375426,
+      "worstEvent": {
+        "ticker": "META",
+        "prevDate": "2022-10-26",
+        "currDate": "2022-10-27",
+        "deltaDays": 1,
+        "dropPct": 24.53
+      },
+      "exceedanceCounts": {
+        ">4.76% (HF 1.05)": 61,
+        ">5.00%": 56,
+        ">9.09% (HF 1.10)": 10,
+        ">13.04% (HF 1.15)": 4,
+        ">16.67% (HF 1.20)": 2,
+        ">23.08% (HF 1.30)": 2
+      }
+    }
+  },
+  "perTicker": {
+    "AAPL": {
+      "meta": {
+        "source": "yahoo",
+        "tradingDays": 1255,
+        "startDate": "2021-11-12",
+        "endDate": "2026-11-12"
+      },
+      "weekend_fri_mon": {
+        "observations": 225,
+        "downsideCount": 120,
+        "p95DropPct": 0.016682390905519588,
+        "p99DropPct": 0.030038537979735554,
+        "maxDropPct": 0.09446922684800099,
+        "worstEvent": {
+          "ticker": "AAPL",
+          "prevDate": "2024-08-02",
+          "currDate": "2024-08-05",
+          "deltaDays": 3,
+          "dropPct": 9.45
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 2,
+          ">5.00%": 2,
+          ">9.09% (HF 1.10)": 1,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "holiday_all": {
+        "observations": 50,
+        "downsideCount": 34,
+        "p95DropPct": 0.01997767185635541,
+        "p99DropPct": 0.02699239759470577,
+        "maxDropPct": 0.027943722624648053,
+        "worstEvent": {
+          "ticker": "AAPL",
+          "prevDate": "2023-12-29",
+          "currDate": "2024-01-02",
+          "deltaDays": 4,
+          "dropPct": 2.79
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 0,
+          ">5.00%": 0,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "holiday_3d_plus": {
+        "observations": 36,
+        "downsideCount": 24,
+        "p95DropPct": 0.021668352846519152,
+        "p99DropPct": 0.027264204746117852,
+        "maxDropPct": 0.027943722624648053,
+        "worstEvent": {
+          "ticker": "AAPL",
+          "prevDate": "2023-12-29",
+          "currDate": "2024-01-02",
+          "deltaDays": 4,
+          "dropPct": 2.79
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 0,
+          ">5.00%": 0,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "overnight_1d": {
+        "observations": 979,
+        "downsideCount": 470,
+        "p95DropPct": 0.015074443322736365,
+        "p99DropPct": 0.03448760011298097,
+        "maxDropPct": 0.08583509506002013,
+        "worstEvent": {
+          "ticker": "AAPL",
+          "prevDate": "2026-07-30",
+          "currDate": "2026-07-31",
+          "deltaDays": 1,
+          "dropPct": 8.58
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 3,
+          ">5.00%": 2,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      }
+    },
+    "AMZN": {
+      "meta": {
+        "source": "yahoo",
+        "tradingDays": 1255,
+        "startDate": "2021-11-12",
+        "endDate": "2026-11-12"
+      },
+      "weekend_fri_mon": {
+        "observations": 225,
+        "downsideCount": 90,
+        "p95DropPct": 0.01856806071250944,
+        "p99DropPct": 0.04667350713846552,
+        "maxDropPct": 0.08153655557043972,
+        "worstEvent": {
+          "ticker": "AMZN",
+          "prevDate": "2024-08-02",
+          "currDate": "2024-08-05",
+          "deltaDays": 3,
+          "dropPct": 8.15
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 3,
+          ">5.00%": 2,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "holiday_all": {
+        "observations": 50,
+        "downsideCount": 27,
+        "p95DropPct": 0.018942537586337686,
+        "p99DropPct": 0.02318796532952131,
+        "maxDropPct": 0.02393011234733215,
+        "worstEvent": {
+          "ticker": "AMZN",
+          "prevDate": "2025-08-29",
+          "currDate": "2025-09-02",
+          "deltaDays": 4,
+          "dropPct": 2.39
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 0,
+          ">5.00%": 0,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "holiday_3d_plus": {
+        "observations": 36,
+        "downsideCount": 22,
+        "p95DropPct": 0.019955738661129836,
+        "p99DropPct": 0.02340000733461012,
+        "maxDropPct": 0.02393011234733215,
+        "worstEvent": {
+          "ticker": "AMZN",
+          "prevDate": "2025-08-29",
+          "currDate": "2025-09-02",
+          "deltaDays": 4,
+          "dropPct": 2.39
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 0,
+          ">5.00%": 0,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "overnight_1d": {
+        "observations": 979,
+        "downsideCount": 449,
+        "p95DropPct": 0.019794113836230143,
+        "p99DropPct": 0.04483422896961521,
+        "maxDropPct": 0.11760990924692113,
+        "worstEvent": {
+          "ticker": "AMZN",
+          "prevDate": "2022-10-27",
+          "currDate": "2022-10-28",
+          "deltaDays": 1,
+          "dropPct": 11.76
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 9,
+          ">5.00%": 9,
+          ">9.09% (HF 1.10)": 3,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      }
+    },
+    "GOOGL": {
+      "meta": {
+        "source": "yahoo",
+        "tradingDays": 1255,
+        "startDate": "2021-11-12",
+        "endDate": "2026-11-12"
+      },
+      "weekend_fri_mon": {
+        "observations": 225,
+        "downsideCount": 107,
+        "p95DropPct": 0.021121890452878316,
+        "p99DropPct": 0.03888971259010121,
+        "maxDropPct": 0.06696269900926825,
+        "worstEvent": {
+          "ticker": "GOOGL",
+          "prevDate": "2024-08-02",
+          "currDate": "2024-08-05",
+          "deltaDays": 3,
+          "dropPct": 6.7
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 1,
+          ">5.00%": 1,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "holiday_all": {
+        "observations": 50,
+        "downsideCount": 29,
+        "p95DropPct": 0.022481900771691835,
+        "p99DropPct": 0.027530634768925845,
+        "maxDropPct": 0.027666681463068183,
+        "worstEvent": {
+          "ticker": "GOOGL",
+          "prevDate": "2026-01-16",
+          "currDate": "2026-01-20",
+          "deltaDays": 4,
+          "dropPct": 2.77
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 0,
+          ">5.00%": 0,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "holiday_3d_plus": {
+        "observations": 36,
+        "downsideCount": 23,
+        "p95DropPct": 0.024621228445127367,
+        "p99DropPct": 0.027569505252966513,
+        "maxDropPct": 0.027666681463068183,
+        "worstEvent": {
+          "ticker": "GOOGL",
+          "prevDate": "2026-01-16",
+          "currDate": "2026-01-20",
+          "deltaDays": 4,
+          "dropPct": 2.77
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 0,
+          ">5.00%": 0,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "overnight_1d": {
+        "observations": 979,
+        "downsideCount": 474,
+        "p95DropPct": 0.016835748656416502,
+        "p99DropPct": 0.045924132996545776,
+        "maxDropPct": 0.11699346871819227,
+        "worstEvent": {
+          "ticker": "GOOGL",
+          "prevDate": "2026-10-28",
+          "currDate": "2026-10-29",
+          "deltaDays": 1,
+          "dropPct": 11.7
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 10,
+          ">5.00%": 9,
+          ">9.09% (HF 1.10)": 1,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      }
+    },
+    "META": {
+      "meta": {
+        "source": "yahoo",
+        "tradingDays": 1255,
+        "startDate": "2021-11-12",
+        "endDate": "2026-11-12"
+      },
+      "weekend_fri_mon": {
+        "observations": 225,
+        "downsideCount": 108,
+        "p95DropPct": 0.019280150171120863,
+        "p99DropPct": 0.03131573971911629,
+        "maxDropPct": 0.07536773761810604,
+        "worstEvent": {
+          "ticker": "META",
+          "prevDate": "2024-08-02",
+          "currDate": "2024-08-05",
+          "deltaDays": 3,
+          "dropPct": 7.54
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 1,
+          ">5.00%": 1,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "holiday_all": {
+        "observations": 50,
+        "downsideCount": 30,
+        "p95DropPct": 0.019307159571369338,
+        "p99DropPct": 0.023147834962933114,
+        "maxDropPct": 0.025941505001195787,
+        "worstEvent": {
+          "ticker": "META",
+          "prevDate": "2022-01-14",
+          "currDate": "2022-01-18",
+          "deltaDays": 4,
+          "dropPct": 2.59
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 0,
+          ">5.00%": 0,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "holiday_3d_plus": {
+        "observations": 36,
+        "downsideCount": 24,
+        "p95DropPct": 0.020017706845297023,
+        "p99DropPct": 0.023946026402436735,
+        "maxDropPct": 0.025941505001195787,
+        "worstEvent": {
+          "ticker": "META",
+          "prevDate": "2022-01-14",
+          "currDate": "2022-01-18",
+          "deltaDays": 4,
+          "dropPct": 2.59
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 0,
+          ">5.00%": 0,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "overnight_1d": {
+        "observations": 979,
+        "downsideCount": 473,
+        "p95DropPct": 0.02065947914075153,
+        "p99DropPct": 0.04773353157305599,
+        "maxDropPct": 0.24526268811375426,
+        "worstEvent": {
+          "ticker": "META",
+          "prevDate": "2022-10-26",
+          "currDate": "2022-10-27",
+          "deltaDays": 1,
+          "dropPct": 24.53
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 10,
+          ">5.00%": 10,
+          ">9.09% (HF 1.10)": 5,
+          ">13.04% (HF 1.15)": 3,
+          ">16.67% (HF 1.20)": 2,
+          ">23.08% (HF 1.30)": 2
+        }
+      }
+    },
+    "MSFT": {
+      "meta": {
+        "source": "yahoo",
+        "tradingDays": 1255,
+        "startDate": "2021-11-12",
+        "endDate": "2026-11-12"
+      },
+      "weekend_fri_mon": {
+        "observations": 225,
+        "downsideCount": 105,
+        "p95DropPct": 0.01523356356937598,
+        "p99DropPct": 0.029648079745056583,
+        "maxDropPct": 0.047296083792789156,
+        "worstEvent": {
+          "ticker": "MSFT",
+          "prevDate": "2024-08-02",
+          "currDate": "2024-08-05",
+          "deltaDays": 3,
+          "dropPct": 4.73
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 0,
+          ">5.00%": 0,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "holiday_all": {
+        "observations": 50,
+        "downsideCount": 32,
+        "p95DropPct": 0.01369884757024199,
+        "p99DropPct": 0.019284607744543422,
+        "maxDropPct": 0.01976145919272647,
+        "worstEvent": {
+          "ticker": "MSFT",
+          "prevDate": "2022-01-14",
+          "currDate": "2022-01-18",
+          "deltaDays": 4,
+          "dropPct": 1.98
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 0,
+          ">5.00%": 0,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "holiday_3d_plus": {
+        "observations": 36,
+        "downsideCount": 23,
+        "p95DropPct": 0.015101635742764453,
+        "p99DropPct": 0.019420851015452864,
+        "maxDropPct": 0.01976145919272647,
+        "worstEvent": {
+          "ticker": "MSFT",
+          "prevDate": "2022-01-14",
+          "currDate": "2022-01-18",
+          "deltaDays": 4,
+          "dropPct": 1.98
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 0,
+          ">5.00%": 0,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "overnight_1d": {
+        "observations": 979,
+        "downsideCount": 446,
+        "p95DropPct": 0.015429883874487101,
+        "p99DropPct": 0.02936177603163387,
+        "maxDropPct": 0.08645643798411005,
+        "worstEvent": {
+          "ticker": "MSFT",
+          "prevDate": "2026-01-28",
+          "currDate": "2026-01-29",
+          "deltaDays": 1,
+          "dropPct": 8.65
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 3,
+          ">5.00%": 3,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      }
+    },
+    "NVDA": {
+      "meta": {
+        "source": "yahoo",
+        "tradingDays": 1255,
+        "startDate": "2021-11-12",
+        "endDate": "2026-11-12"
+      },
+      "weekend_fri_mon": {
+        "observations": 225,
+        "downsideCount": 97,
+        "p95DropPct": 0.03391840773684926,
+        "p99DropPct": 0.07696406070693043,
+        "maxDropPct": 0.14179173637044934,
+        "worstEvent": {
+          "ticker": "NVDA",
+          "prevDate": "2024-08-02",
+          "currDate": "2024-08-05",
+          "deltaDays": 3,
+          "dropPct": 14.18
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 6,
+          ">5.00%": 6,
+          ">9.09% (HF 1.10)": 2,
+          ">13.04% (HF 1.15)": 1,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "holiday_all": {
+        "observations": 50,
+        "downsideCount": 28,
+        "p95DropPct": 0.025512187295632163,
+        "p99DropPct": 0.027487702425404596,
+        "maxDropPct": 0.02814778028852622,
+        "worstEvent": {
+          "ticker": "NVDA",
+          "prevDate": "2024-08-30",
+          "currDate": "2024-09-03",
+          "deltaDays": 4,
+          "dropPct": 2.81
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 0,
+          ">5.00%": 0,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "holiday_3d_plus": {
+        "observations": 36,
+        "downsideCount": 19,
+        "p95DropPct": 0.025956166735176787,
+        "p99DropPct": 0.027676296100582202,
+        "maxDropPct": 0.02814778028852622,
+        "worstEvent": {
+          "ticker": "NVDA",
+          "prevDate": "2024-08-30",
+          "currDate": "2024-09-03",
+          "deltaDays": 4,
+          "dropPct": 2.81
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 0,
+          ">5.00%": 0,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "overnight_1d": {
+        "observations": 979,
+        "downsideCount": 442,
+        "p95DropPct": 0.0256171606749586,
+        "p99DropPct": 0.04557072475972985,
+        "maxDropPct": 0.13089271164225522,
+        "worstEvent": {
+          "ticker": "NVDA",
+          "prevDate": "2026-11-11",
+          "currDate": "2026-11-12",
+          "deltaDays": 1,
+          "dropPct": 13.09
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 8,
+          ">5.00%": 6,
+          ">9.09% (HF 1.10)": 1,
+          ">13.04% (HF 1.15)": 1,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      }
+    },
+    "TSLA": {
+      "meta": {
+        "source": "yahoo",
+        "tradingDays": 1255,
+        "startDate": "2021-11-12",
+        "endDate": "2026-11-12"
+      },
+      "weekend_fri_mon": {
+        "observations": 225,
+        "downsideCount": 108,
+        "p95DropPct": 0.0381309743440319,
+        "p99DropPct": 0.05169367406821905,
+        "maxDropPct": 0.10810419004279323,
+        "worstEvent": {
+          "ticker": "TSLA",
+          "prevDate": "2024-08-02",
+          "currDate": "2024-08-05",
+          "deltaDays": 3,
+          "dropPct": 10.81
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 3,
+          ">5.00%": 3,
+          ">9.09% (HF 1.10)": 1,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "holiday_all": {
+        "observations": 50,
+        "downsideCount": 25,
+        "p95DropPct": 0.04243998528446998,
+        "p99DropPct": 0.06133585981794472,
+        "maxDropPct": 0.07604252583542534,
+        "worstEvent": {
+          "ticker": "TSLA",
+          "prevDate": "2025-07-03",
+          "currDate": "2025-07-07",
+          "deltaDays": 4,
+          "dropPct": 7.6
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 1,
+          ">5.00%": 1,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "holiday_3d_plus": {
+        "observations": 36,
+        "downsideCount": 18,
+        "p95DropPct": 0.045916496299645684,
+        "p99DropPct": 0.06553776439436776,
+        "maxDropPct": 0.07604252583542534,
+        "worstEvent": {
+          "ticker": "TSLA",
+          "prevDate": "2025-07-03",
+          "currDate": "2025-07-07",
+          "deltaDays": 4,
+          "dropPct": 7.6
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 1,
+          ">5.00%": 1,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      },
+      "overnight_1d": {
+        "observations": 979,
+        "downsideCount": 444,
+        "p95DropPct": 0.0284393299358364,
+        "p99DropPct": 0.06297197715375896,
+        "maxDropPct": 0.08825969600736319,
+        "worstEvent": {
+          "ticker": "TSLA",
+          "prevDate": "2026-07-22",
+          "currDate": "2026-07-23",
+          "deltaDays": 1,
+          "dropPct": 8.83
+        },
+        "exceedanceCounts": {
+          ">4.76% (HF 1.05)": 18,
+          ">5.00%": 17,
+          ">9.09% (HF 1.10)": 0,
+          ">13.04% (HF 1.15)": 0,
+          ">16.67% (HF 1.20)": 0,
+          ">23.08% (HF 1.30)": 0
+        }
+      }
+    }
+  },
+  "topClosedMarketDrops": [
+    {
+      "ticker": "NVDA",
+      "category": "weekend_fri_mon",
+      "prevDate": "2024-08-02",
+      "currDate": "2024-08-05",
+      "deltaDays": 3,
+      "dropPct": 14.18
+    },
+    {
+      "ticker": "NVDA",
+      "category": "weekend_fri_mon",
+      "prevDate": "2025-01-24",
+      "currDate": "2025-01-27",
+      "deltaDays": 3,
+      "dropPct": 12.49
+    },
+    {
+      "ticker": "TSLA",
+      "category": "weekend_fri_mon",
+      "prevDate": "2024-08-02",
+      "currDate": "2024-08-05",
+      "deltaDays": 3,
+      "dropPct": 10.81
+    },
+    {
+      "ticker": "AAPL",
+      "category": "weekend_fri_mon",
+      "prevDate": "2024-08-02",
+      "currDate": "2024-08-05",
+      "deltaDays": 3,
+      "dropPct": 9.45
+    },
+    {
+      "ticker": "AMZN",
+      "category": "weekend_fri_mon",
+      "prevDate": "2024-08-02",
+      "currDate": "2024-08-05",
+      "deltaDays": 3,
+      "dropPct": 8.15
+    },
+    {
+      "ticker": "NVDA",
+      "category": "weekend_fri_mon",
+      "prevDate": "2022-08-05",
+      "currDate": "2022-08-08",
+      "deltaDays": 3,
+      "dropPct": 7.83
+    },
+    {
+      "ticker": "TSLA",
+      "category": "holiday_3d_plus",
+      "prevDate": "2025-07-03",
+      "currDate": "2025-07-07",
+      "deltaDays": 4,
+      "dropPct": 7.6
+    },
+    {
+      "ticker": "META",
+      "category": "weekend_fri_mon",
+      "prevDate": "2024-08-02",
+      "currDate": "2024-08-05",
+      "deltaDays": 3,
+      "dropPct": 7.54
+    },
+    {
+      "ticker": "NVDA",
+      "category": "weekend_fri_mon",
+      "prevDate": "2026-11-06",
+      "currDate": "2026-11-09",
+      "deltaDays": 3,
+      "dropPct": 7.27
+    },
+    {
+      "ticker": "NVDA",
+      "category": "weekend_fri_mon",
+      "prevDate": "2025-04-04",
+      "currDate": "2025-04-07",
+      "deltaDays": 3,
+      "dropPct": 7.26
+    },
+    {
+      "ticker": "GOOGL",
+      "category": "weekend_fri_mon",
+      "prevDate": "2024-08-02",
+      "currDate": "2024-08-05",
+      "deltaDays": 3,
+      "dropPct": 6.7
+    },
+    {
+      "ticker": "TSLA",
+      "category": "weekend_fri_mon",
+      "prevDate": "2025-04-04",
+      "currDate": "2025-04-07",
+      "deltaDays": 3,
+      "dropPct": 6.54
+    },
+    {
+      "ticker": "AAPL",
+      "category": "weekend_fri_mon",
+      "prevDate": "2025-04-04",
+      "currDate": "2025-04-07",
+      "deltaDays": 3,
+      "dropPct": 5.93
+    },
+    {
+      "ticker": "NVDA",
+      "category": "weekend_fri_mon",
+      "prevDate": "2022-06-10",
+      "currDate": "2022-06-13",
+      "deltaDays": 3,
+      "dropPct": 5.74
+    },
+    {
+      "ticker": "TSLA",
+      "category": "weekend_fri_mon",
+      "prevDate": "2025-03-28",
+      "currDate": "2025-03-31",
+      "deltaDays": 3,
+      "dropPct": 5.4
+    }
+  ],
+  "thanksgivingDrops": [
+    {
+      "ticker": "AAPL",
+      "category": "weekend_fri_mon",
+      "prevDate": "2022-11-25",
+      "currDate": "2022-11-28",
+      "deltaDays": 3,
+      "dropPct": 2.01
+    },
+    {
+      "ticker": "AAPL",
+      "category": "holiday_midweek",
+      "prevDate": "2022-11-23",
+      "currDate": "2022-11-25",
+      "deltaDays": 2,
+      "dropPct": 1.83
+    },
+    {
+      "ticker": "TSLA",
+      "category": "weekend_fri_mon",
+      "prevDate": "2022-11-25",
+      "currDate": "2022-11-28",
+      "deltaDays": 3,
+      "dropPct": 1.59
+    },
+    {
+      "ticker": "META",
+      "category": "holiday_midweek",
+      "prevDate": "2021-11-24",
+      "currDate": "2021-11-26",
+      "deltaDays": 2,
+      "dropPct": 1.54
+    },
+    {
+      "ticker": "NVDA",
+      "category": "weekend_fri_mon",
+      "prevDate": "2022-11-25",
+      "currDate": "2022-11-28",
+      "deltaDays": 3,
+      "dropPct": 1.5
+    },
+    {
+      "ticker": "TSLA",
+      "category": "holiday_midweek",
+      "prevDate": "2021-11-24",
+      "currDate": "2021-11-26",
+      "deltaDays": 2,
+      "dropPct": 1.48
+    },
+    {
+      "ticker": "AAPL",
+      "category": "holiday_midweek",
+      "prevDate": "2021-11-24",
+      "currDate": "2021-11-26",
+      "deltaDays": 2,
+      "dropPct": 1.46
+    },
+    {
+      "ticker": "META",
+      "category": "weekend_fri_mon",
+      "prevDate": "2025-11-28",
+      "currDate": "2025-12-01",
+      "deltaDays": 3,
+      "dropPct": 1.3
+    },
+    {
+      "ticker": "NVDA",
+      "category": "weekend_fri_mon",
+      "prevDate": "2025-11-28",
+      "currDate": "2025-12-01",
+      "deltaDays": 3,
+      "dropPct": 1.27
+    },
+    {
+      "ticker": "NVDA",
+      "category": "holiday_midweek",
+      "prevDate": "2022-11-23",
+      "currDate": "2022-11-25",
+      "deltaDays": 2,
+      "dropPct": 1.22
+    },
+    {
+      "ticker": "GOOGL",
+      "category": "holiday_midweek",
+      "prevDate": "2021-11-24",
+      "currDate": "2021-11-26",
+      "deltaDays": 2,
+      "dropPct": 1.21
+    },
+    {
+      "ticker": "TSLA",
+      "category": "weekend_fri_mon",
+      "prevDate": "2025-11-28",
+      "currDate": "2025-12-01",
+      "deltaDays": 3,
+      "dropPct": 1.13
+    },
+    {
+      "ticker": "MSFT",
+      "category": "holiday_midweek",
+      "prevDate": "2021-11-24",
+      "currDate": "2021-11-26",
+      "deltaDays": 2,
+      "dropPct": 1.05
+    },
+    {
+      "ticker": "META",
+      "category": "holiday_midweek",
+      "prevDate": "2022-11-23",
+      "currDate": "2022-11-25",
+      "deltaDays": 2,
+      "dropPct": 0.84
+    },
+    {
+      "ticker": "GOOGL",
+      "category": "weekend_fri_mon",
+      "prevDate": "2025-11-28",
+      "currDate": "2025-12-01",
+      "deltaDays": 3,
+      "dropPct": 0.77
+    }
+  ]
+}

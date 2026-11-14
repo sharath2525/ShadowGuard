@@ -1,0 +1,144 @@
+Compiling 27 files with Solc 0.8.28
+Solc 0.8.28 finished in 2.20s
+Compiler run successful!
+
+Ran 3 tests for test/invariant/ShadowGuardInvariant.t.sol:ShadowGuardInvariantTest
+[PASS] invariant_INV1_ZeroUnexpectedBalanceDelta() (runs: 500, calls: 50000, reverts: 0)
+
+╭--------------------+-----------------------+-------+---------+----------╮
+| Contract           | Selector              | Calls | Reverts | Discards |
++=========================================================================+
+| ShadowGuardHandler | act_attackerTryConfig | 5054  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_configure         | 4981  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_donateToGuard     | 4987  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_executeAsBorrower | 5055  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_executeAsKeeper   | 4973  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_mintBorrower      | 5032  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_setAllowance      | 4930  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_setPosition       | 4965  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_toggleGiver       | 5030  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_warp              | 4993  | 0       | 0        |
+╰--------------------+-----------------------+-------+---------+----------╯
+
+[PASS] invariant_INV2_ZeroGiverAllowance() (runs: 500, calls: 50000, reverts: 0)
+
+╭--------------------+-----------------------+-------+---------+----------╮
+| Contract           | Selector              | Calls | Reverts | Discards |
++=========================================================================+
+| ShadowGuardHandler | act_attackerTryConfig | 5032  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_configure         | 5005  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_donateToGuard     | 4985  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_executeAsBorrower | 4923  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_executeAsKeeper   | 4960  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_mintBorrower      | 5048  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_setAllowance      | 5102  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_setPosition       | 5017  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_toggleGiver       | 4973  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_warp              | 4955  | 0       | 0        |
+╰--------------------+-----------------------+-------+---------+----------╯
+
+[PASS] invariant_INV3_LastExecutedAtIntegrity() (runs: 500, calls: 50000, reverts: 0)
+
+╭--------------------+-----------------------+-------+---------+----------╮
+| Contract           | Selector              | Calls | Reverts | Discards |
++=========================================================================+
+| ShadowGuardHandler | act_attackerTryConfig | 5034  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_configure         | 5045  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_donateToGuard     | 4972  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_executeAsBorrower | 4982  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_executeAsKeeper   | 4798  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_mintBorrower      | 5002  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_setAllowance      | 5023  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_setPosition       | 5072  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_toggleGiver       | 4997  | 0       | 0        |
+|--------------------+-----------------------+-------+---------+----------|
+| ShadowGuardHandler | act_warp              | 5075  | 0       | 0        |
+╰--------------------+-----------------------+-------+---------+----------╯
+
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 3.80s (11.13s CPU time)
+
+Ran 32 tests for test/unit/ShadowGuard.t.sol:ShadowGuardUnitTest
+[PASS] test_AntiGriefing_DustRevertsWithoutTouchingCooldown() (gas: 247207)
+[PASS] test_Constructor_RevertsGiverInactive() (gas: 72245)
+[PASS] test_Constructor_RevertsSpokeUnregisteredOnGiver() (gas: 77733)
+[PASS] test_Constructor_RevertsUsdcMissing() (gas: 586465)
+[PASS] test_Constructor_RevertsZeroAddress() (gas: 181674)
+[PASS] test_Constructor_SetsImmutablesAndDiscoversReserveId() (gas: 14507)
+[PASS] test_Cooldown_BlocksThirdPartyAllowsBorrowerBypass() (gas: 319403)
+[PASS] test_Disable_PreventsExecution() (gas: 99035)
+[PASS] test_DustClearingFullDebt_SucceedsBelowTenUsdc() (gas: 230730)
+[PASS] test_EmergencyTrigger_DisabledWhenZero() (gas: 105551)
+[PASS] test_EmergencyTrigger_FiresOutsideWindowAndLiftsToTarget() (gas: 204218)
+[PASS] test_ExecuteRepay_ClampsToAllowance() (gas: 196139)
+[PASS] test_ExecuteRepay_ClampsToMaxPerTx() (gas: 174791)
+[PASS] test_ExecuteRepay_ClampsToWalletBalance() (gas: 221676)
+[PASS] test_ExecuteRepay_RestoresExactTargetHf() (gas: 206642)
+[PASS] test_ExecuteRepay_SucceedsWhenReserveFrozen() (gas: 200782)
+[PASS] test_HolidayWindow_ThanksgivingActivationAndExpiry() (gas: 127870)
+[PASS] test_PreviewRepay_ReasonCodesParity() (gas: 327182)
+[PASS] test_RejectsPlainEth() (gas: 11841)
+[PASS] test_Reverts_UnsupportedDebtStates() (gas: 140975)
+[PASS] test_Reverts_WhenGiverNotAuthorizedByBorrower() (gas: 108134)
+[PASS] test_Reverts_WhenReservePaused() (gas: 124363)
+[PASS] test_SetConfig_PreservesLastExecutedAt() (gas: 196964)
+[PASS] test_SetConfig_RevertsBadHolidayTimestamps() (gas: 18529)
+[PASS] test_SetConfig_RevertsInvalidEmergencyHf() (gas: 15330)
+[PASS] test_SetConfig_RevertsInvalidTargetHf() (gas: 14923)
+[PASS] test_SetConfig_RevertsInvalidWindows() (gas: 14797)
+[PASS] test_SetConfig_RevertsLowCooldownOrLowMaxPerTx() (gas: 15189)
+[PASS] test_SkipNextWindow_SkipsScheduledUntilTimestamp() (gas: 134504)
+[PASS] test_StrayDonationAndGiverClampSweep() (gas: 257135)
+[PASS] test_WeeklyClock_Exact2026Timestamps() (gas: 10710)
+[PASS] test_WeeklyClock_NonWrappingIntraweekRange() (gas: 7722)
+Suite result: ok. 32 passed; 0 failed; 0 skipped; finished in 3.80s (15.19ms CPU time)
+
+Ran 1 test for test/fork/ShadowGuardCobaltFork.t.sol:ShadowGuardCobaltForkTest
+[PASS] test_CobaltFork_EndToEndWeekendGuardAndRevoke() (gas: 885693)
+Logs:
+  Fork Current HF  : 1264203805005760698
+  Fork Needed USDC : 281897676
+  Fork Proj HF     : 1450000000535361084
+  Fork Actual HF   : 1450000000255322843
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 21.39s (15.17s CPU time)
+
+Ran 1 test for test/fork/Gate2GiverSmoke.t.sol:Gate2GiverSmokeTest
+[PASS] test_Gate2_GiverRepayOnBehalfOf_CobaltFork() (gas: 933664)
+Logs:
+  Before HF   : 1264203805005760698
+  Before Debt : 2200000001
+  BorrowCount : 1
+  Repaid USDC : 300000000
+  After HF    : 1463814931303700450
+  After Debt  : 1900000002
+  Gas Used    : 171715
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 21.39s (20.25s CPU time)
+
+Ran 4 test suites in 21.40s (50.38s CPU time): 37 tests passed, 0 failed, 0 skipped (37 total tests)

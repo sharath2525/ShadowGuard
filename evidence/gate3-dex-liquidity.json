@@ -1,0 +1,685 @@
+{
+  "generatedAt": "2026-11-12T19:28:19.384Z",
+  "b20Tokens": [
+    {
+      "symbol": "AAPLc",
+      "address": "0xb200000000000000000000C2e324d24d7eEcd1fb",
+      "decimals": 8,
+      "totalSupply": "6118.40361951",
+      "uiMultiplier": "1000000000000000000",
+      "newUIMultiplier": "1000000000000000000",
+      "effectiveAt": 0,
+      "isAuthorized": {
+        "spoke": null,
+        "giver": null,
+        "randomEoa": null
+      },
+      "oracleUsd": 356.475,
+      "topDexPair": {
+        "dexId": "aero",
+        "pairAddress": "0xF5FCB9CDAFcE67d50AfEf298F88E709d2B946BA6",
+        "quoteSymbol": "USDC",
+        "priceUsd": 355.98,
+        "liquidityUsd": 560042.26,
+        "volume24hUsd": 5156810.59
+      },
+      "dexVsOracleSpreadPct": -0.139,
+      "dexPairs": [
+        {
+          "dexId": "aero",
+          "pairAddress": "0xF5FCB9CDAFcE67d50AfEf298F88E709d2B946BA6",
+          "quoteSymbol": "USDC",
+          "priceUsd": 355.98,
+          "liquidityUsd": 560042.26,
+          "volume24hUsd": 5156810.59
+        },
+        {
+          "dexId": "uniswap",
+          "pairAddress": "0x851f65bcdf6485f15047d4dea1cf8cb60ad1a815bbed7d2e8373a32b954045e4",
+          "quoteSymbol": "AAPLc",
+          "priceUsd": 0.0005768,
+          "liquidityUsd": 236784.78,
+          "volume24hUsd": 2955.69
+        },
+        {
+          "dexId": "aerodrome",
+          "pairAddress": "0xA3b1E3f9747065e2073722Ff4c9027d3eA4994F0",
+          "quoteSymbol": "USDC",
+          "priceUsd": 355.93,
+          "liquidityUsd": 58442.77,
+          "volume24hUsd": 7141.31
+        }
+      ]
+    },
+    {
+      "symbol": "AMZNc",
+      "address": "0xb200000000000000000000d9192b6B456483C2E8",
+      "decimals": 8,
+      "totalSupply": "7145.17071438",
+      "uiMultiplier": "1000000000000000000",
+      "newUIMultiplier": "1000000000000000000",
+      "effectiveAt": 0,
+      "isAuthorized": {
+        "spoke": null,
+        "giver": null,
+        "randomEoa": null
+      },
+      "oracleUsd": 269.835,
+      "topDexPair": {
+        "dexId": "aero",
+        "pairAddress": "0x532e0F46d1e528507FC9454d5847C231f23bDDf6",
+        "quoteSymbol": "USDC",
+        "priceUsd": 269.28,
+        "liquidityUsd": 1775339.92,
+        "volume24hUsd": 12594615.91
+      },
+      "dexVsOracleSpreadPct": -0.206,
+      "dexPairs": [
+        {
+          "dexId": "aero",
+          "pairAddress": "0x532e0F46d1e528507FC9454d5847C231f23bDDf6",
+          "quoteSymbol": "USDC",
+          "priceUsd": 269.28,
+          "liquidityUsd": 1775339.92,
+          "volume24hUsd": 12594615.91
+        },
+        {
+          "dexId": "uniswap",
+          "pairAddress": "0x4bE684f77419999AA3E1162D25D9aE6FF64C05a0",
+          "quoteSymbol": "AMZNc",
+          "priceUsd": 0.0004998,
+          "liquidityUsd": 86942.02,
+          "volume24hUsd": 42361.23
+        },
+        {
+          "dexId": "aerodrome",
+          "pairAddress": "0xd03Bc8C7F2FAedCe2aac81bF0444AEA08Ea06E9b",
+          "quoteSymbol": "USDC",
+          "priceUsd": 269.38,
+          "liquidityUsd": 56680.59,
+          "volume24hUsd": 30740.39
+        }
+      ]
+    },
+    {
+      "symbol": "GOOGLc",
+      "address": "0xb2000000000000000000002D0BA3164cc74f58B7",
+      "decimals": 8,
+      "totalSupply": "34772.63357128",
+      "uiMultiplier": "1000377118676784179",
+      "newUIMultiplier": "1000377118676784179",
+      "effectiveAt": 0,
+      "isAuthorized": {
+        "spoke": null,
+        "giver": null,
+        "randomEoa": null
+      },
+      "oracleUsd": 301.62370505,
+      "topDexPair": {
+        "dexId": "aero",
+        "pairAddress": "0x16c70F04C3080a127486Cdf5a4C33c066bBF47C3",
+        "quoteSymbol": "USDC",
+        "priceUsd": 300.86,
+        "liquidityUsd": 1917524.63,
+        "volume24hUsd": 12076946.56
+      },
+      "dexVsOracleSpreadPct": -0.253,
+      "dexPairs": [
+        {
+          "dexId": "aero",
+          "pairAddress": "0x16c70F04C3080a127486Cdf5a4C33c066bBF47C3",
+          "quoteSymbol": "USDC",
+          "priceUsd": 300.86,
+          "liquidityUsd": 1917524.63,
+          "volume24hUsd": 12076946.56
+        },
+        {
+          "dexId": "aerodrome",
+          "pairAddress": "0xB1987CAD1682841b4b641d50E520777eC5Ab5542",
+          "quoteSymbol": "USDC",
+          "priceUsd": 300.75,
+          "liquidityUsd": 222481.83,
+          "volume24hUsd": 44937.73
+        },
+        {
+          "dexId": "uniswap",
+          "pairAddress": "0xae51c0fcb0f1efeda60f4121f66b2302952c46d2e9bb22beb134fe6c618be9ed",
+          "quoteSymbol": "GOOGLc",
+          "priceUsd": 18.0031,
+          "liquidityUsd": 36073.52,
+          "volume24hUsd": 259.69
+        }
+      ]
+    },
+    {
+      "symbol": "METAc",
+      "address": "0xb2000000000000000000008bC8786B856E61707C",
+      "decimals": 8,
+      "totalSupply": "8756.39950499",
+      "uiMultiplier": "1000313792289598084",
+      "newUIMultiplier": "1000313792289598084",
+      "effectiveAt": 0,
+      "isAuthorized": {
+        "spoke": null,
+        "giver": null,
+        "randomEoa": null
+      },
+      "oracleUsd": 624.78349073,
+      "topDexPair": {
+        "dexId": "aero",
+        "pairAddress": "0xd072410fa13D242e1d53721Bcf7AF02e3455DC96",
+        "quoteSymbol": "USDC",
+        "priceUsd": 622.8,
+        "liquidityUsd": 847242.45,
+        "volume24hUsd": 12175183.81
+      },
+      "dexVsOracleSpreadPct": -0.317,
+      "dexPairs": [
+        {
+          "dexId": "aero",
+          "pairAddress": "0xd072410fa13D242e1d53721Bcf7AF02e3455DC96",
+          "quoteSymbol": "USDC",
+          "priceUsd": 622.8,
+          "liquidityUsd": 847242.45,
+          "volume24hUsd": 12175183.81
+        },
+        {
+          "dexId": "aerodrome",
+          "pairAddress": "0xEAF57753BC382E0324a1D43F72E7027705a2273E",
+          "quoteSymbol": "USDC",
+          "priceUsd": 623.068,
+          "liquidityUsd": 109496.74,
+          "volume24hUsd": 21808.62
+        },
+        {
+          "dexId": "uniswap",
+          "pairAddress": "0xc26a49e4c91c799117959640059d0e7240e3956df710dd6e5eef4371110f05c9",
+          "quoteSymbol": "METAc",
+          "priceUsd": 0.0001545,
+          "liquidityUsd": 89509.58,
+          "volume24hUsd": 767.47
+        }
+      ]
+    },
+    {
+      "symbol": "MSFTc",
+      "address": "0xB200000000000000000000Ab99cFa739E253872B",
+      "decimals": 8,
+      "totalSupply": "2646.79199317",
+      "uiMultiplier": "1000000000000000000",
+      "newUIMultiplier": "1000000000000000000",
+      "effectiveAt": 0,
+      "isAuthorized": {
+        "spoke": null,
+        "giver": null,
+        "randomEoa": null
+      },
+      "oracleUsd": 523.19249999,
+      "topDexPair": {
+        "dexId": "aero",
+        "pairAddress": "0x2740C0faAb738F6e346e545fDE02aEF9B1A01ee7",
+        "quoteSymbol": "USDC",
+        "priceUsd": 524.095,
+        "liquidityUsd": 465298.17,
+        "volume24hUsd": 6881380.68
+      },
+      "dexVsOracleSpreadPct": 0.172,
+      "dexPairs": [
+        {
+          "dexId": "aero",
+          "pairAddress": "0x2740C0faAb738F6e346e545fDE02aEF9B1A01ee7",
+          "quoteSymbol": "USDC",
+          "priceUsd": 524.095,
+          "liquidityUsd": 465298.17,
+          "volume24hUsd": 6881380.68
+        },
+        {
+          "dexId": "uniswap",
+          "pairAddress": "0x38f481173df3c7c5f893cd95aed8731cff192d2406115aedc5f27836f311fa6f",
+          "quoteSymbol": "USDC",
+          "priceUsd": 525.22,
+          "liquidityUsd": 32894.24,
+          "volume24hUsd": 4534.88
+        },
+        {
+          "dexId": "aerodrome",
+          "pairAddress": "0x7103eB3c9590d1281f7dc03b2A9EE27C39dF5D54",
+          "quoteSymbol": "USDC",
+          "priceUsd": 524.18,
+          "liquidityUsd": 16924.44,
+          "volume24hUsd": 17841.94
+        }
+      ]
+    },
+    {
+      "symbol": "NVDAc",
+      "address": "0xb20000000000000000000078ee7ce2fE4908108C",
+      "decimals": 8,
+      "totalSupply": "47173.85085695",
+      "uiMultiplier": "1000537939576369481",
+      "newUIMultiplier": "1000537939576369481",
+      "effectiveAt": 0,
+      "isAuthorized": {
+        "spoke": null,
+        "giver": null,
+        "randomEoa": null
+      },
+      "oracleUsd": 164.01318174,
+      "topDexPair": {
+        "dexId": "aero",
+        "pairAddress": "0xF668e21993f0ACd7ab00BB1cFbAeD0df28A3C8EC",
+        "quoteSymbol": "USDC",
+        "priceUsd": 164.22,
+        "liquidityUsd": 1356729.27,
+        "volume24hUsd": 10696110
+      },
+      "dexVsOracleSpreadPct": 0.126,
+      "dexPairs": [
+        {
+          "dexId": "aero",
+          "pairAddress": "0xF668e21993f0ACd7ab00BB1cFbAeD0df28A3C8EC",
+          "quoteSymbol": "USDC",
+          "priceUsd": 164.22,
+          "liquidityUsd": 1356729.27,
+          "volume24hUsd": 10696110
+        },
+        {
+          "dexId": "aerodrome",
+          "pairAddress": "0x853F5f1B92b16714Fe6CDA67CAad0856B83C7ab9",
+          "quoteSymbol": "USDC",
+          "priceUsd": 164.014,
+          "liquidityUsd": 399315.17,
+          "volume24hUsd": 89399.55
+        },
+        {
+          "dexId": "uniswap",
+          "pairAddress": "0x41084f2d35b54dc0d070fbf76aa52c46f5d9c7e36c163252064b6b184d9429d9",
+          "quoteSymbol": "NVDAc",
+          "priceUsd": 0.002385,
+          "liquidityUsd": 167210.64,
+          "volume24hUsd": 38654.56
+        }
+      ]
+    },
+    {
+      "symbol": "TSLAc",
+      "address": "0xb2000000000000000000001e800a7f5189430cD0",
+      "decimals": 8,
+      "totalSupply": "6181.04798439",
+      "uiMultiplier": "1000000000000000000",
+      "newUIMultiplier": "1000000000000000000",
+      "effectiveAt": 0,
+      "isAuthorized": {
+        "spoke": null,
+        "giver": null,
+        "randomEoa": null
+      },
+      "oracleUsd": 389.913,
+      "topDexPair": {
+        "dexId": "aero",
+        "pairAddress": "0x7A33000372f3F028f074182CCb9d16cBEEfBF920",
+        "quoteSymbol": "USDC",
+        "priceUsd": 390.056,
+        "liquidityUsd": 470817.4,
+        "volume24hUsd": 9208155.4
+      },
+      "dexVsOracleSpreadPct": 0.037,
+      "dexPairs": [
+        {
+          "dexId": "aero",
+          "pairAddress": "0x7A33000372f3F028f074182CCb9d16cBEEfBF920",
+          "quoteSymbol": "USDC",
+          "priceUsd": 390.056,
+          "liquidityUsd": 470817.4,
+          "volume24hUsd": 9208155.4
+        },
+        {
+          "dexId": "uniswap",
+          "pairAddress": "0x342af3dc58e331704cd79b187098e43cc7bf76b7938e3bf63aa1b2f3b2d9e965",
+          "quoteSymbol": "USDC",
+          "priceUsd": 390.4,
+          "liquidityUsd": 33640.8,
+          "volume24hUsd": 11627.31
+        },
+        {
+          "dexId": "aerodrome",
+          "pairAddress": "0x469337fDcc5E8f38e2E4B670B04F57865D13a7BB",
+          "quoteSymbol": "USDC",
+          "priceUsd": 390.094,
+          "liquidityUsd": 33558.33,
+          "volume24hUsd": 37564.43
+        }
+      ]
+    },
+    {
+      "symbol": "SPCXc",
+      "address": "0xb2000000000000000000007b9fcbd005511aCBd5",
+      "decimals": 8,
+      "totalSupply": "24870.78690516",
+      "uiMultiplier": "1000000000000000000",
+      "newUIMultiplier": "1000000000000000000",
+      "effectiveAt": 0,
+      "isAuthorized": {
+        "spoke": null,
+        "giver": null,
+        "randomEoa": null
+      },
+      "oracleUsd": 142.265,
+      "topDexPair": {
+        "dexId": "aero",
+        "pairAddress": "0x880dB7Dda4407D99508574E680d067D1164B3cFE",
+        "quoteSymbol": "USDC",
+        "priceUsd": 141.91,
+        "liquidityUsd": 1003810.37,
+        "volume24hUsd": 14588926.94
+      },
+      "dexVsOracleSpreadPct": -0.25,
+      "dexPairs": [
+        {
+          "dexId": "aero",
+          "pairAddress": "0x880dB7Dda4407D99508574E680d067D1164B3cFE",
+          "quoteSymbol": "USDC",
+          "priceUsd": 141.91,
+          "liquidityUsd": 1003810.37,
+          "volume24hUsd": 14588926.94
+        },
+        {
+          "dexId": "aerodrome",
+          "pairAddress": "0x0bf58fe0FAc935Ac69595c19B12Ba0d75E3F8c0E",
+          "quoteSymbol": "USDC",
+          "priceUsd": 141.92,
+          "liquidityUsd": 140381.19,
+          "volume24hUsd": 79863.01
+        },
+        {
+          "dexId": "uniswap",
+          "pairAddress": "0xe9f4ba63ecba8bc9eb5193700f0bee42806ad47d6248657633340ac7049adcf4",
+          "quoteSymbol": "USDC",
+          "priceUsd": 142.056,
+          "liquidityUsd": 46903.42,
+          "volume24hUsd": 62483.62
+        }
+      ]
+    }
+  ],
+  "coinbaseCatalogCount": 338,
+  "coinbaseError": null,
+  "coinbaseCatalogSample": [
+    {
+      "contract_address": "0xb200000000000000000000000D3176ee4af1102d",
+      "symbol": "RKTc",
+      "name": "Rocket Companies, Inc.",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/4dde0edccaaf5a6e62a814beeef58402cc8a1aba58ca6aab50f65b2ae28d1127.png",
+      "isin": "US77311W1018",
+      "multiplier": 1,
+      "description": "About Rocket Companies, Inc. (Coinbase Tokenized Stock) (RKTc)\n\nRocket Companies, Inc. (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of Rocket Companies, Inc. through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is Rocket Companies, Inc. (Coinbase Tokenized Stock)?\n\nRocket Companies, Inc. (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in Rocket Companies, Inc. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AXJY9"
+    },
+    {
+      "contract_address": "0xb2000000000000000000000199aE48796c61909e",
+      "symbol": "FUNc",
+      "name": "Six Flags Entertainment Corporation",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/c4d4e396530ee18adc35da49f735bb3867ff3f90e0adfd265ef4fbef5b584c75.png",
+      "isin": "US83001C1080",
+      "multiplier": 1,
+      "description": "About Six Flags Entertainment Corporation (Coinbase Tokenized Stock) (FUNc)\n\nSix Flags Entertainment Corporation (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of Six Flags Entertainment Corporation through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is Six Flags Entertainment Corporation (Coinbase Tokenized Stock)?\n\nSix Flags Entertainment Corporation (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in Six Flags Entertainment Corporation. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AX6M7"
+    },
+    {
+      "contract_address": "0xb200000000000000000000045beafafBE0Dc7664",
+      "symbol": "ABNBc",
+      "name": "Airbnb, Inc.",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/de9dc52e1592e3626085a7eea3c0463c70e3d746f4fca9da58a7e46175b30882.png",
+      "isin": "US0090661010",
+      "multiplier": 1,
+      "description": "About Airbnb, Inc. (Coinbase Tokenized Stock) (ABNBc)\n\nAirbnb, Inc. (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of Airbnb, Inc. through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is Airbnb, Inc. (Coinbase Tokenized Stock)?\n\nAirbnb, Inc. (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in Airbnb, Inc. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AXW81"
+    },
+    {
+      "contract_address": "0xB20000000000000000000005717Baa337022c782",
+      "symbol": "LYFTc",
+      "name": "Lyft, Inc.",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/4a98158f65a436fb2aa84543576ef1e3fc59c8d546df145d379697b1f0850d40.png",
+      "isin": "US55087P1049",
+      "multiplier": 1,
+      "description": "About Lyft, Inc. (Coinbase Tokenized Stock) (LYFTc)\n\nLyft, Inc. (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of Lyft, Inc. through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is Lyft, Inc. (Coinbase Tokenized Stock)?\n\nLyft, Inc. (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in Lyft, Inc. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AYF81"
+    },
+    {
+      "contract_address": "0xB20000000000000000000005bEFA57b9B871E737",
+      "symbol": "DOCNc",
+      "name": "DigitalOcean Holdings, Inc.",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/e38e3fa0f3b6cd8fc412cbbaba495837e808ba02fef473c3bba04d4c79f201b8.png",
+      "isin": "US25402D1028",
+      "multiplier": 1,
+      "description": "About DigitalOcean Holdings, Inc. (Coinbase Tokenized Stock) (DOCNc)\n\nDigitalOcean Holdings, Inc. (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of DigitalOcean Holdings, Inc. through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is DigitalOcean Holdings, Inc. (Coinbase Tokenized Stock)?\n\nDigitalOcean Holdings, Inc. (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in DigitalOcean Holdings, Inc. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AYLS5"
+    },
+    {
+      "contract_address": "0xb20000000000000000000006f910a0e7BBD3c168",
+      "symbol": "APPc",
+      "name": "AppLovin Corporation",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/1ae0f31ce639d549c9300876c0123f85055a180a7410c8e5f6921bac36aad99f.png",
+      "total_supply": 106.0015844,
+      "isin": "US03831W1080",
+      "multiplier": 1,
+      "description": "About AppLovin Corporation (Coinbase Tokenized Stock) (APPc)\n\nAppLovin Corporation (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of AppLovin Corporation through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is AppLovin Corporation (Coinbase Tokenized Stock)?\n\nAppLovin Corporation (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in AppLovin Corporation. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "first_mint_date": "2026-10-23T14:02:09Z",
+      "adgm_isin": "AE000A4AXWZ9"
+    },
+    {
+      "contract_address": "0xB200000000000000000000082f7FEA8F2eE8f438",
+      "symbol": "BJc",
+      "name": "BJ's Wholesale Club Holdings, Inc.",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/205dbc50e8001e04f00b12e1c94c2a0a82af2a9d56beeb1fc9b9c9c35038dc1b.png",
+      "isin": "US05550J1016",
+      "multiplier": 1,
+      "description": "About BJ's Wholesale Club Holdings, Inc. (Coinbase Tokenized Stock) (BJc)\n\nBJ's Wholesale Club Holdings, Inc. (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of BJ's Wholesale Club Holdings, Inc. through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is BJ's Wholesale Club Holdings, Inc. (Coinbase Tokenized Stock)?\n\nBJ's Wholesale Club Holdings, Inc. (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in BJ's Wholesale Club Holdings, Inc. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AXJN2"
+    },
+    {
+      "contract_address": "0xb2000000000000000000000A22ac22D031B657DA",
+      "symbol": "TRONc",
+      "name": "Tron Inc.",
+      "decimals": 8,
+      "isin": "US85237B1017",
+      "multiplier": 1,
+      "description": "About Tron Inc. (Coinbase Tokenized Stock) (TRONc)\n\nTron Inc. (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of Tron Inc. through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is Tron Inc. (Coinbase Tokenized Stock)?\n\nTron Inc. (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in Tron Inc. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AYEY8"
+    },
+    {
+      "contract_address": "0xb2000000000000000000000bD75bF439A38bF7DF",
+      "symbol": "DISc",
+      "name": "The Walt Disney Company",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/c43d1b3eb29d5f3285ea241e65c1efd2dab39082edf445226c8cd087451d5898.png",
+      "isin": "US2546871060",
+      "multiplier": 1,
+      "description": "About The Walt Disney Company (Coinbase Tokenized Stock) (DISc)\n\nThe Walt Disney Company (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of The Walt Disney Company through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is The Walt Disney Company (Coinbase Tokenized Stock)?\n\nThe Walt Disney Company (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in The Walt Disney Company. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AX562"
+    },
+    {
+      "contract_address": "0xb2000000000000000000000C1F8aCD3c4496a762",
+      "symbol": "SEZLc",
+      "name": "Sezzle Inc.",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/672880962adbe80d1e51d19d93341a7c210805774a03893b67fc4d820e2a8e3b.png",
+      "isin": "US78435P1057",
+      "multiplier": 1,
+      "description": "About Sezzle Inc. (Coinbase Tokenized Stock) (SEZLc)\n\nSezzle Inc. (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of Sezzle Inc. through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is Sezzle Inc. (Coinbase Tokenized Stock)?\n\nSezzle Inc. (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in Sezzle Inc. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AXLR9"
+    },
+    {
+      "contract_address": "0xB2000000000000000000000C431e2a7c0CE7Ea31",
+      "symbol": "SLSc",
+      "name": "SELLAS Life Sciences Group, Inc.",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/1af1d6e89cca430c7092160d11a522aaab992c43c54344b2d43f034fc8f9fa27.png",
+      "isin": "US81642T2096",
+      "multiplier": 1,
+      "description": "About SELLAS Life Sciences Group, Inc. (Coinbase Tokenized Stock) (SLSc)\n\nSELLAS Life Sciences Group, Inc. (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of SELLAS Life Sciences Group, Inc. through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is SELLAS Life Sciences Group, Inc. (Coinbase Tokenized Stock)?\n\nSELLAS Life Sciences Group, Inc. (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in SELLAS Life Sciences Group, Inc. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AYFW9"
+    },
+    {
+      "contract_address": "0xB2000000000000000000000Cd31253817b36f88a",
+      "symbol": "QXOc",
+      "name": "QXO, Inc.",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/76e8c033699c82738072f1729a370ac22680edf24524a7d25fa91e18eacebca9.png",
+      "isin": "US82846H4056",
+      "multiplier": 1,
+      "description": "About QXO, Inc. (Coinbase Tokenized Stock) (QXOc)\n\nQXO, Inc. (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of QXO, Inc. through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is QXO, Inc. (Coinbase Tokenized Stock)?\n\nQXO, Inc. (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in QXO, Inc. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AYFZ2"
+    },
+    {
+      "contract_address": "0xb2000000000000000000000d46361d597f543d06",
+      "symbol": "QBTSc",
+      "name": "D-Wave Quantum Inc.",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/4e4e60b7fcaaa07c2ae6b9d4ad8f66369c287684dd11c0e28555497a5844e568.png",
+      "isin": "US26740W1099",
+      "multiplier": 1,
+      "description": "About D-Wave Quantum Inc. (Coinbase Tokenized Stock) (QBTSc)\n\nD-Wave Quantum Inc. (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of D-Wave Quantum Inc. through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is D-Wave Quantum Inc. (Coinbase Tokenized Stock)?\n\nD-Wave Quantum Inc. (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in D-Wave Quantum Inc. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AYFR9"
+    },
+    {
+      "contract_address": "0xB2000000000000000000000d8Ce462E99ee7A47B",
+      "symbol": "AMDc",
+      "name": "Advanced Micro Devices, Inc.",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/15a01962474463e33042583faa6ddaa2ca493101d56d49337b8f7530ecf10a50.png",
+      "total_supply": 976.92197948,
+      "isin": "US0079031078",
+      "multiplier": 1,
+      "description": "About Advanced Micro Devices, Inc. (Coinbase Tokenized Stock) (AMDc)\n\nAdvanced Micro Devices, Inc. (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of Advanced Micro Devices, Inc. through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is Advanced Micro Devices, Inc. (Coinbase Tokenized Stock)?\n\nAdvanced Micro Devices, Inc. (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in Advanced Micro Devices, Inc. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "first_mint_date": "2026-09-28T13:52:51Z",
+      "adgm_isin": "AE000A4AXG24"
+    },
+    {
+      "contract_address": "0xB2000000000000000000000D9947c759429e7fE5",
+      "symbol": "SHAZc",
+      "name": "SharonAI Holdings Inc.",
+      "decimals": 8,
+      "isin": "US7789203061",
+      "multiplier": 1,
+      "description": "About SharonAI Holdings Inc. (Coinbase Tokenized Stock) (SHAZc)\n\nSharonAI Holdings Inc. (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of SharonAI Holdings Inc. through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is SharonAI Holdings Inc. (Coinbase Tokenized Stock)?\n\nSharonAI Holdings Inc. (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in SharonAI Holdings Inc. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AXWY2"
+    },
+    {
+      "contract_address": "0xB2000000000000000000000E63b7B0b6BC5B9213",
+      "symbol": "ZMc",
+      "name": "Zoom Communications, Inc.",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/7543a0e86f21fc180c31e97d9dfe7cd73666242cd0e3db45adb894bb3b5ec2b2.png",
+      "isin": "US98980L1017",
+      "multiplier": 1,
+      "description": "About Zoom Communications, Inc. (Coinbase Tokenized Stock) (ZMc)\n\nZoom Communications, Inc. (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of Zoom Communications, Inc. through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is Zoom Communications, Inc. (Coinbase Tokenized Stock)?\n\nZoom Communications, Inc. (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in Zoom Communications, Inc. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AX9X8"
+    },
+    {
+      "contract_address": "0xb2000000000000000000000F28146Eb28ea2835B",
+      "symbol": "RUMc",
+      "name": "RUM Group Inc.",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/fda34b956229ed86b171f0f342c5d820d58fa712e0559f5243793ef98e7dfbe4.png",
+      "isin": "US78137L1052",
+      "multiplier": 1,
+      "description": "About RUM Group Inc. (Coinbase Tokenized Stock) (RUMc)\n\nRUM Group Inc. (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of RUM Group Inc. through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is RUM Group Inc. (Coinbase Tokenized Stock)?\n\nRUM Group Inc. (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in RUM Group Inc. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AXX31"
+    },
+    {
+      "contract_address": "0xB200000000000000000000105A1f43ff3605C5De",
+      "symbol": "KSSc",
+      "name": "Kohl's Corporation",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/c9902520bd33cba3df2aca2baa62d1e99043fca3bb88e6387b596194c9627254.png",
+      "isin": "US5002551043",
+      "multiplier": 1,
+      "description": "About Kohl's Corporation (Coinbase Tokenized Stock) (KSSc)\n\nKohl's Corporation (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of Kohl's Corporation through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is Kohl's Corporation (Coinbase Tokenized Stock)?\n\nKohl's Corporation (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in Kohl's Corporation. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AXHT3"
+    },
+    {
+      "contract_address": "0xb20000000000000000000010718397ACA876A20a",
+      "symbol": "ABSIc",
+      "name": "Absci Corporation",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/209782e0659458648035c176ff199fa798b2b4003611a2d0ba6a11f1b44f477e.png",
+      "isin": "US00091E1091",
+      "multiplier": 1,
+      "description": "About Absci Corporation (Coinbase Tokenized Stock) (ABSIc)\n\nAbsci Corporation (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of Absci Corporation through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is Absci Corporation (Coinbase Tokenized Stock)?\n\nAbsci Corporation (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in Absci Corporation. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AYL83"
+    },
+    {
+      "contract_address": "0xB200000000000000000000115bf2283265FB04Db",
+      "symbol": "XXIc",
+      "name": "Twenty One Capital, Inc.",
+      "decimals": 8,
+      "isin": "US90138L1098",
+      "multiplier": 1,
+      "description": "About Twenty One Capital, Inc. (Coinbase Tokenized Stock) (XXIc)\n\nTwenty One Capital, Inc. (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of Twenty One Capital, Inc. through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is Twenty One Capital, Inc. (Coinbase Tokenized Stock)?\n\nTwenty One Capital, Inc. (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in Twenty One Capital, Inc. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AXRJ3"
+    },
+    {
+      "contract_address": "0xb20000000000000000000011b20aebe0Bd567F1c",
+      "symbol": "PLNTc",
+      "name": "Planet Fitness, Inc.",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/945242a0379fafaf5b90854a26e21a8472432cf49771c738bf7a09c97e4cfde4.png",
+      "isin": "US72703H1014",
+      "multiplier": 1,
+      "description": "About Planet Fitness, Inc. (Coinbase Tokenized Stock) (PLNTc)\n\nPlanet Fitness, Inc. (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of Planet Fitness, Inc. through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is Planet Fitness, Inc. (Coinbase Tokenized Stock)?\n\nPlanet Fitness, Inc. (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in Planet Fitness, Inc. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AXLP3"
+    },
+    {
+      "contract_address": "0xB20000000000000000000011EEA811eAEdb29156",
+      "symbol": "ALNTc",
+      "name": "Allient Inc.",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/084243c4440d5052c09c250896adbbfa9fa8aeab9474bace4426321a0d7e4ef4.png",
+      "isin": "US0193301092",
+      "multiplier": 1,
+      "description": "About Allient Inc. (Coinbase Tokenized Stock) (ALNTc)\n\nAllient Inc. (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of Allient Inc. through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is Allient Inc. (Coinbase Tokenized Stock)?\n\nAllient Inc. (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in Allient Inc. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AYFC1"
+    },
+    {
+      "contract_address": "0xb2000000000000000000001347ccD9e83d5Bf3e0",
+      "symbol": "LYVc",
+      "name": "Live Nation Entertainment, Inc.",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/cb63121ca6b109ef38aa4dfaafcd6da95140b715f31cf43f2b46278ccee86b2a.png",
+      "isin": "US5380341090",
+      "multiplier": 1,
+      "description": "About Live Nation Entertainment, Inc. (Coinbase Tokenized Stock) (LYVc)\n\nLive Nation Entertainment, Inc. (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of Live Nation Entertainment, Inc. through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is Live Nation Entertainment, Inc. (Coinbase Tokenized Stock)?\n\nLive Nation Entertainment, Inc. (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in Live Nation Entertainment, Inc. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AXJM4"
+    },
+    {
+      "contract_address": "0xB2000000000000000000001409f816682b7772b7",
+      "symbol": "SMPLc",
+      "name": "The Simply Good Foods Company",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/bb5b6db40535a12593bc151a8df38fbe094c8fa95ed5f52ba03ab64b7be7cbbb.png",
+      "isin": "US82900L1026",
+      "multiplier": 1,
+      "description": "About The Simply Good Foods Company (Coinbase Tokenized Stock) (SMPLc)\n\nThe Simply Good Foods Company (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of The Simply Good Foods Company through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is The Simply Good Foods Company (Coinbase Tokenized Stock)?\n\nThe Simply Good Foods Company (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in The Simply Good Foods Company. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AXXM5"
+    },
+    {
+      "contract_address": "0xb20000000000000000000015776Ea82655C4F034",
+      "symbol": "CSCOc",
+      "name": "Cisco Systems, Inc.",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/0f4d7863558deaa2c496db9f2c732789144a4bb370968767e78c798be85e3acf.png",
+      "isin": "US17275R1023",
+      "multiplier": 1,
+      "description": "About Cisco Systems, Inc. (Coinbase Tokenized Stock) (CSCOc)\n\nCisco Systems, Inc. (Coinbase Tokenized Stock) is an onchain certificate that provides economic exposure to shares of Cisco Systems, Inc. through a tokenized security issued by Coinbase Onchain SPV Ltd in the Abu Dhabi Global Market (ADGM).\n\nEach token initially represents a 1:1 beneficial interest in shares held in a segregated custody account with a regulated broker-dealer and custodian. The applicable share-to-token ratio may change over time to reflect reinvested distributions, fees, taxes, corporate actions, and other adjustments.\n\nThe token can be held and transferred through supported blockchain networks and used in decentralized finance markets. Dividends and other distributions received on the underlying shares are generally reinvested, after applicable taxes, fees, and expenses, with the resulting economic benefit reflected through an adjustment to the share-to-token ratio.\n\nWhat Is Cisco Systems, Inc. (Coinbase Tokenized Stock)?\n\nCisco Systems, Inc. (Coinbase Tokenized Stock) is part of Coinbase’s onchain capital-markets infrastructure, designed to represent traditional financial instruments as regulated digital securities.\n\nThe token is a certificate over shares rather than a direct investment in Cisco Systems, Inc. Each token represents a proportional beneficial interest in the pool of underlying shares and related property held on trust by Coinbase Onchain SPV Ltd. The underlying shares are held in segregated custody, while Onchain Marketplace Ltd operates the tokenization infrastructure and maintains the definitive legal ownership register in its capacity as a Central Securities Depositary.\n\nAuthorized Participants create tokens by delivering the corresponding underlying shares or subscription value. Eligible holders who satisfy applicable vesting, identity-verification, sanctions, and compliance requirements may redeem tokens for the underlying shares or through another supported settlement method.",
+      "adgm_isin": "AE000A4AX9W0"
+    }
+  ]
+}

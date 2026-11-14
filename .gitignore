@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+.cache/
+evidence/private/
+mcp_config.json
+foundry/out/
+foundry/cache/
+foundry/broadcast/
+*.log

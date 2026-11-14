@@ -1,0 +1,256 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg: #070b13;
+  --bg-gradient: radial-gradient(circle at 50% 0%, #0d192e 0%, #070b13 70%);
+  --surface: #0c1322;
+  --surface-glass: rgba(12, 19, 34, 0.75);
+  --surface-elevated: #111a2e;
+  --border: rgba(148, 163, 184, 0.16);
+  --border-glow: rgba(59, 130, 246, 0.4);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --accent: #3b82f6;
+  --accent-strong: #2563eb;
+  --accent-glow: rgba(59, 130, 246, 0.25);
+  --success: #10b981;
+  --success-glow: rgba(16, 185, 129, 0.25);
+  --warning: #f59e0b;
+  --warning-glow: rgba(245, 158, 11, 0.25);
+  --danger: #ef4444;
+  --danger-glow: rgba(239, 68, 68, 0.25);
+  --focus-ring: #3b82f6;
+}
+
+html,
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(59, 130, 246, 0.15), transparent),
+    radial-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px;
+  background-attachment: fixed;
+  color: var(--text);
+  margin: 0;
+  min-height: 100%;
+  font-feature-settings: "tnum" on, "lnum" on, "cv02", "cv03", "cv04", "cv11";
+  letter-spacing: -0.01em;
+}
+
+/* Glassmorphism & Surface Utilities */
+.sg-glass {
+  background: var(--surface-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+}
+
+.sg-surface {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+}
+
+.sg-elevated {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border);
+}
+
+.sg-glass-card {
+  background: linear-gradient(135deg, rgba(17, 26, 46, 0.85) 0%, rgba(12, 19, 34, 0.75) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sg-glass-card:hover {
+  border-color: rgba(59, 130, 246, 0.35);
+  box-shadow: 0 12px 40px -8px rgba(59, 130, 246, 0.15);
+}
+
+.sg-muted {
+  color: var(--text-muted);
+}
+
+.sg-table-container {
+  container-type: inline-size;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+}
+
+.sg-table-container::-webkit-scrollbar {
+  height: 6px;
+}
+
+.sg-table-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sg-table-container::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.25);
+  border-radius: 4px;
+}
+
+/* FinTech Status Indicators & Pulse Effects */
+.pulse-emerald {
+  animation: pulseEmerald 2.5s infinite;
+}
+
+@keyframes pulseEmerald {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+.pulse-amber {
+  animation: pulseAmber 2.5s infinite;
+}
+
+@keyframes pulseAmber {
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(245, 158, 11, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 50;
+  padding: 0.75rem 1rem;
+  background: var(--accent-strong);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 0.5rem;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =========================================================
+   Skeleton / Shimmer Loading Placeholders
+   ========================================================= */
+.sg-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: rgba(17, 26, 46, 0.6);
+  border-radius: 0.5rem;
+}
+
+.sg-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(148, 163, 184, 0.06) 50%,
+    transparent 100%
+  );
+  animation: shimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* =========================================================
+   Step Progress Indicator (GuardConsole 3-step flow)
+   ========================================================= */
+.sg-step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-family: ui-monospace, monospace;
+  flex-shrink: 0;
+}
+
+.sg-step-badge--active {
+  background-color: rgb(37 99 235);
+  color: #fff;
+}
+
+.sg-step-badge--done {
+  background-color: rgb(16 185 129 / 0.2);
+  color: rgb(52 211 153);
+  border: 1px solid rgb(16 185 129 / 0.4);
+}
+
+.sg-step-badge--idle {
+  background-color: rgb(30 41 59);
+  color: rgb(100 116 139);
+  border: 1px solid rgb(51 65 85);
+}
+
+/* =========================================================
+   Tabular Figures Utility
+   ========================================================= */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" on;
+}
+
+/* =========================================================
+   Spin Animation (for Refresh button)
+   ========================================================= */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* =========================================================
+   Hover Row Highlight (for data tables)
+   ========================================================= */
+.sg-table-row-hover:hover {
+  background-color: rgba(30, 41, 59, 0.5);
+  transition: background-color 0.15s ease;
+}
+

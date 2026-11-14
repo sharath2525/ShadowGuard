@@ -1,0 +1,329 @@
+'forge clean' running (wd: /mnt/d/BaseStock/foundry)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: /mnt/d/BaseStock/foundry)
+INFO:Slither:. analyzed (11 contracts with 64 detectors), 0 result(s) found
+--- FULL TRIAGE CHECKLIST ---
+'forge clean' running (wd: /mnt/d/BaseStock/foundry)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: /mnt/d/BaseStock/foundry)
+INFO:Detectors:
+Detector: arbitrary-send-erc20
+ShadowGuard.executeRepay(address) (src/ShadowGuard.sol#285-336) uses arbitrary from in transferFrom: USDC.safeTransferFrom(borrower,address(this),amount) (src/ShadowGuard.sol#314)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#arbitrary-from-in-transferfrom
+INFO:Detectors:
+Detector: weak-prng
+ShadowGuard._isInWeeklyWindow(uint32,uint32,uint256) (src/ShadowGuard.sol#490-498) uses a weak PRNG: "sec = (ts + MONDAY_OFFSET) % WEEK (src/ShadowGuard.sol#493)" 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#weak-PRNG
+INFO:Detectors:
+Detector: reentrancy-balance
+Reentrancy in ShadowGuard.executeRepay(address) (src/ShadowGuard.sol#285-336):
+	External call allowing reentrancy:
+	- (None,actualRepaid) = GIVER.repayOnBehalfOf(address(SPOKE),usdcReserveId,amount,borrower) (src/ShadowGuard.sol#319)
+	Balance read before the call:
+	- ev = _evaluate(cfg,borrower,msg.sender) (src/ShadowGuard.sol#287)
+	Possible stale balance used after the call in a condition:
+	- actualRepaid == 0 || (actualRepaid < MIN_REPAY && remainingDebt > 0) (src/ShadowGuard.sol#330)
+		- stale variable `actualRepaid`
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities
+INFO:Detectors:
+Detector: incorrect-equality
+ShadowGuard._evaluate(ShadowGuard.GuardConfig,address,address) (src/ShadowGuard.sol#375-446) uses a dangerous strict equality:
+	- amount == 0 || (amount < MIN_REPAY && amount < usdcDebt) (src/ShadowGuard.sol#433)
+ShadowGuard.executeRepay(address) (src/ShadowGuard.sol#285-336) uses a dangerous strict equality:
+	- code == REASON_GUARD_DISABLED (src/ShadowGuard.sol#292)
+ShadowGuard.executeRepay(address) (src/ShadowGuard.sol#285-336) uses a dangerous strict equality:
+	- code == REASON_GIVER_NOT_AUTHORIZED (src/ShadowGuard.sol#294)
+ShadowGuard.executeRepay(address) (src/ShadowGuard.sol#285-336) uses a dangerous strict equality:
+	- code == REASON_UNSUPPORTED_DEBT_STATE (src/ShadowGuard.sol#296)
+ShadowGuard.executeRepay(address) (src/ShadowGuard.sol#285-336) uses a dangerous strict equality:
+	- code == REASON_RESERVE_PAUSED (src/ShadowGuard.sol#298)
+ShadowGuard.executeRepay(address) (src/ShadowGuard.sol#285-336) uses a dangerous strict equality:
+	- code == REASON_HEALTH_ABOVE_TARGET || code == REASON_OUTSIDE_WINDOW || code == REASON_WINDOW_SKIPPED (src/ShadowGuard.sol#300)
+ShadowGuard.executeRepay(address) (src/ShadowGuard.sol#285-336) uses a dangerous strict equality:
+	- code == REASON_COOLDOWN_ACTIVE (src/ShadowGuard.sol#302)
+ShadowGuard.executeRepay(address) (src/ShadowGuard.sol#285-336) uses a dangerous strict equality:
+	- actualRepaid == 0 || (actualRepaid < MIN_REPAY && remainingDebt > 0) (src/ShadowGuard.sol#330)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities
+INFO:Detectors:
+Detector: unused-return
+ShadowGuard.executeRepay(address) (src/ShadowGuard.sol#285-336) ignores return value by (None,actualRepaid) = GIVER.repayOnBehalfOf(address(SPOKE),usdcReserveId,amount,borrower) (src/ShadowGuard.sol#319)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unused-return
+INFO:Detectors:
+Detector: calls-loop
+ShadowGuard.constructor(address,address,address) (src/ShadowGuard.sol#173-204) has external calls inside a loop: spoke_.getReserve(i).underlying == _usdc (src/ShadowGuard.sol#191)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation/#calls-inside-a-loop
+INFO:Detectors:
+Detector: timestamp
+ShadowGuard.setConfig(bool,uint24,uint32,uint32,uint40,uint40,uint96,uint96,uint96) (src/ShadowGuard.sol#210-266) uses timestamp for comparisons
+	Dangerous comparisons:
+	- ! ((holidayStart == 0 && holidayEnd == 0) || (holidayEnd > holidayStart && holidayEnd > block.timestamp)) (src/ShadowGuard.sol#232-233)
+ShadowGuard.skipNextWindow(uint40) (src/ShadowGuard.sol#273-279) uses timestamp for comparisons
+	Dangerous comparisons:
+	- untilTimestamp != 0 && untilTimestamp <= block.timestamp (src/ShadowGuard.sol#274)
+ShadowGuard.executeRepay(address) (src/ShadowGuard.sol#285-336) uses timestamp for comparisons
+	Dangerous comparisons:
+	- code == REASON_GUARD_DISABLED (src/ShadowGuard.sol#292)
+	- code == REASON_GIVER_NOT_AUTHORIZED (src/ShadowGuard.sol#294)
+	- code == REASON_UNSUPPORTED_DEBT_STATE (src/ShadowGuard.sol#296)
+	- code == REASON_RESERVE_PAUSED (src/ShadowGuard.sol#298)
+	- code == REASON_HEALTH_ABOVE_TARGET || code == REASON_OUTSIDE_WINDOW || code == REASON_WINDOW_SKIPPED (src/ShadowGuard.sol#300)
+	- code == REASON_COOLDOWN_ACTIVE (src/ShadowGuard.sol#302)
+	- actualRepaid == 0 || (actualRepaid < MIN_REPAY && remainingDebt > 0) (src/ShadowGuard.sol#330)
+ShadowGuard._evaluate(ShadowGuard.GuardConfig,address,address) (src/ShadowGuard.sol#375-446) uses timestamp for comparisons
+	Dangerous comparisons:
+	- caller != borrower && cfg.lastExecutedAt != 0 && block.timestamp < uint256(cfg.lastExecutedAt) + cfg.cooldownSec (src/ShadowGuard.sol#411-413)
+	- needed > usdcDebt (src/ShadowGuard.sol#425)
+	- amount == 0 || (amount < MIN_REPAY && amount < usdcDebt) (src/ShadowGuard.sol#433)
+	- amount >= usdcDebt (src/ShadowGuard.sol#443-445)
+ShadowGuard._evaluateTrigger(ShadowGuard.GuardConfig,uint256) (src/ShadowGuard.sol#448-473) uses timestamp for comparisons
+	Dangerous comparisons:
+	- inHoliday = (cfg.holidayStart != 0 && block.timestamp >= cfg.holidayStart && block.timestamp <= cfg.holidayEnd) (src/ShadowGuard.sol#453-455)
+	- scheduledWindow = inWeekly || inHoliday (src/ShadowGuard.sol#456)
+	- notSkipped = block.timestamp >= cfg.skipUntil (src/ShadowGuard.sol#457)
+	- scheduledActive = scheduledWindow && notSkipped && (currentHf < cfg.targetHfAtClose) (src/ShadowGuard.sol#459)
+	- emergencyActive = (cfg.emergencyTriggerHf != 0) && (currentHf < cfg.emergencyTriggerHf) (src/ShadowGuard.sol#460)
+	- ! scheduledActive && ! emergencyActive (src/ShadowGuard.sol#462)
+	- scheduledWindow && ! notSkipped && currentHf < cfg.targetHfAtClose (src/ShadowGuard.sol#463)
+	- currentHf >= cfg.targetHfAtClose (src/ShadowGuard.sol#466)
+	- (true,REASON_EXECUTABLE,emergencyActive && ! scheduledActive) (src/ShadowGuard.sol#472)
+ShadowGuard._computeCappedAmount(uint256,uint96,uint256,address) (src/ShadowGuard.sol#475-488) uses timestamp for comparisons
+	Dangerous comparisons:
+	- maxPerTx < amount (src/ShadowGuard.sol#482)
+	- balance < amount (src/ShadowGuard.sol#484)
+	- allowance < amount (src/ShadowGuard.sol#486)
+	- usdcDebt < amount (src/ShadowGuard.sol#487)
+ShadowGuard._isInWeeklyWindow(uint32,uint32,uint256) (src/ShadowGuard.sol#490-498) uses timestamp for comparisons
+	Dangerous comparisons:
+	- startSec <= endSec (src/ShadowGuard.sol#494)
+	- sec >= startSec && sec <= endSec (src/ShadowGuard.sol#495)
+	- sec >= startSec || sec <= endSec (src/ShadowGuard.sol#497)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: naming-convention
+Variable ShadowGuard.SPOKE (src/ShadowGuard.sol#79) is not in mixedCase
+Variable ShadowGuard.GIVER (src/ShadowGuard.sol#80) is not in mixedCase
+Variable ShadowGuard.USDC (src/ShadowGuard.sol#81) is not in mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+Summary
+ - [arbitrary-send-erc20](#arbitrary-send-erc20) (1 results) (High)
+ - [weak-prng](#weak-prng) (1 results) (High)
+ - [reentrancy-balance](#reentrancy-balance) (1 results) (High)
+ - [incorrect-equality](#incorrect-equality) (8 results) (Medium)
+ - [unused-return](#unused-return) (1 results) (Medium)
+ - [calls-loop](#calls-loop) (1 results) (Low)
+ - [timestamp](#timestamp) (7 results) (Low)
+ - [naming-convention](#naming-convention) (3 results) (Informational)
+## arbitrary-send-erc20
+Impact: High
+Confidence: High
+ - [ ] ID-0
+[ShadowGuard.executeRepay(address)](src/ShadowGuard.sol#L285-L336) uses arbitrary from in transferFrom: [USDC.safeTransferFrom(borrower,address(this),amount)](src/ShadowGuard.sol#L314)
+
+src/ShadowGuard.sol#L285-L336
+
+
+## weak-prng
+Impact: High
+Confidence: Medium
+ - [ ] ID-1
+[ShadowGuard._isInWeeklyWindow(uint32,uint32,uint256)](src/ShadowGuard.sol#L490-L498) uses a weak PRNG: "[sec = (ts + MONDAY_OFFSET) % WEEK](src/ShadowGuard.sol#L493)" 
+
+src/ShadowGuard.sol#L490-L498
+
+
+## reentrancy-balance
+Impact: High
+Confidence: Medium
+ - [ ] ID-2
+Reentrancy in [ShadowGuard.executeRepay(address)](src/ShadowGuard.sol#L285-L336):
+	External call allowing reentrancy:
+	- [(None,actualRepaid) = GIVER.repayOnBehalfOf(address(SPOKE),usdcReserveId,amount,borrower)](src/ShadowGuard.sol#L319)
+	Balance read before the call:
+	- [ev = _evaluate(cfg,borrower,msg.sender)](src/ShadowGuard.sol#L287)
+	Possible stale balance used after the call in a condition:
+	- [actualRepaid == 0 || (actualRepaid < MIN_REPAY && remainingDebt > 0)](src/ShadowGuard.sol#L330)
+		- stale variable `actualRepaid`
+
+src/ShadowGuard.sol#L285-L336
+
+
+## incorrect-equality
+Impact: Medium
+Confidence: High
+ - [ ] ID-3
+[ShadowGuard.executeRepay(address)](src/ShadowGuard.sol#L285-L336) uses a dangerous strict equality:
+	- [actualRepaid == 0 || (actualRepaid < MIN_REPAY && remainingDebt > 0)](src/ShadowGuard.sol#L330)
+
+src/ShadowGuard.sol#L285-L336
+
+
+ - [ ] ID-4
+[ShadowGuard.executeRepay(address)](src/ShadowGuard.sol#L285-L336) uses a dangerous strict equality:
+	- [code == REASON_RESERVE_PAUSED](src/ShadowGuard.sol#L298)
+
+src/ShadowGuard.sol#L285-L336
+
+
+ - [ ] ID-5
+[ShadowGuard.executeRepay(address)](src/ShadowGuard.sol#L285-L336) uses a dangerous strict equality:
+	- [code == REASON_GIVER_NOT_AUTHORIZED](src/ShadowGuard.sol#L294)
+
+src/ShadowGuard.sol#L285-L336
+
+
+ - [ ] ID-6
+[ShadowGuard.executeRepay(address)](src/ShadowGuard.sol#L285-L336) uses a dangerous strict equality:
+	- [code == REASON_GUARD_DISABLED](src/ShadowGuard.sol#L292)
+
+src/ShadowGuard.sol#L285-L336
+
+
+ - [ ] ID-7
+[ShadowGuard.executeRepay(address)](src/ShadowGuard.sol#L285-L336) uses a dangerous strict equality:
+	- [code == REASON_COOLDOWN_ACTIVE](src/ShadowGuard.sol#L302)
+
+src/ShadowGuard.sol#L285-L336
+
+
+ - [ ] ID-8
+[ShadowGuard.executeRepay(address)](src/ShadowGuard.sol#L285-L336) uses a dangerous strict equality:
+	- [code == REASON_HEALTH_ABOVE_TARGET || code == REASON_OUTSIDE_WINDOW || code == REASON_WINDOW_SKIPPED](src/ShadowGuard.sol#L300)
+
+src/ShadowGuard.sol#L285-L336
+
+
+ - [ ] ID-9
+[ShadowGuard._evaluate(ShadowGuard.GuardConfig,address,address)](src/ShadowGuard.sol#L375-L446) uses a dangerous strict equality:
+	- [amount == 0 || (amount < MIN_REPAY && amount < usdcDebt)](src/ShadowGuard.sol#L433)
+
+src/ShadowGuard.sol#L375-L446
+
+
+ - [ ] ID-10
+[ShadowGuard.executeRepay(address)](src/ShadowGuard.sol#L285-L336) uses a dangerous strict equality:
+	- [code == REASON_UNSUPPORTED_DEBT_STATE](src/ShadowGuard.sol#L296)
+
+src/ShadowGuard.sol#L285-L336
+
+
+## unused-return
+Impact: Medium
+Confidence: Medium
+ - [ ] ID-11
+[ShadowGuard.executeRepay(address)](src/ShadowGuard.sol#L285-L336) ignores return value by [(None,actualRepaid) = GIVER.repayOnBehalfOf(address(SPOKE),usdcReserveId,amount,borrower)](src/ShadowGuard.sol#L319)
+
+src/ShadowGuard.sol#L285-L336
+
+
+## calls-loop
+Impact: Low
+Confidence: Medium
+ - [ ] ID-12
+[ShadowGuard.constructor(address,address,address)](src/ShadowGuard.sol#L173-L204) has external calls inside a loop: [spoke_.getReserve(i).underlying == _usdc](src/ShadowGuard.sol#L191)
+
+src/ShadowGuard.sol#L173-L204
+
+
+## timestamp
+Impact: Low
+Confidence: Medium
+ - [ ] ID-13
+[ShadowGuard._isInWeeklyWindow(uint32,uint32,uint256)](src/ShadowGuard.sol#L490-L498) uses timestamp for comparisons
+	Dangerous comparisons:
+	- [startSec <= endSec](src/ShadowGuard.sol#L494)
+	- [sec >= startSec && sec <= endSec](src/ShadowGuard.sol#L495)
+	- [sec >= startSec || sec <= endSec](src/ShadowGuard.sol#L497)
+
+src/ShadowGuard.sol#L490-L498
+
+
+ - [ ] ID-14
+[ShadowGuard._evaluateTrigger(ShadowGuard.GuardConfig,uint256)](src/ShadowGuard.sol#L448-L473) uses timestamp for comparisons
+	Dangerous comparisons:
+	- [inHoliday = (cfg.holidayStart != 0 && block.timestamp >= cfg.holidayStart && block.timestamp <= cfg.holidayEnd)](src/ShadowGuard.sol#L453-L455)
+	- [scheduledWindow = inWeekly || inHoliday](src/ShadowGuard.sol#L456)
+	- [notSkipped = block.timestamp >= cfg.skipUntil](src/ShadowGuard.sol#L457)
+	- [scheduledActive = scheduledWindow && notSkipped && (currentHf < cfg.targetHfAtClose)](src/ShadowGuard.sol#L459)
+	- [emergencyActive = (cfg.emergencyTriggerHf != 0) && (currentHf < cfg.emergencyTriggerHf)](src/ShadowGuard.sol#L460)
+	- [! scheduledActive && ! emergencyActive](src/ShadowGuard.sol#L462)
+	- [scheduledWindow && ! notSkipped && currentHf < cfg.targetHfAtClose](src/ShadowGuard.sol#L463)
+	- [currentHf >= cfg.targetHfAtClose](src/ShadowGuard.sol#L466)
+	- [(true,REASON_EXECUTABLE,emergencyActive && ! scheduledActive)](src/ShadowGuard.sol#L472)
+
+src/ShadowGuard.sol#L448-L473
+
+
+ - [ ] ID-15
+[ShadowGuard.executeRepay(address)](src/ShadowGuard.sol#L285-L336) uses timestamp for comparisons
+	Dangerous comparisons:
+	- [code == REASON_GUARD_DISABLED](src/ShadowGuard.sol#L292)
+	- [code == REASON_GIVER_NOT_AUTHORIZED](src/ShadowGuard.sol#L294)
+	- [code == REASON_UNSUPPORTED_DEBT_STATE](src/ShadowGuard.sol#L296)
+	- [code == REASON_RESERVE_PAUSED](src/ShadowGuard.sol#L298)
+	- [code == REASON_HEALTH_ABOVE_TARGET || code == REASON_OUTSIDE_WINDOW || code == REASON_WINDOW_SKIPPED](src/ShadowGuard.sol#L300)
+	- [code == REASON_COOLDOWN_ACTIVE](src/ShadowGuard.sol#L302)
+	- [actualRepaid == 0 || (actualRepaid < MIN_REPAY && remainingDebt > 0)](src/ShadowGuard.sol#L330)
+
+src/ShadowGuard.sol#L285-L336
+
+
+ - [ ] ID-16
+[ShadowGuard._evaluate(ShadowGuard.GuardConfig,address,address)](src/ShadowGuard.sol#L375-L446) uses timestamp for comparisons
+	Dangerous comparisons:
+	- [caller != borrower && cfg.lastExecutedAt != 0 && block.timestamp < uint256(cfg.lastExecutedAt) + cfg.cooldownSec](src/ShadowGuard.sol#L411-L413)
+	- [needed > usdcDebt](src/ShadowGuard.sol#L425)
+	- [amount == 0 || (amount < MIN_REPAY && amount < usdcDebt)](src/ShadowGuard.sol#L433)
+	- [amount >= usdcDebt](src/ShadowGuard.sol#L443-L445)
+
+src/ShadowGuard.sol#L375-L446
+
+
+ - [ ] ID-17
+[ShadowGuard.skipNextWindow(uint40)](src/ShadowGuard.sol#L273-L279) uses timestamp for comparisons
+	Dangerous comparisons:
+	- [untilTimestamp != 0 && untilTimestamp <= block.timestamp](src/ShadowGuard.sol#L274)
+
+src/ShadowGuard.sol#L273-L279
+
+
+ - [ ] ID-18
+[ShadowGuard.setConfig(bool,uint24,uint32,uint32,uint40,uint40,uint96,uint96,uint96)](src/ShadowGuard.sol#L210-L266) uses timestamp for comparisons
+	Dangerous comparisons:
+	- [! ((holidayStart == 0 && holidayEnd == 0) || (holidayEnd > holidayStart && holidayEnd > block.timestamp))](src/ShadowGuard.sol#L232-L233)
+
+src/ShadowGuard.sol#L210-L266
+
+
+ - [ ] ID-19
+[ShadowGuard._computeCappedAmount(uint256,uint96,uint256,address)](src/ShadowGuard.sol#L475-L488) uses timestamp for comparisons
+	Dangerous comparisons:
+	- [maxPerTx < amount](src/ShadowGuard.sol#L482)
+	- [balance < amount](src/ShadowGuard.sol#L484)
+	- [allowance < amount](src/ShadowGuard.sol#L486)
+	- [usdcDebt < amount](src/ShadowGuard.sol#L487)
+
+src/ShadowGuard.sol#L475-L488
+
+
+## naming-convention
+Impact: Informational
+Confidence: High
+ - [ ] ID-20
+Variable [ShadowGuard.SPOKE](src/ShadowGuard.sol#L79) is not in mixedCase
+
+src/ShadowGuard.sol#L79
+
+
+ - [ ] ID-21
+Variable [ShadowGuard.GIVER](src/ShadowGuard.sol#L80) is not in mixedCase
+
+src/ShadowGuard.sol#L80
+
+
+ - [ ] ID-22
+INFO:Slither:. analyzed (11 contracts with 102 detectors), 23 result(s) found
+Variable [ShadowGuard.USDC](src/ShadowGuard.sol#L81) is not in mixedCase
+
+src/ShadowGuard.sol#L81
+
+
