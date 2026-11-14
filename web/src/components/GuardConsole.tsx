@@ -393,45 +393,49 @@ export function GuardConsole({
 
   const dataSuffixPreview = getBuilderDataSuffix();
 
+  /* ── Shared card style shortcuts ── */
+  const card: React.CSSProperties = { padding: '20px' };
+  const fieldLabel: React.CSSProperties = { display: 'block', fontSize: '12px', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '5px' };
+  const fieldHint: React.CSSProperties = { display: 'block', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '6px' };
+
   return (
     <div className="space-y-6">
+      {/* Page Header */}
       <section aria-labelledby="guard-heading">
-        <p className="font-mono text-xs uppercase tracking-wider text-blue-400">
+        <p style={{ margin: 0, fontFamily: 'ui-monospace, monospace', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--blue)' }}>
           Geo-Gated Non-US Route (HTTP 451 Active) · Per-Call ERC-8021 Attribution
         </p>
-        <h1 id="guard-heading" className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+        <h1 id="guard-heading" style={{ margin: '6px 0 0', fontSize: 'clamp(1.4rem, 3vw, 1.75rem)', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text)' }}>
           Configure, Simulate &amp; Execute Guardrail
         </h1>
-        <p className="sg-muted mt-1 max-w-3xl text-sm">
+        <p className="sg-muted" style={{ marginTop: 6, fontSize: '13px', maxWidth: '48rem' }}>
           100% non-custodial protection: USDC remains inside your own wallet until an off-hours close, Thanksgiving
           holiday, or emergency Health Factor trigger becomes executable.
         </p>
       </section>
 
       {!guardAddress ? (
-        <div role="alert" className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-200">
-          <strong>Pre-Mainnet Audit Hold:</strong> `SHADOW_GUARD_ADDRESS` is not yet configured in `.env`. Automated
-          Part 2 checks (`37/37` tests, `150k` invariant calls, `Slither` 0 High/Medium) passed cleanly; external
+        <div role="alert" className="notice notice--amber">
+          <strong>Pre-Mainnet Audit Hold:</strong> <code>SHADOW_GUARD_ADDRESS</code> is not yet configured in <code>.env</code>. Automated
+          checks (<code>37/37</code> tests, <code>150k</code> invariant calls, <code>Slither</code> 0 High/Medium) passed cleanly; external
           human Solidity sign-off gates Base Mainnet deployment. You can still inspect live Base positions below or
-          point `.env` at a local `base-anvil` fork deployment.
+          point <code>.env</code> at a local <code>base-anvil</code> fork deployment.
         </div>
       ) : null}
 
       {/* Address Inspection & Coverage Honesty Card */}
-      <div className="grid gap-6 grid-cols-1 lg:grid-cols-12">
-        <section aria-labelledby="inspect-heading" className="sg-surface rounded-xl p-5 lg:col-span-6">
-          <h2 id="inspect-heading" className="text-base font-semibold">
+      <div style={{ display: 'grid', gap: '24px', gridTemplateColumns: '1fr' }} className="lg:grid-cols-12">
+        <section aria-labelledby="inspect-heading" className="sg-card lg:col-span-6" style={card}>
+          <h2 id="inspect-heading" style={{ margin: '0 0 12px', fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>
             Borrower Address &amp; Live Coverage Capacity
           </h2>
 
-          <form onSubmit={handleInspectSubmit} className="mt-3 space-y-2">
-            <label htmlFor="guard-target-addr" className="block text-sm font-medium">
-              Borrower Wallet Address
-            </label>
-            <span id="guard-addr-hint" className="sg-muted block text-xs">
+          <form onSubmit={handleInspectSubmit} style={{ marginBottom: '16px' }}>
+            <label htmlFor="guard-target-addr" style={fieldLabel}>Borrower Wallet Address</label>
+            <span id="guard-addr-hint" style={fieldHint}>
               Defaults to connected wallet. Anyone can also preview or permissionlessly run an enabled guard.
             </span>
-            <div className="flex gap-2">
+            <div style={{ display: 'flex', gap: '8px' }}>
               <input
                 id="guard-target-addr"
                 type="text"
@@ -440,12 +444,14 @@ export function GuardConsole({
                 aria-describedby="guard-addr-hint"
                 placeholder="0x…"
                 required
-                className="sg-elevated min-h-12 w-full rounded-lg px-3 font-mono text-sm"
+                className="sg-input"
+                style={{ flex: 1, fontFamily: 'ui-monospace, monospace', fontSize: '13px', minHeight: '44px' }}
               />
               <button
                 type="submit"
                 disabled={simLoading}
-                className="min-h-12 shrink-0 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+                className="btn-primary"
+                style={{ flexShrink: 0, minHeight: '44px', fontSize: '13px' }}
               >
                 {simLoading ? 'Loading…' : 'Load'}
               </button>
@@ -453,156 +459,151 @@ export function GuardConsole({
           </form>
 
           {simError ? (
-            <div role="alert" className="mt-3 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-300">
+            <div role="alert" className="notice notice--red" style={{ marginBottom: '12px', fontSize: '12px' }}>
               {simError}
             </div>
           ) : null}
 
+          {/* Coverage Honesty Card */}
           <div
             role="region"
             aria-label="Coverage Capacity Honesty Card"
-            className="sg-elevated mt-4 space-y-2 rounded-lg p-4 text-xs"
+            className="sg-inset"
+            style={{ padding: '14px', borderRadius: '8px' }}
           >
-            <div className="flex items-center justify-between">
-              <span className="font-semibold uppercase tracking-wide sg-muted">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+              <span style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', fontWeight: 500 }}>
                 Coverage Capacity = min(Wallet USDC, Allowance, maxPerTx)
               </span>
-              <span className="font-mono text-sm font-bold">
+              <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '14px', fontWeight: 700, color: 'var(--text)' }}>
                 {effectiveCoverage != null ? `${effectiveCoverage.toFixed(2)} USDC` : '—'}
               </span>
             </div>
 
             {walletUsdc === 0 ? (
-              <p role="alert" className="flex items-start gap-2 rounded bg-red-500/15 p-2.5 text-red-200">
-                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-400" aria-hidden="true" />
+              <div role="alert" className="notice notice--red" style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '12px' }}>
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--danger)' }} aria-hidden="true" />
                 <span>
                   <strong>$0.00 Wallet USDC Unprotected:</strong> ShadowGuard never custodies funds. Keep idle USDC +
-                  Guard allowance above `10 USDC` in your wallet for repayments to execute.
+                  Guard allowance above <code>10 USDC</code> in your wallet for repayments to execute.
                 </span>
-              </p>
+              </div>
             ) : (
-              <p className="sg-muted">
-                Wallet USDC: <span className="font-mono">{walletUsdc?.toFixed(2) ?? '—'}</span> · Guard Allowance:{' '}
-                <span className="font-mono">{allowanceUsdc?.toFixed(2) ?? '—'}</span> · Debt:{' '}
-                <span className="font-mono">{simData ? Number(simData.spoke.usdcDebt).toFixed(2) : '—'} USDC</span>
+              <p className="sg-muted" style={{ fontSize: '12px', margin: 0 }}>
+                Wallet USDC: <span style={{ fontFamily: 'ui-monospace, monospace' }}>{walletUsdc?.toFixed(2) ?? '—'}</span>
+                {' '}· Guard Allowance:{' '}
+                <span style={{ fontFamily: 'ui-monospace, monospace' }}>{allowanceUsdc?.toFixed(2) ?? '—'}</span>
+                {' '}· Debt:{' '}
+                <span style={{ fontFamily: 'ui-monospace, monospace' }}>{simData ? Number(simData.spoke.usdcDebt).toFixed(2) : '—'} USDC</span>
               </p>
             )}
           </div>
         </section>
 
-        {/* Unified Decision Explainer + Dry Run Report */}
-        <section aria-labelledby="explainer-heading" className="sg-surface rounded-xl p-5 lg:col-span-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="explainer-heading" className="text-base font-semibold">
+        {/* Decision Explainer + Dry Run Report */}
+        <section aria-labelledby="explainer-heading" className="sg-card lg:col-span-6" style={card}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '12px' }}>
+            <h2 id="explainer-heading" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>
               Decision Explainer &amp; Dry-Run Report
             </h2>
             <button
               type="button"
               disabled={!simData}
               onClick={() => void copyDryRunMarkdown()}
-              className="sg-elevated inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold hover:opacity-90 disabled:opacity-40"
+              className="btn-secondary"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', minHeight: '36px' }}
             >
-              {copiedReport ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
+              {copiedReport ? <Check className="h-3.5 w-3.5" style={{ color: 'var(--success)' }} /> : <ClipboardCopy className="h-3.5 w-3.5" />}
               <span>{copiedReport ? 'Copied Markdown' : 'Copy Dry-Run Report'}</span>
             </button>
           </div>
 
-          <div aria-live="polite" className="mt-3 space-y-2.5 text-xs">
+          <div aria-live="polite">
             {simData ? (
               <>
-                <div className="sg-elevated grid grid-cols-2 gap-3 rounded-lg p-3 sm:grid-cols-3">
-                  <div>
-                    <span className="sg-muted block">Current HF</span>
-                    <span className="font-mono text-sm font-bold">{simData.spoke.healthFactor}</span>
-                  </div>
-                  <div>
-                    <span className="sg-muted block">Needed USDC</span>
-                    <span className="font-mono text-sm font-bold">
-                      {simData.preview ? `${Number(simData.preview.neededUsdc).toFixed(2)}` : '—'}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="sg-muted block">Executable Now</span>
-                    <span className="font-mono text-sm font-bold">
-                      {simData.preview ? `${Number(simData.preview.executableUsdc).toFixed(2)}` : '—'}
-                    </span>
-                  </div>
+                {/* Stats grid */}
+                <div className="sg-inset" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', padding: '12px', borderRadius: '8px', marginBottom: '12px' }}>
+                  {[
+                    { label: 'Current HF', value: simData.spoke.healthFactor },
+                    { label: 'Needed USDC', value: simData.preview ? `${Number(simData.preview.neededUsdc).toFixed(2)}` : '—' },
+                    { label: 'Executable Now', value: simData.preview ? `${Number(simData.preview.executableUsdc).toFixed(2)}` : '—' },
+                  ].map(({ label, value }) => (
+                    <div key={label}>
+                      <span className="sg-muted" style={{ display: 'block', fontSize: '11px' }}>{label}</span>
+                      <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '14px', fontWeight: 700, color: 'var(--text)' }}>{value}</span>
+                    </div>
+                  ))}
                 </div>
 
                 {simData.preview ? (
                   <div
-                    className={`rounded-lg border p-3 ${
-                      simData.preview.executable
-                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
-                        : 'border-slate-700 bg-slate-800/40'
-                    }`}
+                    className={simData.preview.executable ? 'notice notice--green' : 'sg-inset'}
+                    style={{ borderRadius: '8px', padding: '12px', fontSize: '12px' }}
                   >
-                    <p className="font-mono font-semibold">
+                    <p style={{ margin: '0 0 4px', fontFamily: 'ui-monospace, monospace', fontWeight: 600 }}>
                       previewRepay() &rarr; {simData.preview.executable ? 'WILL FIRE' : 'WILL NOT FIRE'} [
                       {simData.preview.reasonCode}: {simData.preview.reasonName}]
                     </p>
-                    <p className="mt-1">{simData.preview.reasonSummary}</p>
+                    <p style={{ margin: 0 }}>{simData.preview.reasonSummary}</p>
                   </div>
                 ) : (
-                  <p className="sg-muted">
+                  <p className="sg-muted" style={{ fontSize: '12px' }}>
                     Single-USDC debt check:{' '}
-                    <strong>{simData.spoke.isSingleUsdcDebt ? 'Eligible (borrowCount == 1)' : 'Not active single-USDC debt'}</strong>{' '}
-                    · GIVER Auth: <strong>{simData.spoke.isGiverAuthorized ? 'YES' : 'NO'}</strong>
+                    <strong>{simData.spoke.isSingleUsdcDebt ? 'Eligible (borrowCount == 1)' : 'Not active single-USDC debt'}</strong>
+                    {' '}· GIVER Auth: <strong>{simData.spoke.isGiverAuthorized ? 'YES' : 'NO'}</strong>
                   </p>
                 )}
               </>
             ) : (
-              <p className="sg-muted rounded-lg border border-dashed border-slate-700 p-4">
-                Enter or connect a wallet address to inspect live `MAG7_SPOKE` state and deterministic `previewRepay()`
-                evaluation.
+              <p className="sg-muted" style={{ padding: '16px', border: '1px dashed var(--border)', borderRadius: '8px', fontSize: '12px' }}>
+                Enter or connect a wallet address to inspect live <code>MAG7_SPOKE</code> state and deterministic <code>previewRepay()</code> evaluation.
               </p>
             )}
           </div>
         </section>
       </div>
 
-      {/* Centralized Live Region for Transaction Feedback */}
-      <div aria-live="polite">
+      {/* Tx Feedback Live Region */}
+      <div aria-live="polite" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         {txStatus ? (
-          <div className="rounded-xl border border-blue-500/40 bg-blue-500/10 p-3.5 text-sm text-blue-200">
-            {txStatus}
-          </div>
+          <div className="notice notice--blue" style={{ fontSize: '13px' }}>{txStatus}</div>
         ) : null}
         {txError ? (
-          <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 p-3.5 text-sm text-red-200">
-            <AlertTriangle className="mr-2 inline h-4 w-4" aria-hidden="true" />
+          <div role="alert" className="notice notice--red" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px' }}>
+            <AlertTriangle className="mr-1 h-4 w-4 shrink-0" aria-hidden="true" />
             {txError}
           </div>
         ) : null}
       </div>
 
       {/* 3-Step Guided Setup */}
-      <section aria-labelledby="setup-heading" className="sg-surface rounded-xl p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <section aria-labelledby="setup-heading" className="sg-card" style={card}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '20px' }}>
           <div>
-            <h2 id="setup-heading" className="flex items-center gap-2 text-base font-semibold">
-              <SlidersHorizontal className="h-4 w-4 text-blue-400" aria-hidden="true" />
+            <h2 id="setup-heading" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <SlidersHorizontal className="h-4 w-4" style={{ color: 'var(--blue)' }} aria-hidden="true" />
               <span>3-Step Non-Custodial Guard Onboarding</span>
             </h2>
-            <p className="sg-muted text-xs">
-              Every write transaction attaches per-call `ox/erc8021` `dataSuffix` ({builderCode ? `Code: ${builderCode}` : 'Set NEXT_PUBLIC_BASE_BUILDER_CODE in .env'} ·{' '}
-              <span className="font-mono">{dataSuffixPreview ? `${dataSuffixPreview.slice(0, 18)}…` : 'no suffix'}</span>).
+            <p className="sg-muted" style={{ marginTop: 4, fontSize: '12px' }}>
+              Every write transaction attaches per-call <code>ox/erc8021</code> <code>dataSuffix</code> (
+              {builderCode ? `Code: ${builderCode}` : 'Set NEXT_PUBLIC_BASE_BUILDER_CODE in .env'} ·{' '}
+              <span style={{ fontFamily: 'ui-monospace, monospace' }}>{dataSuffixPreview ? `${dataSuffixPreview.slice(0, 18)}…` : 'no suffix'}</span>).
             </p>
           </div>
         </div>
 
         {/* 1-Click Atomic Onboarding Banner */}
-        <div className="mb-6 rounded-xl border border-blue-500/40 bg-gradient-to-r from-blue-900/20 to-purple-900/20 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <div style={{ marginBottom: '24px', padding: '16px', borderRadius: '10px', border: '1px solid var(--border-blue)', background: 'var(--blue-subtle)' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/20 px-2.5 py-0.5 text-xs font-semibold text-blue-300">
-                <Zap className="h-3.5 w-3.5 text-amber-400" />
-                <span>ERC-5792 / Smart Wallet Acceleration</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', borderRadius: '99px', background: 'var(--blue-muted)', padding: '3px 10px', fontSize: '11px', fontWeight: 600, color: 'var(--blue)' }}>
+                <Zap className="h-3.5 w-3.5" style={{ color: '#FFB800' }} />
+                ERC-5792 / Smart Wallet Acceleration
               </span>
-              <h3 className="mt-1 text-sm font-bold text-white sm:text-base">
+              <h3 style={{ margin: '8px 0 4px', fontSize: '14px', fontWeight: 700, color: 'var(--text)' }}>
                 1-Click Atomic Onboarding (All 3 Steps in 1 Signature)
               </h3>
-              <p className="sg-muted mt-0.5 max-w-2xl text-xs">
+              <p className="sg-muted" style={{ margin: 0, fontSize: '12px', maxWidth: '36rem' }}>
                 For Coinbase Smart Wallet, Safe, or ERC-4337 accounts. Bundles GIVER authorization, USDC allowance,
                 and onchain configuration into a single atomic user signature with ERC-8021 attribution.
               </p>
@@ -611,41 +612,42 @@ export function GuardConsole({
               type="button"
               disabled={!isConnected || !guardAddress || isWriting}
               onClick={() => void handleAtomicSmartWalletOnboarding()}
-              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-5 text-sm font-semibold text-white shadow-lg hover:from-blue-500 hover:to-indigo-500 disabled:opacity-50"
+              className="btn-primary"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexShrink: 0, minHeight: '44px', fontSize: '13px' }}
             >
-              <Zap className="h-4 w-4 text-amber-300" aria-hidden="true" />
+              <Zap className="h-4 w-4" style={{ color: '#FFB800' }} aria-hidden="true" />
               <span>1-Click Atomic Onboarding</span>
             </button>
           </div>
         </div>
 
-        <div className="grid gap-6 grid-cols-1 lg:grid-cols-12">
+        <div style={{ display: 'grid', gap: '20px' }} className="lg:grid-cols-12">
           {/* Step 1 + Step 2 */}
-          <div className="space-y-4 lg:col-span-5">
-            <div className="sg-elevated rounded-xl p-4">
-              <h3 className="flex items-center gap-2 text-sm font-semibold">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }} className="lg:col-span-5">
+            {/* Step 1 */}
+            <div className="sg-inset" style={{ padding: '16px', borderRadius: '10px' }}>
+              <h3 style={{ margin: '0 0 8px', fontSize: '13px', fontWeight: 600, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span
-                  className={`sg-step-badge ${
-                    simData?.spoke.isGiverAuthorized ? 'sg-step-badge--done' : 'sg-step-badge--active'
-                  }`}
+                  className={`step-badge ${simData?.spoke.isGiverAuthorized ? 'step-badge--done' : 'step-badge--active'}`}
                 >
                   {simData?.spoke.isGiverAuthorized ? '✓' : '1'}
                 </span>
                 Authorize Governance GIVER Manager
               </h3>
-              <p className="sg-muted mt-1 text-xs">
-                Grants Aave V4 `GIVER_POSITION_MANAGER` (`0x9E81…5F08`) permission to accept repayments on your behalf.
+              <p className="sg-muted" style={{ margin: '0 0 12px', fontSize: '12px' }}>
+                Grants Aave V4 <code>GIVER_POSITION_MANAGER</code> (<code>0x9E81…5F08</code>) permission to accept repayments on your behalf.
                 GIVER cannot borrow or withdraw collateral.
               </p>
               <button
                 type="button"
                 disabled={!isConnected || isWriting}
                 onClick={() => void handleStep1AuthorizeGiver()}
-                className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+                className="btn-primary"
+                style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', width: '100%', minHeight: '44px', fontSize: '13px' }}
               >
                 {simData?.spoke.isGiverAuthorized ? (
                   <>
-                    <CheckCircle2 className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+                    <CheckCircle2 className="h-4 w-4" style={{ color: '#a0ffa0' }} aria-hidden="true" />
                     <span>GIVER Already Authorized (Re-confirm)</span>
                   </>
                 ) : (
@@ -654,17 +656,14 @@ export function GuardConsole({
               </button>
             </div>
 
-            <form onSubmit={(e) => void handleStep2ApproveUsdc(e)} className="sg-elevated rounded-xl p-4">
-              <h3 className="flex items-center gap-2 text-sm font-semibold">
-                <span className="sg-step-badge sg-step-badge--idle">2</span>
+            {/* Step 2 */}
+            <form onSubmit={(e) => void handleStep2ApproveUsdc(e)} className="sg-inset" style={{ padding: '16px', borderRadius: '10px' }}>
+              <h3 style={{ margin: '0 0 8px', fontSize: '13px', fontWeight: 600, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span className="step-badge step-badge--todo">2</span>
                 Bounded USDC Allowance Cap
               </h3>
-              <label htmlFor="usdc-allowance-input" className="mt-2 block text-xs font-medium">
-                Max USDC Allowance Granted to ShadowGuard
-              </label>
-              <span id="allowance-hint" className="sg-muted block text-xs">
-                Never approves unlimited max uint256. Minimum single repay is 10 USDC.
-              </span>
+              <label htmlFor="usdc-allowance-input" style={fieldLabel}>Max USDC Allowance Granted to ShadowGuard</label>
+              <span id="allowance-hint" style={fieldHint}>Never approves unlimited max uint256. Minimum single repay is 10 USDC.</span>
               <input
                 id="usdc-allowance-input"
                 type="number"
@@ -674,12 +673,14 @@ export function GuardConsole({
                 aria-describedby="allowance-hint"
                 value={allowanceCapUsdc}
                 onChange={(e) => setAllowanceCapUsdc(e.target.value)}
-                className="sg-surface mt-1.5 min-h-12 w-full rounded-lg px-3 font-mono text-sm"
+                className="sg-input"
+                style={{ width: '100%', fontFamily: 'ui-monospace, monospace', fontSize: '13px', minHeight: '44px', marginBottom: '12px' }}
               />
               <button
                 type="submit"
                 disabled={!isConnected || !guardAddress || isWriting}
-                className="mt-3 min-h-12 w-full rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+                className="btn-primary"
+                style={{ width: '100%', minHeight: '44px', fontSize: '13px' }}
               >
                 2. Approve {allowanceCapUsdc || '0'} USDC
               </button>
@@ -687,200 +688,72 @@ export function GuardConsole({
           </div>
 
           {/* Step 3: setConfig */}
-          <form onSubmit={(e) => void handleStep3SaveConfig(e)} className="sg-elevated space-y-4 rounded-xl p-4 lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="flex items-center gap-2 text-sm font-semibold">
-                <span className="sg-step-badge sg-step-badge--idle">3</span>
+          <form onSubmit={(e) => void handleStep3SaveConfig(e)} className="sg-inset lg:col-span-7" style={{ padding: '16px', borderRadius: '10px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+              <h3 style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span className="step-badge step-badge--todo">3</span>
                 Schedule, Bounds &amp; Emergency Trigger
               </h3>
-              <div className="flex flex-wrap gap-2">
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                 <button
                   type="button"
                   onClick={applyWeekendPreset}
-                  className="sg-surface min-h-10 rounded-lg px-3 text-xs font-semibold hover:opacity-90"
+                  className="btn-secondary"
+                  style={{ fontSize: '11px', minHeight: '32px', padding: '0 10px' }}
                 >
                   Weekend Preset
                 </button>
                 <button
                   type="button"
                   onClick={applyThanksgivingPreset}
-                  className="sg-surface min-h-10 rounded-lg px-3 text-xs font-semibold text-amber-300 hover:opacity-90"
+                  className="btn-secondary"
+                  style={{ fontSize: '11px', minHeight: '32px', padding: '0 10px', color: 'var(--warning)' }}
                 >
                   Thanksgiving 2026 Preset
                 </button>
               </div>
             </div>
 
-            <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
-              <div>
-                <label htmlFor="target-hf" className="block text-xs font-medium">
-                  Target HF at Market Close
-                </label>
-                <span id="target-hf-hint" className="sg-muted block text-[11px]">
-                  Allowed range: 1.05 to 10.00
-                </span>
-                <input
-                  id="target-hf"
-                  type="number"
-                  step="0.01"
-                  min="1.05"
-                  max="10"
-                  required
-                  aria-describedby="target-hf-hint"
-                  value={targetHf}
-                  onChange={(e) => setTargetHf(e.target.value)}
-                  className="sg-surface mt-1 min-h-12 w-full rounded-lg px-3 font-mono text-sm"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="emergency-hf" className="block text-xs font-medium">
-                  Emergency Active-Hour Trigger HF
-                </label>
-                <span id="emerg-hf-hint" className="sg-muted block text-[11px]">
-                  0 = disabled; otherwise &gt;= 1.02 and &lt; Target HF
-                </span>
-                <input
-                  id="emergency-hf"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  max="9.99"
-                  required
-                  aria-describedby="emerg-hf-hint"
-                  value={emergencyHf}
-                  onChange={(e) => setEmergencyHf(e.target.value)}
-                  className="sg-surface mt-1 min-h-12 w-full rounded-lg px-3 font-mono text-sm"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="max-per-tx" className="block text-xs font-medium">
-                  Max USDC Per Repay Tx
-                </label>
-                <span id="max-tx-hint" className="sg-muted block text-[11px]">
-                  Minimum 10 USDC
-                </span>
-                <input
-                  id="max-per-tx"
-                  type="number"
-                  step="1"
-                  min="10"
-                  required
-                  aria-describedby="max-tx-hint"
-                  value={maxPerTx}
-                  onChange={(e) => setMaxPerTx(e.target.value)}
-                  className="sg-surface mt-1 min-h-12 w-full rounded-lg px-3 font-mono text-sm"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="cooldown-sec" className="block text-xs font-medium">
-                  Keeper Cooldown (Seconds)
-                </label>
-                <span id="cooldown-hint" className="sg-muted block text-[11px]">
-                  Minimum 300s (self-calls bypass cooldown)
-                </span>
-                <input
-                  id="cooldown-sec"
-                  type="number"
-                  min="300"
-                  required
-                  aria-describedby="cooldown-hint"
-                  value={cooldownSec}
-                  onChange={(e) => setCooldownSec(e.target.value)}
-                  className="sg-surface mt-1 min-h-12 w-full rounded-lg px-3 font-mono text-sm"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="win-start" className="block text-xs font-medium">
-                  Weekly Start (UTC Sec-of-Week, Mon 00:00 = 0)
-                </label>
-                <span id="win-start-hint" className="sg-muted block text-[11px]">
-                  410400 = Friday 18:00 UTC
-                </span>
-                <input
-                  id="win-start"
-                  type="number"
-                  min="0"
-                  max="604799"
-                  required
-                  aria-describedby="win-start-hint"
-                  value={windowStartSec}
-                  onChange={(e) => setWindowStartSec(e.target.value)}
-                  className="sg-surface mt-1 min-h-12 w-full rounded-lg px-3 font-mono text-sm"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="win-end" className="block text-xs font-medium">
-                  Weekly End (UTC Sec-of-Week)
-                </label>
-                <span id="win-end-hint" className="sg-muted block text-[11px]">
-                  5400 = Monday 01:30 UTC (wraps midnight cleanly)
-                </span>
-                <input
-                  id="win-end"
-                  type="number"
-                  min="0"
-                  max="604799"
-                  required
-                  aria-describedby="win-end-hint"
-                  value={windowEndSec}
-                  onChange={(e) => setWindowEndSec(e.target.value)}
-                  className="sg-surface mt-1 min-h-12 w-full rounded-lg px-3 font-mono text-sm"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="hol-start" className="block text-xs font-medium">
-                  One-Shot Holiday Start (Unix Timestamp)
-                </label>
-                <span id="hol-start-hint" className="sg-muted block text-[11px]">
-                  0 = none; Thanksgiving 2026 = 1795638600
-                </span>
-                <input
-                  id="hol-start"
-                  type="number"
-                  min="0"
-                  required
-                  aria-describedby="hol-start-hint"
-                  value={holidayStart}
-                  onChange={(e) => setHolidayStart(e.target.value)}
-                  className="sg-surface mt-1 min-h-12 w-full rounded-lg px-3 font-mono text-sm"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="hol-end" className="block text-xs font-medium">
-                  One-Shot Holiday End (Unix Timestamp)
-                </label>
-                <span id="hol-end-hint" className="sg-muted block text-[11px]">
-                  0 = none; Thanksgiving 2026 = 1796002200
-                </span>
-                <input
-                  id="hol-end"
-                  type="number"
-                  min="0"
-                  required
-                  aria-describedby="hol-end-hint"
-                  value={holidayEnd}
-                  onChange={(e) => setHolidayEnd(e.target.value)}
-                  className="sg-surface mt-1 min-h-12 w-full rounded-lg px-3 font-mono text-sm"
-                />
-              </div>
+            <div style={{ display: 'grid', gap: '12px', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
+              {[
+                { id: 'target-hf', label: 'Target HF at Market Close', hint: 'Allowed range: 1.05 to 10.00', value: targetHf, setter: setTargetHf, step: '0.01', min: '1.05', max: '10', hintId: 'target-hf-hint' },
+                { id: 'emergency-hf', label: 'Emergency Active-Hour Trigger HF', hint: '0 = disabled; otherwise >= 1.02 and < Target HF', value: emergencyHf, setter: setEmergencyHf, step: '0.01', min: '0', max: '9.99', hintId: 'emerg-hf-hint' },
+                { id: 'max-per-tx', label: 'Max USDC Per Repay Tx', hint: 'Minimum 10 USDC', value: maxPerTx, setter: setMaxPerTx, step: '1', min: '10', hintId: 'max-tx-hint' },
+                { id: 'cooldown-sec', label: 'Keeper Cooldown (Seconds)', hint: 'Minimum 300s (self-calls bypass cooldown)', value: cooldownSec, setter: setCooldownSec, step: '1', min: '300', hintId: 'cooldown-hint' },
+                { id: 'win-start', label: 'Weekly Start (UTC Sec-of-Week, Mon 00:00 = 0)', hint: '410400 = Friday 18:00 UTC', value: windowStartSec, setter: setWindowStartSec, step: '1', min: '0', max: '604799', hintId: 'win-start-hint' },
+                { id: 'win-end', label: 'Weekly End (UTC Sec-of-Week)', hint: '5400 = Monday 01:30 UTC (wraps midnight cleanly)', value: windowEndSec, setter: setWindowEndSec, step: '1', min: '0', max: '604799', hintId: 'win-end-hint' },
+                { id: 'hol-start', label: 'One-Shot Holiday Start (Unix Timestamp)', hint: '0 = none; Thanksgiving 2026 = 1795638600', value: holidayStart, setter: setHolidayStart, step: '1', min: '0', hintId: 'hol-start-hint' },
+                { id: 'hol-end', label: 'One-Shot Holiday End (Unix Timestamp)', hint: '0 = none; Thanksgiving 2026 = 1796002200', value: holidayEnd, setter: setHolidayEnd, step: '1', min: '0', hintId: 'hol-end-hint' },
+              ].map(({ id, label, hint, value, setter, step, min, max, hintId }) => (
+                <div key={id}>
+                  <label htmlFor={id} style={fieldLabel}>{label}</label>
+                  <span id={hintId} style={fieldHint}>{hint}</span>
+                  <input
+                    id={id}
+                    type="number"
+                    step={step}
+                    min={min}
+                    max={max}
+                    required
+                    aria-describedby={hintId}
+                    value={value}
+                    onChange={(e) => setter(e.target.value)}
+                    className="sg-input"
+                    style={{ width: '100%', fontFamily: 'ui-monospace, monospace', fontSize: '13px', minHeight: '44px' }}
+                  />
+                </div>
+              ))}
             </div>
 
-            <div className="flex items-center gap-2.5 pt-1">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', paddingTop: '4px' }}>
               <input
                 id="guard-enabled"
                 type="checkbox"
                 checked={enabled}
                 onChange={(e) => setEnabled(e.target.checked)}
-                className="h-5 w-5 rounded"
+                style={{ width: '18px', height: '18px', borderRadius: '4px', cursor: 'pointer' }}
               />
-              <label htmlFor="guard-enabled" className="text-sm font-medium">
+              <label htmlFor="guard-enabled" style={{ fontSize: '13px', fontWeight: 500, cursor: 'pointer' }}>
                 Enable automated guardrail immediately upon saving config
               </label>
             </div>
@@ -888,7 +761,8 @@ export function GuardConsole({
             <button
               type="submit"
               disabled={!isConnected || !guardAddress || isWriting}
-              className="min-h-12 w-full rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+              className="btn-success"
+              style={{ width: '100%', minHeight: '44px', fontSize: '13px' }}
             >
               3. Save Guard Configuration Onchain
             </button>
@@ -896,17 +770,18 @@ export function GuardConsole({
         </div>
       </section>
 
-      {/* Execution & 1-Click Revoke Action Bar */}
-      <section aria-labelledby="actions-heading" className="sg-surface rounded-xl p-5">
-        <h2 id="actions-heading" className="text-base font-semibold">
+      {/* Execution & 1-Click Revoke */}
+      <section aria-labelledby="actions-heading" className="sg-card" style={card}>
+        <h2 id="actions-heading" style={{ margin: '0 0 14px', fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>
           Manual Execution, Skip Window &amp; 1-Click Full Revoke
         </h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        <div style={{ display: 'grid', gap: '12px', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
           <button
             type="button"
             disabled={!isConnected || !guardAddress || !simData?.preview?.executable || isWriting}
             onClick={() => void handleRunGuardNow()}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-45"
+            className="btn-primary"
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', minHeight: '44px', fontSize: '13px' }}
           >
             <Play className="h-4 w-4" aria-hidden="true" />
             <span>Run Guard Now (Permissionless)</span>
@@ -916,7 +791,8 @@ export function GuardConsole({
             type="button"
             disabled={!isConnected || !guardAddress || isWriting}
             onClick={() => void handleSkip48h()}
-            className="sg-elevated inline-flex min-h-12 items-center justify-center rounded-lg px-4 text-sm font-semibold hover:opacity-90 disabled:opacity-45"
+            className="btn-secondary"
+            style={{ minHeight: '44px', fontSize: '13px' }}
           >
             Skip Scheduled Window (48h)
           </button>
@@ -925,7 +801,8 @@ export function GuardConsole({
             type="button"
             disabled={!isConnected || !guardAddress || isWriting}
             onClick={() => void handleFullRevoke()}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-500 disabled:opacity-45"
+            className="btn-danger"
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', minHeight: '44px', fontSize: '13px' }}
           >
             <ShieldOff className="h-4 w-4" aria-hidden="true" />
             <span>1-Click Full Revoke (3 Txs)</span>
@@ -933,16 +810,16 @@ export function GuardConsole({
         </div>
       </section>
 
-      {/* Part 4: Flash-Collateral Auto-Unwind (Zero-USDC Self-Deleveraging) */}
-      <section aria-labelledby="flash-heading" className="sg-surface rounded-xl p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Flash-Collateral Auto-Unwind */}
+      <section aria-labelledby="flash-heading" className="sg-card" style={card}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
           <div>
-            <h2 id="flash-heading" className="flex items-center gap-2 text-base font-semibold">
-              <Layers className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-              <span>Self-Deleveraging Auto-Unwind (Zero Idle USDC Required)</span>
+            <h2 id="flash-heading" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Layers className="h-4 w-4" style={{ color: 'var(--success)' }} aria-hidden="true" />
+              Self-Deleveraging Auto-Unwind (Zero Idle USDC Required)
             </h2>
-            <p className="sg-muted mt-1 max-w-3xl text-xs">
-              If your wallet has $0 idle USDC, `ShadowGuardFlashRepay.sol` borrows USDC via Aerodrome flash-loan,
+            <p className="sg-muted" style={{ marginTop: 6, fontSize: '12px', maxWidth: '48rem' }}>
+              If your wallet has $0 idle USDC, <code>ShadowGuardFlashRepay.sol</code> borrows USDC via Aerodrome flash-loan,
               pays down Aave V4 debt, withdraws freed equity collateral, swaps it on Aerodrome, and repays the flash loan.
               Any surplus USDC is refunded directly to your wallet with zero residual custody.
             </p>
@@ -950,7 +827,8 @@ export function GuardConsole({
           <button
             type="button"
             onClick={handleSimulateFlashRepay}
-            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-500"
+            className="btn-success"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexShrink: 0, minHeight: '44px', fontSize: '13px' }}
           >
             <Layers className="h-4 w-4" aria-hidden="true" />
             <span>Simulate Flash Auto-Unwind</span>
@@ -958,36 +836,36 @@ export function GuardConsole({
         </div>
 
         {flashSimResult ? (
-          <div className="sg-elevated mt-4 whitespace-pre-line rounded-lg border border-emerald-500/30 p-4 font-mono text-xs text-emerald-200">
+          <pre className="sg-inset" style={{ marginTop: '16px', padding: '14px', borderRadius: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '12px', color: 'var(--success)', whiteSpace: 'pre-wrap', border: '1px solid rgba(0,200,5,0.2)' }}>
             {flashSimResult}
-          </div>
+          </pre>
         ) : null}
       </section>
 
-      {/* Part 4: Real-Time Alert Bot & Decentralized Chainlink Automation */}
-      <section aria-labelledby="alerts-heading" className="sg-surface rounded-xl p-5">
-        <div className="grid gap-6 grid-cols-1 lg:grid-cols-12">
-          <div className="space-y-2 lg:col-span-6">
-            <h2 id="alerts-heading" className="flex items-center gap-2 text-base font-semibold">
-              <Bell className="h-4 w-4 text-amber-400" aria-hidden="true" />
-              <span>Real-Time Alert Bot (Telegram / Discord / Push Protocol)</span>
+      {/* Real-Time Alert Bot & Chainlink Automation */}
+      <section aria-labelledby="alerts-heading" className="sg-card" style={card}>
+        <div style={{ display: 'grid', gap: '24px' }} className="lg:grid-cols-12">
+          {/* Alert Bot */}
+          <div className="lg:col-span-6" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <h2 id="alerts-heading" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Bell className="h-4 w-4" style={{ color: 'var(--warning)' }} aria-hidden="true" />
+              Real-Time Alert Bot (Telegram / Discord / Push Protocol)
             </h2>
-            <p className="sg-muted text-xs">
+            <p className="sg-muted" style={{ margin: 0, fontSize: '12px' }}>
               Receive instant alerts before Friday market close if your Health Factor is near liquidation danger,
               or get confirmed transaction receipts whenever ShadowGuard executes a defensive repayment.
             </p>
 
-            <form onSubmit={(e) => void handleSaveAlert(e)} className="mt-3 space-y-3">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <form onSubmit={(e) => void handleSaveAlert(e)} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
-                  <label htmlFor="alert-channel-select" className="block text-xs font-medium">
-                    Alert Channel
-                  </label>
+                  <label htmlFor="alert-channel-select" style={fieldLabel}>Alert Channel</label>
                   <select
                     id="alert-channel-select"
                     value={alertChannel}
                     onChange={(e) => setAlertChannel(e.target.value as 'telegram' | 'discord' | 'push_protocol')}
-                    className="sg-elevated mt-1 min-h-12 w-full rounded-lg px-3 text-xs"
+                    className="sg-select"
+                    style={{ width: '100%', minHeight: '44px', fontSize: '13px' }}
                   >
                     <option value="telegram">Telegram Bot</option>
                     <option value="discord">Discord Webhook</option>
@@ -995,9 +873,7 @@ export function GuardConsole({
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="alert-thresh-input" className="block text-xs font-medium">
-                    Warning Threshold HF
-                  </label>
+                  <label htmlFor="alert-thresh-input" style={fieldLabel}>Warning Threshold HF</label>
                   <input
                     id="alert-thresh-input"
                     type="number"
@@ -1006,20 +882,21 @@ export function GuardConsole({
                     max="2.00"
                     value={alertThresholdHf}
                     onChange={(e) => setAlertThresholdHf(e.target.value)}
-                    className="sg-elevated mt-1 min-h-12 w-full rounded-lg px-3 font-mono text-xs"
+                    className="sg-input"
+                    style={{ width: '100%', fontFamily: 'ui-monospace, monospace', fontSize: '13px', minHeight: '44px' }}
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="alert-contact-input" className="block text-xs font-medium">
+                <label htmlFor="alert-contact-input" style={fieldLabel}>
                   {alertChannel === 'telegram'
                     ? 'Telegram Chat ID / Username'
                     : alertChannel === 'discord'
                     ? 'Discord Webhook URL'
                     : 'Push Protocol Channel Address'}
                 </label>
-                <div className="mt-1 flex gap-2">
+                <div style={{ display: 'flex', gap: '8px' }}>
                   <input
                     id="alert-contact-input"
                     type="text"
@@ -1033,12 +910,14 @@ export function GuardConsole({
                     }
                     value={alertContact}
                     onChange={(e) => setAlertContact(e.target.value)}
-                    className="sg-elevated min-h-12 w-full rounded-lg px-3 font-mono text-xs"
+                    className="sg-input"
+                    style={{ flex: 1, fontFamily: 'ui-monospace, monospace', fontSize: '12px', minHeight: '44px' }}
                   />
                   <button
                     type="submit"
                     disabled={alertLoading}
-                    className="inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+                    className="btn-primary"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0, minHeight: '44px', fontSize: '12px' }}
                   >
                     <Bot className="h-4 w-4" aria-hidden="true" />
                     <span>{alertLoading ? 'Saving…' : 'Activate Bot'}</span>
@@ -1048,11 +927,8 @@ export function GuardConsole({
 
               {alertFeedback ? (
                 <div
-                  className={`rounded-lg border p-3 text-xs ${
-                    alertFeedback.startsWith('✅')
-                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
-                      : 'border-red-500/40 bg-red-500/10 text-red-300'
-                  }`}
+                  className={alertFeedback.startsWith('✅') ? 'notice notice--green' : 'notice notice--red'}
+                  style={{ fontSize: '12px' }}
                 >
                   {alertFeedback}
                 </div>
@@ -1060,29 +936,28 @@ export function GuardConsole({
             </form>
           </div>
 
-          <div className="space-y-3 lg:col-span-6">
-            <h3 className="flex items-center gap-2 text-sm font-semibold">
-              <Bot className="h-4 w-4 text-purple-400" aria-hidden="true" />
-              <span>Decentralized Chainlink Automation Backup</span>
+          {/* Chainlink Automation Info */}
+          <div className="lg:col-span-6" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Bot className="h-4 w-4" style={{ color: 'var(--blue)' }} aria-hidden="true" />
+              Decentralized Chainlink Automation Backup
             </h3>
-            <p className="sg-muted text-xs">
-              Alongside the standalone Node keeper worker, `ShadowGuardAutomationAdapter.sol` exposes standard
-              Chainlink Automation (`checkUpkeep` &amp; `performUpkeep`) interfaces to monitor positions across
+            <p className="sg-muted" style={{ margin: 0, fontSize: '12px' }}>
+              Alongside the standalone Node keeper worker, <code>ShadowGuardAutomationAdapter.sol</code> exposes standard
+              Chainlink Automation (<code>checkUpkeep</code> &amp; <code>performUpkeep</code>) interfaces to monitor positions across
               decentralized Chainlink node networks.
             </p>
-            <div className="sg-elevated space-y-2 rounded-lg p-3.5 text-xs font-mono">
-              <div className="flex justify-between">
-                <span className="sg-muted">Adapter Interface:</span>
-                <span className="text-emerald-400">AutomationCompatibleInterface</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="sg-muted">Multi-Node Redundancy:</span>
-                <span className="text-blue-400">Active (Batch Limit: 10 Borrowers)</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="sg-muted">Secondary Standby Market:</span>
-                <span className="text-purple-300">Morpho Blue (62.5% LLTV Adapter Ready)</span>
-              </div>
+            <div className="sg-inset" style={{ padding: '14px', borderRadius: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {[
+                { label: 'Adapter Interface:', value: 'AutomationCompatibleInterface', color: 'var(--success)' },
+                { label: 'Multi-Node Redundancy:', value: 'Active (Batch Limit: 10 Borrowers)', color: 'var(--blue)' },
+                { label: 'Secondary Standby Market:', value: 'Morpho Blue (62.5% LLTV Adapter Ready)', color: 'var(--text-secondary)' },
+              ].map(({ label, value, color }) => (
+                <div key={label} style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                  <span className="sg-muted">{label}</span>
+                  <span style={{ color }}>{value}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>

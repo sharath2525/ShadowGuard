@@ -10,33 +10,20 @@ import { base } from 'wagmi/chains';
 const NAV_LINKS = [
   { href: '/', label: 'Market Radar' },
   { href: '/guard', label: 'Guard Console' },
-  { href: '/spreads', label: 'Gap & Spread Log' },
-  { href: '/security', label: 'Security & Audits' },
+  { href: '/spreads', label: 'Gap Log' },
+  { href: '/security', label: 'Security' },
 ] as const;
 
-function checkIsNyseOpen(): { isOpen: boolean; sessionLabel: string } {
+function checkIsNyseOpen(): { isOpen: boolean; label: string } {
   const now = new Date();
-  const utcDay = now.getUTCDay(); // 0=Sun, 6=Sat
-  const utcHour = now.getUTCHours();
-  const utcMinute = now.getUTCMinutes();
-  const utcTotalMin = utcHour * 60 + utcMinute;
-
-  // NYSE regular trading: 09:30–16:00 EST = 14:30–21:00 UTC
+  const utcDay = now.getUTCDay();
+  const utcTotalMin = now.getUTCHours() * 60 + now.getUTCMinutes();
   const isWeekday = utcDay >= 1 && utcDay <= 5;
-  const isNyseHours = utcTotalMin >= 14 * 60 + 30 && utcTotalMin < 21 * 60;
+  const isNyseHours = utcTotalMin >= 870 && utcTotalMin < 1260; // 14:30–21:00 UTC
 
-  if (isWeekday && isNyseHours) {
-    return { isOpen: true, sessionLabel: 'NYSE OPEN' };
-  }
-  if (utcDay === 0 || utcDay === 6 || (utcDay === 5 && utcTotalMin >= 21 * 60) || (utcDay === 1 && utcTotalMin < 14 * 60 + 30)) {
-    return { isOpen: false, sessionLabel: 'NYSE CLOSED · Weekend Guard' };
-  }
-  return { isOpen: false, sessionLabel: 'NYSE CLOSED · Overnight Guard' };
-}
-
-/** Format a bigint-ish block number string with comma separation */
-function fmtBlock(block: string): string {
-  return Number(block).toLocaleString('en-US');
+  if (isWeekday && isNyseHours) return { isOpen: true, label: 'NYSE Open' };
+  if (utcDay === 0 || utcDay === 6) return { isOpen: false, label: 'Weekend Guard Active' };
+  return { isOpen: false, label: 'Overnight Guard Active' };
 }
 
 export function SiteHeader() {
@@ -46,181 +33,294 @@ export function SiteHeader() {
   const { disconnect } = useDisconnect();
   const { switchChain } = useSwitchChain();
 
-  const [marketStatus, setMarketStatus] = useState<{ isOpen: boolean; sessionLabel: string }>({
-    isOpen: false,
-    sessionLabel: 'NYSE CLOSED · Weekend Guard',
-  });
-
-  // Live block ticker
+  const [nyse, setNyse] = useState(() => checkIsNyseOpen());
   const [liveBlock, setLiveBlock] = useState<string | null>(null);
-  const [blockAge, setBlockAge] = useState<number | null>(null); // seconds since last block
-  const blockFetchedAtRef = useRef<number>(0);
-  const blockTimestampRef = useRef<number>(0);
+  const [blockAge, setBlockAge] = useState(0);
+  const blockTs = useRef(0);
 
   const fetchBlock = useCallback(async () => {
     try {
-      const res = await fetch('/api/block', { cache: 'no-store' });
-      if (!res.ok) return;
-      const json = await res.json() as { block: string; timestamp: number; fetchedAt: string };
-      setLiveBlock(json.block);
-      blockFetchedAtRef.current = Date.now();
-      blockTimestampRef.current = json.timestamp;
+      const r = await fetch('/api/block', { cache: 'no-store' });
+      if (!r.ok) return;
+      const j = await r.json() as { block: string; timestamp: number };
+      setLiveBlock(j.block);
+      blockTs.current = j.timestamp;
       setBlockAge(0);
-    } catch {
-      // silent fail — ticker is cosmetic
-    }
+    } catch { /* silent */ }
   }, []);
 
   useEffect(() => {
-    setMarketStatus(checkIsNyseOpen());
-    const mktInterval = setInterval(() => setMarketStatus(checkIsNyseOpen()), 60_000);
-    return () => clearInterval(mktInterval);
+    const t = setInterval(() => setNyse(checkIsNyseOpen()), 60_000);
+    return () => clearInterval(t);
   }, []);
 
-  // Fetch block on mount then every 15s
   useEffect(() => {
     void fetchBlock();
-    const blockInterval = setInterval(() => void fetchBlock(), 15_000);
-    return () => clearInterval(blockInterval);
+    const t = setInterval(() => void fetchBlock(), 15_000);
+    return () => clearInterval(t);
   }, [fetchBlock]);
 
-  // Tick the age counter every second for a live "time since block" display
   useEffect(() => {
-    const ticker = setInterval(() => {
-      if (blockTimestampRef.current > 0) {
-        const ageS = Math.round((Date.now() / 1000) - blockTimestampRef.current);
-        setBlockAge(ageS);
-      }
+    const t = setInterval(() => {
+      if (blockTs.current) setBlockAge(Math.round(Date.now() / 1000 - blockTs.current));
     }, 1_000);
-    return () => clearInterval(ticker);
+    return () => clearInterval(t);
   }, []);
 
   const shortAddr = address ? `${address.slice(0, 6)}…${address.slice(-4)}` : '';
   const wrongChain = isConnected && chainId !== base.id;
 
   return (
-    <header className="sticky top-0 z-40 sg-glass border-b border-slate-800/80 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-        {/* Brand + Market Status + Block Ticker */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Link href="/" className="flex min-h-11 items-center gap-2.5 font-semibold tracking-tight">
-            <span className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-700 text-white shadow-lg shadow-blue-500/20">
-              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span>
-              <span className="block text-base font-bold leading-tight tracking-tight">ShadowGuard</span>
-              <span className="sg-muted block text-[11px] font-normal">Base Aave V4 MAG7 Debt Guardrail</span>
-            </span>
-          </Link>
-
-          {/* Live NYSE Market Status Pill */}
+    <header
+      style={{
+        position: 'sticky',
+        top: 0,
+        zIndex: 40,
+        backgroundColor: 'rgba(3, 9, 26, 0.96)',
+        backdropFilter: 'blur(12px)',
+        borderBottom: '1px solid rgba(255,255,255,0.08)',
+      }}
+    >
+      <div
+        style={{
+          maxWidth: 1280,
+          margin: '0 auto',
+          padding: '0 24px',
+          height: 56,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 16,
+        }}
+      >
+        {/* ── Brand ────────────────────── */}
+        <Link
+          href="/"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            textDecoration: 'none',
+            flexShrink: 0,
+          }}
+        >
           <span
-            title="Chainlink 24/5 equity feeds pause off-hours while crypto markets continue 24/7. ShadowGuard defends your position during market closures."
-            className={`hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-mono font-medium transition-colors ${
-              marketStatus.isOpen
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                : 'border-amber-500/40 bg-amber-500/10 text-amber-300'
-            }`}
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: 8,
+              background: '#0052FF',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
           >
-            <span
-              className={`h-2 w-2 rounded-full ${
-                marketStatus.isOpen ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400 pulse-amber'
-              }`}
-            />
-            <Clock className="h-3 w-3" aria-hidden="true" />
-            {marketStatus.sessionLabel}
+            <ShieldCheck size={16} color="#fff" />
           </span>
-
-          {/* Live Block Number Ticker */}
-          {liveBlock ? (
-            <span
-              title={`Latest Base Mainnet block. Age: ${blockAge ?? '…'}s. Refreshes every 15s.`}
-              className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-slate-700/60 bg-slate-800/50 px-2.5 py-1 font-mono text-[11px] text-slate-300 tabular-nums"
-            >
-              <Box className="h-3 w-3 text-blue-400" aria-hidden="true" />
-              <span className="text-blue-300">#{fmtBlock(liveBlock)}</span>
-              {blockAge !== null && (
-                <span className={`ml-0.5 ${blockAge > 15 ? 'text-amber-400' : 'text-slate-400'}`}>
-                  {blockAge}s
-                </span>
-              )}
+          <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
+            <span style={{ fontSize: 15, fontWeight: 700, color: '#E8EDF5', letterSpacing: '-0.02em' }}>
+              ShadowGuard
             </span>
-          ) : (
-            <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-slate-700/40 bg-slate-800/30 px-2.5 py-1 font-mono text-[11px] text-slate-500">
-              <Box className="h-3 w-3" aria-hidden="true" />
-              syncing…
+            <span style={{ fontSize: 10, color: '#4E5E7A', fontWeight: 500, letterSpacing: '0.02em' }}>
+              Aave V4 · Base · MAG7
             </span>
-          )}
-
-          {/* Multi-Market Badge */}
-          <span className="hidden xl:inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] text-blue-300 font-mono">
-            <span className="h-1.5 w-1.5 rounded-full bg-blue-400"></span>
-            Aave V4 MAG7_SPOKE (Active) · Morpho Blue (Standby)
           </span>
-        </div>
+        </Link>
 
-        {/* Primary Navigation */}
-        <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-1 sm:gap-1.5">
-          {NAV_LINKS.map((item) => {
-            const active = pathname === item.href;
+        {/* ── Nav links ────────────────── */}
+        <nav
+          aria-label="Primary"
+          style={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}
+        >
+          {NAV_LINKS.map(({ href, label }) => {
+            const active = pathname === href;
             return (
               <Link
-                key={item.href}
-                href={item.href}
+                key={href}
+                href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`inline-flex min-h-10 items-center rounded-lg px-3 text-xs sm:text-sm font-medium transition-all ${
-                  active
-                    ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/30 font-semibold'
-                    : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
-                }`}
+                style={{
+                  padding: '5px 12px',
+                  borderRadius: 6,
+                  fontSize: 13,
+                  fontWeight: active ? 600 : 500,
+                  color: active ? '#fff' : '#8A9AB5',
+                  background: active ? 'rgba(0, 82, 255, 0.18)' : 'transparent',
+                  textDecoration: 'none',
+                  transition: 'color 0.1s, background 0.1s',
+                  whiteSpace: 'nowrap',
+                }}
+                onMouseEnter={e => {
+                  if (!active) (e.currentTarget as HTMLAnchorElement).style.color = '#E8EDF5';
+                }}
+                onMouseLeave={e => {
+                  if (!active) (e.currentTarget as HTMLAnchorElement).style.color = '#8A9AB5';
+                }}
               >
-                {item.label}
+                {label}
               </Link>
             );
           })}
         </nav>
 
-        {/* Network & Wallet Actions */}
-        <div className="flex items-center gap-2">
-          {/* Base Network Live Pill */}
-          <span className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-700/60 bg-slate-800/50 px-2.5 py-1.5 font-mono text-[11px] text-slate-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            Base (8453)
+        {/* ── Right cluster ─────────────── */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+          {/* NYSE Status */}
+          <span
+            className="pill"
+            style={{
+              background: nyse.isOpen
+                ? 'rgba(0, 200, 5, 0.1)'
+                : 'rgba(255, 140, 0, 0.1)',
+              borderColor: nyse.isOpen
+                ? 'rgba(0, 200, 5, 0.3)'
+                : 'rgba(255, 140, 0, 0.3)',
+              color: nyse.isOpen ? '#2ED62E' : '#FFB340',
+              display: 'none',  // show on sm+
+            }}
+            title="NYSE trading session status. ShadowGuard defends positions during off-hours."
+          >
+            <span
+              className={`live-dot live-dot--${nyse.isOpen ? 'green' : 'amber'}`}
+              style={{ width: 6, height: 6 }}
+            />
+            <Clock size={10} />
+            {nyse.label}
           </span>
 
-          {wrongChain ? (
+          {/* Block ticker */}
+          {liveBlock && (
+            <span
+              style={{
+                fontFamily: 'ui-monospace, monospace',
+                fontSize: 11,
+                color: blockAge > 15 ? '#FFB340' : '#4E5E7A',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 4,
+              }}
+              title={`Block #${liveBlock} · ${blockAge}s old`}
+            >
+              <Box size={11} color={blockAge > 15 ? '#FFB340' : '#3B4F6B'} />
+              #{Number(liveBlock).toLocaleString()}
+            </span>
+          )}
+
+          {/* Chain pill */}
+          <span
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 5,
+              padding: '4px 10px',
+              borderRadius: 6,
+              border: '1px solid rgba(255,255,255,0.08)',
+              backgroundColor: 'rgba(255,255,255,0.03)',
+              fontSize: 11,
+              fontWeight: 600,
+              color: '#4E5E7A',
+              letterSpacing: '0.03em',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#0052FF', display: 'inline-block' }} />
+            Base
+          </span>
+
+          {/* Wrong chain */}
+          {wrongChain && (
             <button
               type="button"
               onClick={() => switchChain({ chainId: base.id })}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 text-xs font-semibold text-white shadow-sm hover:bg-amber-500"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '5px 12px',
+                borderRadius: 7,
+                background: 'rgba(255, 140, 0, 0.15)',
+                border: '1px solid rgba(255, 140, 0, 0.35)',
+                color: '#FFB340',
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
             >
-              <Activity className="h-3.5 w-3.5" aria-hidden="true" />
+              <Activity size={12} />
               Switch to Base
             </button>
-          ) : null}
+          )}
 
+          {/* Wallet */}
           {isConnected ? (
             <button
               type="button"
               onClick={() => disconnect()}
-              className="sg-elevated inline-flex min-h-10 items-center gap-2 rounded-lg px-3.5 text-xs font-mono font-medium hover:border-slate-600 transition-colors"
-              title="Connected wallet — click to disconnect"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 7,
+                padding: '5px 12px',
+                borderRadius: 7,
+                background: 'rgba(0, 82, 255, 0.1)',
+                border: '1px solid rgba(0, 82, 255, 0.3)',
+                color: '#8AADFF',
+                fontSize: 12,
+                fontFamily: 'ui-monospace, monospace',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+              title="Connected — click to disconnect"
             >
-              <Wallet className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-              <span>{shortAddr}</span>
+              <Wallet size={12} color="#0052FF" />
+              {shortAddr}
             </button>
           ) : (
             <button
               type="button"
               disabled={isPending || connectors.length === 0}
               onClick={() => connectors[0] && connect({ connector: connectors[0] })}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-blue-500 disabled:opacity-50 transition-all"
+              className="btn-primary"
+              style={{ padding: '5px 16px', fontSize: 13, minHeight: 34 }}
             >
-              <Wallet className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{isPending ? 'Connecting…' : 'Connect Wallet'}</span>
+              <Wallet size={13} />
+              {isPending ? 'Connecting…' : 'Connect Wallet'}
             </button>
           )}
         </div>
+      </div>
+
+      {/* NYSE status bar on mobile — single row below header */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          padding: '4px 24px',
+          borderTop: '1px solid rgba(255,255,255,0.05)',
+          background: nyse.isOpen
+            ? 'rgba(0, 200, 5, 0.04)'
+            : 'rgba(255, 140, 0, 0.04)',
+          fontSize: 11,
+          fontWeight: 600,
+          color: nyse.isOpen ? '#2ED62E' : '#FFB340',
+          letterSpacing: '0.03em',
+        }}
+      >
+        <span
+          className={`live-dot live-dot--${nyse.isOpen ? 'green' : 'amber'}`}
+          style={{ width: 6, height: 6 }}
+        />
+        {nyse.isOpen
+          ? 'NYSE REGULAR SESSION OPEN — Chainlink feeds live'
+          : 'NYSE CLOSED — ShadowGuard off-hours protection active · Chainlink feeds frozen'}
+        {liveBlock && (
+          <span style={{ color: '#3B4F6B', marginLeft: 8 }}>
+            Block #{Number(liveBlock).toLocaleString()} · {blockAge}s
+          </span>
+        )}
       </div>
     </header>
   );

@@ -112,11 +112,11 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
 
   const hist = data.borrowerTelemetryAnonymized.hfHistogram;
   const chartData = [
-    { bucket: '< 1.05', count: hist.lt_1_05, color: '#ef4444' },
-    { bucket: '1.05–1.15', count: hist.b_1_05_1_15, color: '#f97316' },
-    { bucket: '1.15–1.30', count: hist.b_1_15_1_30, color: '#f59e0b' },
-    { bucket: '1.30–1.50', count: hist.b_1_30_1_50, color: '#3b82f6' },
-    { bucket: '> 1.50', count: hist.gt_1_50, color: '#10b981' },
+    { bucket: '< 1.05', count: hist.lt_1_05, color: '#FF4D2E' },
+    { bucket: '1.05–1.15', count: hist.b_1_05_1_15, color: '#FF8C00' },
+    { bucket: '1.15–1.30', count: hist.b_1_15_1_30, color: '#FFB800' },
+    { bucket: '1.30–1.50', count: hist.b_1_30_1_50, color: '#0052FF' },
+    { bucket: '> 1.50', count: hist.gt_1_50, color: '#00C805' },
   ];
 
   const under130 = hist.lt_1_05 + hist.b_1_05_1_15 + hist.b_1_15_1_30;
@@ -134,191 +134,208 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
 
   return (
     <div className="space-y-6">
-      <section aria-labelledby="radar-heading" className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <p className="font-mono text-xs uppercase tracking-wider text-blue-400">
-              Base Mainnet (8453) · Block {data.lastIndexedBlock} · Source: {data.source}
-            </p>
-            {lastRefreshedAt ? (
-              <span className="font-mono text-[10px] text-slate-500">
-                · refreshed {lastRefreshedAt.toLocaleTimeString()}
-              </span>
-            ) : null}
-          </div>
-          <h1 id="radar-heading" className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl text-white">
-            MAG7_SPOKE Risk &amp; Off-Hours Radar
-          </h1>
-          <p className="sg-muted mt-1 max-w-3xl text-xs sm:text-sm">
-            Live Aave V4 Equities Hub reserve telemetry, Chainlink 24/5 oracle freshness, ERC-8056 corporate-action
-            multipliers, and anonymized borrower Health Factor exposure.
+      {/* Page Header */}
+      <section aria-labelledby="radar-heading" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <span
+            style={{
+              display: 'inline-block', width: 8, height: 8, borderRadius: '50%',
+              background: 'var(--success)', animation: 'pulse 2s infinite',
+            }}
+          />
+          <p style={{ fontFamily: 'ui-monospace, monospace', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--blue)', margin: 0 }}>
+            Base Mainnet (8453) · Block {data.lastIndexedBlock} · Source: {data.source}
           </p>
+          {lastRefreshedAt ? (
+            <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '10px', color: 'var(--text-muted)' }}>
+              · refreshed {lastRefreshedAt.toLocaleTimeString()}
+            </span>
+          ) : null}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          {/* Refresh button */}
-          <button
-            type="button"
-            onClick={() => void fetchLatest()}
-            disabled={refreshing}
-            title="Refresh live telemetry from Base RPC"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl sg-elevated px-4 text-sm font-semibold hover:border-slate-600 disabled:opacity-50 transition-all"
-          >
-            <RefreshCw className={`h-4 w-4 text-slate-400 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
-            <span className="hidden sm:inline">{refreshing ? 'Refreshing…' : 'Refresh'}</span>
-          </button>
+        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+          <div>
+            <h1 id="radar-heading" style={{ margin: 0, fontSize: 'clamp(1.4rem, 3vw, 1.75rem)', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text)' }}>
+              MAG7_SPOKE Risk &amp; Off-Hours Radar
+            </h1>
+            <p className="sg-muted" style={{ marginTop: 4, fontSize: '13px', maxWidth: '48rem' }}>
+              Live Aave V4 Equities Hub reserve telemetry, Chainlink 24/5 oracle freshness, ERC-8056 corporate-action
+              multipliers, and anonymized borrower Health Factor exposure.
+            </p>
+          </div>
 
-          <Link
-            href="/guard"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 text-sm font-semibold text-white shadow-lg shadow-blue-500/25 hover:from-blue-500 hover:to-indigo-500 transition-all"
-          >
-            <span>Configure Guard</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+            <button
+              type="button"
+              onClick={() => void fetchLatest()}
+              disabled={refreshing}
+              title="Refresh live telemetry from Base RPC"
+              className="btn-secondary"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '40px' }}
+            >
+              <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} style={{ color: 'var(--text-secondary)' }} aria-hidden="true" />
+              <span className="hidden sm:inline">{refreshing ? 'Refreshing…' : 'Refresh'}</span>
+            </button>
+
+            <Link
+              href="/guard"
+              className="btn-primary"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '40px', textDecoration: 'none' }}
+            >
+              <span>Configure Guard</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* Top Strip KPIs */}
-      <section aria-label="Protocol telemetry summary" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Top KPI Strip */}
+      <section aria-label="Protocol telemetry summary" style={{ display: 'grid', gap: '16px', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
         {/* KPI 1 */}
-        <div className="sg-glass-card relative overflow-hidden rounded-xl p-4">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-cyan-400"></div>
-          <p className="sg-muted text-[11px] font-medium uppercase tracking-wider">USDC Supplied / Borrowed</p>
-          <p className="mt-1 font-mono text-xl font-bold tracking-tight">
+        <div className="sg-card" style={{ padding: '16px', borderLeft: '3px solid var(--blue)' }}>
+          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', fontWeight: 500 }}>
+            USDC Supplied / Borrowed
+          </p>
+          <p style={{ margin: '4px 0 0', fontFamily: 'ui-monospace, monospace', fontSize: '18px', fontWeight: 700, letterSpacing: '-0.01em', color: 'var(--text)' }}>
             {formatUsd(usdcSupplied)} / {formatUsd(usdcBorrowed)}
           </p>
-          <div className="mt-2.5 flex items-center gap-2">
-            <div className="h-1.5 w-full bg-slate-700/60 rounded-full overflow-hidden">
+          <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ flex: 1, height: '4px', background: 'rgba(255,255,255,0.08)', borderRadius: '2px', overflow: 'hidden' }}>
               <div
-                className="h-full bg-cyan-400 rounded-full"
-                style={{ width: `${Math.min(utilizationNum, 100)}%` }}
-              ></div>
+                style={{ height: '100%', background: 'var(--blue)', borderRadius: '2px', width: `${Math.min(utilizationNum, 100)}%` }}
+              />
             </div>
-            <span className="font-mono text-[11px] text-cyan-300 shrink-0">{utilizationPct}% util</span>
+            <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '11px', color: 'var(--blue)', flexShrink: 0 }}>{utilizationPct}% util</span>
           </div>
         </div>
 
         {/* KPI 2 */}
-        <div className="sg-glass-card relative overflow-hidden rounded-xl p-4">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 to-purple-400"></div>
-          <p className="sg-muted text-[11px] font-medium uppercase tracking-wider">Active Single-USDC Borrowers</p>
-          <p className="mt-1 font-mono text-xl font-bold tracking-tight">
+        <div className="sg-card" style={{ padding: '16px', borderLeft: '3px solid var(--blue)' }}>
+          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', fontWeight: 500 }}>
+            Active Single-USDC Borrowers
+          </p>
+          <p style={{ margin: '4px 0 0', fontFamily: 'ui-monospace, monospace', fontSize: '18px', fontWeight: 700, letterSpacing: '-0.01em', color: 'var(--text)' }}>
             {data.borrowerTelemetryAnonymized.singleUsdcBorrowCount} / {data.borrowerTelemetryAnonymized.activeBorrowers}
           </p>
-          <p className="sg-muted mt-2 text-xs">
-            Median HF: <span className="font-mono font-semibold text-slate-200">{data.borrowerTelemetryAnonymized.medianHf?.toFixed(2) ?? '—'}</span> · Min:{' '}
-            <span className="font-mono font-semibold text-amber-300">{data.borrowerTelemetryAnonymized.minHf?.toFixed(3) ?? '—'}</span>
+          <p className="sg-muted" style={{ marginTop: '8px', fontSize: '12px' }}>
+            Median HF: <span style={{ fontFamily: 'ui-monospace, monospace', fontWeight: 600, color: 'var(--text)' }}>{data.borrowerTelemetryAnonymized.medianHf?.toFixed(2) ?? '—'}</span>
+            {' '}· Min:{' '}
+            <span style={{ fontFamily: 'ui-monospace, monospace', fontWeight: 600, color: 'var(--warning)' }}>{data.borrowerTelemetryAnonymized.minHf?.toFixed(3) ?? '—'}</span>
           </p>
         </div>
 
         {/* KPI 3 */}
-        <div className="sg-glass-card relative overflow-hidden rounded-xl p-4">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-red-400"></div>
-          <p className="sg-muted text-[11px] font-medium uppercase tracking-wider">Positions Under 1.30 HF</p>
-          <p className="mt-1 font-mono text-xl font-bold tracking-tight text-amber-400 flex items-center gap-2">
+        <div className="sg-card" style={{ padding: '16px', borderLeft: `3px solid ${under130 > 0 ? 'var(--warning)' : 'var(--border-strong)'}` }}>
+          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', fontWeight: 500 }}>
+            Positions Under 1.30 HF
+          </p>
+          <p style={{ margin: '4px 0 0', fontFamily: 'ui-monospace, monospace', fontSize: '18px', fontWeight: 700, letterSpacing: '-0.01em', color: under130 > 0 ? 'var(--warning)' : 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <span>{under130} accounts</span>
             {under130 > 0 ? (
-              <span className="text-[10px] uppercase font-sans font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              <span style={{ fontSize: '10px', fontFamily: 'ui-sans-serif, sans-serif', fontWeight: 600, padding: '2px 8px', borderRadius: '99px', background: 'var(--warning-bg)', color: 'var(--warning)', border: '1px solid var(--warning-border)', textTransform: 'uppercase' }}>
                 Off-Hours Sensitive
               </span>
             ) : null}
           </p>
-          <p className="sg-muted mt-2 text-xs">
+          <p className="sg-muted" style={{ marginTop: '8px', fontSize: '12px' }}>
             {data.borrowerTelemetryAnonymized.giverAuthorizedActiveCount} /{' '}
             {data.borrowerTelemetryAnonymized.activeBorrowers} authorized GIVER router
           </p>
         </div>
 
         {/* KPI 4 */}
-        <div className="sg-glass-card relative overflow-hidden rounded-xl p-4">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-400"></div>
-          <p className="sg-muted text-[11px] font-medium uppercase tracking-wider">GIVER Position Manager</p>
-          <p className="mt-1 flex items-center gap-2 font-mono text-xl font-bold tracking-tight">
+        <div className="sg-card" style={{ padding: '16px', borderLeft: `3px solid ${data.isGiverActive ? 'var(--success)' : 'var(--danger)'}` }}>
+          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', fontWeight: 500 }}>
+            GIVER Position Manager
+          </p>
+          <p style={{ margin: '4px 0 0', fontFamily: 'ui-monospace, monospace', fontSize: '18px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
             {data.isGiverActive ? (
               <>
-                <CheckCircle2 className="h-5 w-5 text-emerald-400" aria-hidden="true" />
-                <span className="text-emerald-400">GOVERNED ACTIVE</span>
+                <CheckCircle2 className="h-5 w-5" style={{ color: 'var(--success)' }} aria-hidden="true" />
+                <span style={{ color: 'var(--success)' }}>ACTIVE</span>
               </>
             ) : (
               <>
-                <AlertTriangle className="h-5 w-5 text-red-500" aria-hidden="true" />
-                <span className="text-red-400">INACTIVE</span>
+                <AlertTriangle className="h-5 w-5" style={{ color: 'var(--danger)' }} aria-hidden="true" />
+                <span style={{ color: 'var(--danger)' }}>INACTIVE</span>
               </>
             )}
           </p>
-          <p className="sg-muted mt-2 truncate font-mono text-[11px]">0x9E81c2fDE4…BAED95F08</p>
+          <p className="sg-muted" style={{ marginTop: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '11px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            0x9E81c2fDE4…BAED95F08
+          </p>
         </div>
       </section>
 
-      {/* Main 2-column grid: Anonymized HF Histogram + Private Position Lookup */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* HF Distribution Histogram */}
-        <section aria-labelledby="hist-heading" className="sg-surface rounded-xl p-5 lg:col-span-7">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h2 id="hist-heading" className="text-base font-semibold">
-                Anonymized Health Factor Distribution
-              </h2>
-              <p className="sg-muted text-xs">
-                Aggregated across {data.borrowerTelemetryAnonymized.activeBorrowers} active MAG7_SPOKE borrowers. Zero
-                third-party addresses or sorted liquidation targets are published.
-              </p>
-            </div>
-            <Activity className="h-5 w-5 text-blue-400" aria-hidden="true" />
-          </div>
-
-          <div className="mt-4 h-64 w-full" role="img" aria-label="Bar chart of borrower counts grouped into 5 Health Factor buckets">
-            {mounted ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.18)" />
-                  <XAxis dataKey="bucket" tick={{ fill: '#94a3b8', fontSize: 12 }} />
-                  <YAxis tick={{ fill: '#94a3b8', fontSize: 12 }} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#0e1522',
-                      border: '1px solid rgba(148,163,184,0.28)',
-                      borderRadius: '0.5rem',
-                      color: '#f1f5f9',
-                    }}
-                  />
-                  <Bar dataKey="count" name="Active Borrowers" radius={[6, 6, 0, 0]}>
-                    {chartData.map((entry) => (
-                      <Cell key={entry.bucket} fill={entry.color} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="sg-elevated flex h-full items-center justify-center rounded-lg text-sm sg-muted">
-                Loading distribution chart…
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* Private Position Lookup with Interactive Visual HF Meter */}
-        <section aria-labelledby="lookup-heading" className="sg-surface rounded-xl p-5 lg:col-span-5 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between">
-              <h2 id="lookup-heading" className="text-base font-semibold">
-                Private Position Self-Check
-              </h2>
-              <span className="rounded-full bg-slate-800 border border-slate-700/60 px-2 py-0.5 text-[10px] font-mono text-slate-400">
-                Read-Only RPC
-              </span>
-            </div>
-            <p className="sg-muted mt-1 text-xs">
-              Check your connected wallet or paste any Base address to verify Aave V4 debt parameters, GIVER authorization, and idle USDC coverage.
-            </p>
-
-            <form onSubmit={handleLookupSubmit} className="mt-4 space-y-3">
+      {/* Main 2-col: HF Histogram + Position Lookup */}
+      <div style={{ display: 'grid', gap: '24px', gridTemplateColumns: '1fr' }}>
+        <div style={{ display: 'grid', gap: '24px' }} className="lg:grid-cols-12">
+          {/* HF Distribution Histogram */}
+          <section aria-labelledby="hist-heading" className="sg-card lg:col-span-7" style={{ padding: '20px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
               <div>
-                <label htmlFor="lookup-addr" className="block text-xs font-medium text-slate-300">
+                <h2 id="hist-heading" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>
+                  Anonymized Health Factor Distribution
+                </h2>
+                <p className="sg-muted" style={{ marginTop: 4, fontSize: '12px' }}>
+                  Aggregated across {data.borrowerTelemetryAnonymized.activeBorrowers} active MAG7_SPOKE borrowers. Zero
+                  third-party addresses or sorted liquidation targets are published.
+                </p>
+              </div>
+              <Activity className="h-5 w-5" style={{ color: 'var(--blue)' }} aria-hidden="true" />
+            </div>
+
+            <div className="mt-4 h-64 w-full" role="img" aria-label="Bar chart of borrower counts grouped into 5 Health Factor buckets">
+              {mounted ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={chartData} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                    <XAxis dataKey="bucket" tick={{ fill: '#8A9AB5', fontSize: 11 }} />
+                    <YAxis tick={{ fill: '#8A9AB5', fontSize: 11 }} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#071630',
+                        border: '1px solid rgba(255,255,255,0.1)',
+                        borderRadius: '8px',
+                        color: '#E8EDF5',
+                        fontSize: '12px',
+                      }}
+                    />
+                    <Bar dataKey="count" name="Active Borrowers" radius={[4, 4, 0, 0]}>
+                      {chartData.map((entry) => (
+                        <Cell key={entry.bucket} fill={entry.color} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="sg-inset" style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px', fontSize: '13px', color: 'var(--text-muted)' }}>
+                  Loading distribution chart…
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* Private Position Lookup */}
+          <section aria-labelledby="lookup-heading" className="sg-card lg:col-span-5" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <h2 id="lookup-heading" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>
+                  Private Position Self-Check
+                </h2>
+                <span style={{ padding: '2px 8px', borderRadius: '99px', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', fontSize: '10px', fontFamily: 'ui-monospace, monospace', color: 'var(--text-muted)' }}>
+                  Read-Only RPC
+                </span>
+              </div>
+              <p className="sg-muted" style={{ marginTop: '6px', fontSize: '12px' }}>
+                Check your connected wallet or paste any Base address to verify Aave V4 debt parameters, GIVER authorization, and idle USDC coverage.
+              </p>
+
+              <form onSubmit={handleLookupSubmit} style={{ marginTop: '16px' }}>
+                <label htmlFor="lookup-addr" style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                   Wallet Address (Base `0x…`)
                 </label>
-                <div className="mt-1 flex gap-2">
+                <div style={{ display: 'flex', gap: '8px' }}>
                   <input
                     id="lookup-addr"
                     type="text"
@@ -326,165 +343,163 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                     onChange={(e) => setLookupInput(e.target.value)}
                     placeholder="0x…"
                     required
-                    className="sg-elevated min-h-10 w-full rounded-lg px-3 font-mono text-xs focus:ring-1 focus:ring-blue-500"
+                    className="sg-input"
+                    style={{ flex: 1, fontFamily: 'ui-monospace, monospace', fontSize: '12px', minHeight: '40px' }}
                   />
                   <button
                     type="submit"
                     disabled={lookupLoading}
-                    className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 text-xs font-semibold text-white shadow-sm hover:bg-blue-500 disabled:opacity-50 transition-all"
+                    className="btn-primary"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0, minHeight: '40px', fontSize: '12px' }}
                   >
                     <Search className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{lookupLoading ? 'Checking…' : 'Inspect'}</span>
                   </button>
                 </div>
-              </div>
-            </form>
-          </div>
+              </form>
+            </div>
 
-          <div aria-live="polite" className="mt-4">
-            {lookupError ? (
-              <div role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-300">
-                {lookupError}
-              </div>
-            ) : null}
+            <div aria-live="polite">
+              {lookupError ? (
+                <div role="alert" className="notice notice--red" style={{ fontSize: '12px' }}>
+                  {lookupError}
+                </div>
+              ) : null}
 
-            {lookupResult ? (
-              <div className="sg-glass-card space-y-3 rounded-xl p-4 text-xs border border-slate-700/80">
-                {/* Visual Health Factor Gauge / Meter */}
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-slate-300">Position Health Factor</span>
-                    <span
-                      className={`font-mono text-base font-bold ${
-                        !isHfFinite || hfVal >= 1.30
-                          ? 'text-emerald-400'
-                          : hfVal >= 1.10
-                          ? 'text-amber-400'
-                          : 'text-red-400'
-                      }`}
-                    >
-                      {lookupResult.spoke.healthFactor}
-                    </span>
-                  </div>
-
-                  {/* Multi-Zone Colored Progress Meter */}
-                  <div className="mt-2 space-y-1">
-                    <div className="relative h-3 w-full rounded-full bg-slate-800 overflow-hidden flex">
-                      <div className="h-full bg-red-500/80" style={{ width: '10%' }} title="Critical Zone (< 1.10)" />
-                      <div className="h-full bg-amber-500/80" style={{ width: '20%' }} title="At-Risk Zone (1.10 - 1.30)" />
-                      <div className="h-full bg-emerald-500/80" style={{ width: '70%' }} title="Safe Buffer (> 1.30)" />
+              {lookupResult ? (
+                <div className="sg-inset" style={{ padding: '14px', borderRadius: '8px' }}>
+                  {/* Visual Health Factor Gauge */}
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)' }}>Position Health Factor</span>
+                      <span
+                        style={{
+                          fontFamily: 'ui-monospace, monospace', fontSize: '16px', fontWeight: 700,
+                          color: !isHfFinite || hfVal >= 1.30 ? 'var(--success)' : hfVal >= 1.10 ? 'var(--warning)' : 'var(--danger)',
+                        }}
+                      >
+                        {lookupResult.spoke.healthFactor}
+                      </span>
                     </div>
 
-                    {/* Indicator Marker */}
-                    {isHfFinite ? (
-                      <div className="relative w-full h-2">
-                        <div
-                          className="absolute -top-1 transform -translate-x-1/2 flex flex-col items-center"
-                          style={{ left: `${hfPercentClamped}%` }}
-                        >
-                          <div className="w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-b-[5px] border-b-white"></div>
-                        </div>
+                    {/* Multi-zone gauge */}
+                    <div style={{ position: 'relative', marginBottom: '4px' }}>
+                      <div style={{ display: 'flex', height: '10px', borderRadius: '5px', overflow: 'hidden', background: 'rgba(255,255,255,0.05)' }}>
+                        <div style={{ width: '10%', background: 'var(--danger)', opacity: 0.8 }} title="Critical Zone (< 1.10)" />
+                        <div style={{ width: '20%', background: 'var(--warning)', opacity: 0.8 }} title="At-Risk Zone (1.10–1.30)" />
+                        <div style={{ width: '70%', background: 'var(--success)', opacity: 0.6 }} title="Safe Buffer (> 1.30)" />
                       </div>
-                    ) : null}
-
-                    <div className="flex justify-between text-[10px] text-slate-400 font-mono pt-0.5">
+                      {isHfFinite ? (
+                        <div style={{ position: 'relative', height: '8px' }}>
+                          <div
+                            style={{
+                              position: 'absolute', top: 2, transform: 'translateX(-50%)',
+                              left: `${hfPercentClamped}%`,
+                              width: 0, height: 0,
+                              borderLeft: '4px solid transparent',
+                              borderRight: '4px solid transparent',
+                              borderBottom: '5px solid #E8EDF5',
+                            }}
+                          />
+                        </div>
+                      ) : null}
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace', paddingTop: '4px' }}>
                       <span>1.00 (Liquidates)</span>
                       <span>1.10</span>
-                      <span>1.30 (Recommended)</span>
+                      <span>1.30</span>
                       <span>2.00+</span>
+                    </div>
+
+                    {/* Risk badge */}
+                    <div style={{ marginTop: '10px' }}>
+                      {isHfFinite && hfVal < 1.10 ? (
+                        <div className="notice notice--red" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px' }}>
+                          <ShieldAlert className="h-4 w-4 shrink-0" style={{ color: 'var(--danger)' }} />
+                          <span><strong>CRITICAL LIQUIDATION RISK:</strong> Position will liquidate on a minor price move.</span>
+                        </div>
+                      ) : isHfFinite && hfVal < 1.30 ? (
+                        <div className="notice notice--amber" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px' }}>
+                          <AlertTriangle className="h-4 w-4 shrink-0" style={{ color: 'var(--warning)' }} />
+                          <span><strong>OFF-HOURS GAP RISK:</strong> Vulnerable to weekend equity drop &gt; 9.09%.</span>
+                        </div>
+                      ) : (
+                        <div className="notice notice--green" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px' }}>
+                          <CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: 'var(--success)' }} />
+                          <span><strong>PROTECTED BUFFER:</strong> Position maintains &gt; 1.30 HF safety zone.</span>
+                        </div>
+                      )}
                     </div>
                   </div>
 
-                  {/* Risk Badge */}
-                  <div className="mt-2">
-                    {isHfFinite && hfVal < 1.10 ? (
-                      <div className="flex items-center gap-1.5 rounded-lg bg-red-500/20 border border-red-500/40 p-2 text-[11px] text-red-200">
-                        <ShieldAlert className="h-4 w-4 shrink-0 text-red-400" />
-                        <span><strong>CRITICAL LIQUIDATION RISK:</strong> Position will liquidate on a minor price move.</span>
+                  {/* Telemetry micro-grid */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '12px', paddingTop: '12px', borderTop: '1px solid var(--border)' }}>
+                    {[
+                      { label: 'USDC Debt', value: `${Number(lookupResult.spoke.usdcDebt).toFixed(2)} USDC` },
+                      { label: 'Wallet USDC', value: `${Number(lookupResult.wallet.usdcBalance).toFixed(2)} USDC` },
+                      {
+                        label: 'GIVER Authorized',
+                        value: lookupResult.spoke.isGiverAuthorized ? 'YES (Ready)' : 'NO (Setup Req)',
+                        color: lookupResult.spoke.isGiverAuthorized ? 'var(--success)' : 'var(--warning)',
+                      },
+                      { label: 'Borrow Count', value: `${lookupResult.spoke.borrowCount} (Single USDC)` },
+                    ].map(({ label, value, color }) => (
+                      <div key={label} style={{ background: 'rgba(255,255,255,0.03)', borderRadius: '6px', padding: '8px' }}>
+                        <span style={{ display: 'block', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '2px' }}>{label}</span>
+                        <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '11px', fontWeight: 600, color: color || 'var(--text)' }}>{value}</span>
                       </div>
-                    ) : isHfFinite && hfVal < 1.30 ? (
-                      <div className="flex items-center gap-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 p-2 text-[11px] text-amber-200">
-                        <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
-                        <span><strong>OFF-HOURS GAP RISK:</strong> Vulnerable to weekend equity drop &gt; 9.09%.</span>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 p-2 text-[11px] text-emerald-200">
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
-                        <span><strong>PROTECTED BUFFER:</strong> Position maintains &gt; 1.30 HF safety zone.</span>
-                      </div>
-                    )}
+                    ))}
                   </div>
-                </div>
 
-                {/* Telemetry Micro-Grid */}
-                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-700/60 font-mono text-[11px]">
-                  <div className="bg-slate-800/40 rounded p-2">
-                    <span className="sg-muted block text-[10px] font-sans">USDC Debt</span>
-                    <span className="font-semibold text-slate-200">{Number(lookupResult.spoke.usdcDebt).toFixed(2)} USDC</span>
-                  </div>
-                  <div className="bg-slate-800/40 rounded p-2">
-                    <span className="sg-muted block text-[10px] font-sans">Wallet USDC</span>
-                    <span className="font-semibold text-slate-200">{Number(lookupResult.wallet.usdcBalance).toFixed(2)} USDC</span>
-                  </div>
-                  <div className="bg-slate-800/40 rounded p-2">
-                    <span className="sg-muted block text-[10px] font-sans">GIVER Authorized</span>
-                    <span className={lookupResult.spoke.isGiverAuthorized ? 'text-emerald-400 font-semibold' : 'text-amber-400 font-semibold'}>
-                      {lookupResult.spoke.isGiverAuthorized ? 'YES (Ready)' : 'NO (Setup Req)'}
-                    </span>
-                  </div>
-                  <div className="bg-slate-800/40 rounded p-2">
-                    <span className="sg-muted block text-[10px] font-sans">Borrow Reserve Count</span>
-                    <span className="text-slate-200 font-semibold">{lookupResult.spoke.borrowCount} (Single USDC)</span>
-                  </div>
+                  <Link
+                    href="/guard"
+                    className="btn-primary"
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginTop: '12px', textDecoration: 'none', fontSize: '12px' }}
+                  >
+                    <span>Configure Guard for this Address</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
                 </div>
-
-                {/* Direct Action Link */}
-                <Link
-                  href="/guard"
-                  className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-blue-600/90 hover:bg-blue-600 px-3 py-2 text-center text-xs font-semibold text-white shadow-sm transition-all"
-                >
-                  <span>Configure Guard for this Address</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            ) : (
-              <p className="sg-muted rounded-xl border border-dashed border-slate-800 p-4 text-xs text-center">
-                Connect your wallet or enter an address above to inspect Aave V4 MAG7_SPOKE debt status and live health gauge.
-              </p>
-            )}
-          </div>
-        </section>
+              ) : (
+                <p className="sg-muted" style={{ padding: '16px', textAlign: 'center', fontSize: '12px', border: '1px dashed var(--border)', borderRadius: '8px' }}>
+                  Connect your wallet or enter an address above to inspect Aave V4 MAG7_SPOKE debt status and live health gauge.
+                </p>
+              )}
+            </div>
+          </section>
+        </div>
       </div>
 
-      {/* Live Reserves & Chainlink/ERC-8056 Ticker Table */}
-      <section aria-labelledby="reserves-heading" className="sg-surface rounded-xl p-5">
-        <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      {/* Live Reserves & Chainlink Table */}
+      <section aria-labelledby="reserves-heading" className="sg-card" style={{ padding: '20px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', marginBottom: '16px' }}>
           <div>
-            <h2 id="reserves-heading" className="text-base font-semibold text-white">
+            <h2 id="reserves-heading" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--text)' }}>
               MAG7_SPOKE Listed Reserves, Chainlink 24/5 Feeds &amp; ERC-8056 State
             </h2>
-            <p className="sg-muted text-xs">
+            <p className="sg-muted" style={{ marginTop: 4, fontSize: '12px' }}>
               Onchain listed reserves (0–8) on MAG7_SPOKE — unminted offchain Coinbase items strictly filtered out.
             </p>
           </div>
 
-          {/* Quick Search Input */}
-          <div className="flex items-center gap-2">
-            <div className="relative">
-              <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+          {/* Quick Search */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ position: 'relative' }}>
+              <Search style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', width: '13px', height: '13px', color: 'var(--text-muted)', pointerEvents: 'none' }} />
               <input
                 type="text"
                 value={reserveSearch}
                 onChange={(e) => setReserveSearch(e.target.value)}
                 placeholder="Filter by ticker (e.g. NVDA, AAPL)..."
-                className="sg-elevated h-9 rounded-lg pl-8 pr-3 font-mono text-xs placeholder:text-slate-500 focus:ring-1 focus:ring-blue-500 w-56 sm:w-64"
+                className="sg-input"
+                style={{ paddingLeft: '32px', height: '36px', fontFamily: 'ui-monospace, monospace', fontSize: '12px', width: '220px' }}
               />
             </div>
             {reserveSearch ? (
               <button
                 type="button"
                 onClick={() => setReserveSearch('')}
-                className="text-xs text-blue-400 hover:text-blue-300 font-mono px-1.5"
+                style={{ fontSize: '12px', color: 'var(--blue)', background: 'none', border: 'none', cursor: 'pointer', padding: '0 4px' }}
               >
                 Clear
               </button>
@@ -492,24 +507,24 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
           </div>
         </div>
 
-        <div className="sg-table-container">
-          <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+        <div className="sg-table-wrap">
+          <table className="sg-table">
             <caption className="sr-only">
               Aave V4 MAG7_SPOKE reserve parameters, Chainlink feed prices and freshness, and ERC-8056 multipliers
             </caption>
             <thead>
-              <tr className="border-b border-slate-700/60 text-xs uppercase sg-muted">
-                <th scope="col" className="py-2.5 pr-4">Reserve</th>
-                <th scope="col" className="py-2.5 pr-4">Oracle USD</th>
-                <th scope="col" className="py-2.5 pr-4">Feed Age</th>
-                <th scope="col" className="py-2.5 pr-4">Max LTV (CF)</th>
-                <th scope="col" className="py-2.5 pr-4">Supplied</th>
-                <th scope="col" className="py-2.5 pr-4">Debt</th>
-                <th scope="col" className="py-2.5 pr-4">ERC-8056 Multiplier</th>
-                <th scope="col" className="py-2.5">Status</th>
+              <tr>
+                <th scope="col">Reserve</th>
+                <th scope="col">Oracle USD</th>
+                <th scope="col">Feed Age</th>
+                <th scope="col">Max LTV (CF)</th>
+                <th scope="col">Supplied</th>
+                <th scope="col">Debt</th>
+                <th scope="col">ERC-8056 Multiplier</th>
+                <th scope="col">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70 font-mono text-xs">
+            <tbody>
               {filteredReserves.map((r) => {
                 const multDisplay = r.uiMultiplier
                   ? (Number(r.uiMultiplier) / 1e18).toFixed(6)
@@ -520,56 +535,55 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                 const cfPercent = r.collateralFactorBps > 0 ? (r.collateralFactorBps / 100) : 0;
 
                 return (
-                  <tr key={r.reserveId} className="hover:bg-slate-800/30 transition-colors">
-                    <td className="py-3 pr-4 font-sans text-sm font-semibold flex items-center gap-2">
-                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-blue-500/10 text-blue-400 font-mono text-xs border border-blue-500/20">
-                        {r.symbol.slice(0, 2)}
-                      </span>
-                      <span>{r.symbol}</span>
+                  <tr key={r.reserveId}>
+                    <td>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ display: 'inline-flex', width: '24px', height: '24px', alignItems: 'center', justifyContent: 'center', borderRadius: '5px', background: 'var(--blue-muted)', color: 'var(--blue)', fontFamily: 'ui-monospace, monospace', fontSize: '10px', border: '1px solid var(--border-blue)', flexShrink: 0 }}>
+                          {r.symbol.slice(0, 2)}
+                        </span>
+                        <span style={{ fontWeight: 600, fontSize: '13px', color: 'var(--text)' }}>{r.symbol}</span>
+                      </div>
                     </td>
-                    <td className="py-3 pr-4 font-semibold text-slate-200">{formatUsd(r.oraclePriceUsd)}</td>
-                    <td className={`py-3 pr-4 ${isStale ? 'text-amber-400' : 'text-emerald-400'}`}>
-                      <span className="flex items-center gap-1">
-                        <span className={`h-1.5 w-1.5 rounded-full ${isStale ? 'bg-amber-400' : 'bg-emerald-400'}`}></span>
+                    <td style={{ fontWeight: 600, color: 'var(--text)', fontFamily: 'ui-monospace, monospace' }}>{formatUsd(r.oraclePriceUsd)}</td>
+                    <td>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: isStale ? 'var(--warning)' : 'var(--success)', fontFamily: 'ui-monospace, monospace' }}>
+                        <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: isStale ? 'var(--warning)' : 'var(--success)', flexShrink: 0 }} />
                         {r.symbol === 'USDC' ? 'Spoke Fixed' : formatAge(r.chainlinkAgeSec)}
                       </span>
                     </td>
-                    <td className="py-3 pr-4">
+                    <td>
                       {r.collateralFactorBps > 0 ? (
-                        <div className="flex items-center gap-2">
-                          <div className="w-16 h-1.5 bg-slate-700/60 rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-blue-400 rounded-full"
-                              style={{ width: `${cfPercent}%` }}
-                            ></div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <div style={{ width: '48px', height: '5px', background: 'rgba(255,255,255,0.08)', borderRadius: '3px', overflow: 'hidden' }}>
+                            <div style={{ height: '100%', background: 'var(--blue)', borderRadius: '3px', width: `${cfPercent}%` }} />
                           </div>
-                          <span>{cfPercent.toFixed(0)}%</span>
+                          <span style={{ fontFamily: 'ui-monospace, monospace' }}>{cfPercent.toFixed(0)}%</span>
                         </div>
                       ) : (
-                        <span className="text-slate-500">0% (Debt)</span>
+                        <span style={{ color: 'var(--text-muted)' }}>0% (Debt)</span>
                       )}
                     </td>
-                    <td className="py-3 pr-4">
+                    <td style={{ fontFamily: 'ui-monospace, monospace' }}>
                       {Number(r.suppliedFormatted).toLocaleString('en-US', { maximumFractionDigits: 2 })}
                     </td>
-                    <td className="py-3 pr-4">
+                    <td style={{ fontFamily: 'ui-monospace, monospace' }}>
                       {Number(r.totalDebtFormatted).toLocaleString('en-US', { maximumFractionDigits: 2 })}
                     </td>
-                    <td className="py-3 pr-4">
+                    <td style={{ fontFamily: 'ui-monospace, monospace' }}>
                       <span>{multDisplay}</span>
                       {pendingMult ? (
-                        <span className="ml-1.5 rounded bg-blue-500/20 px-1.5 py-0.5 text-[10px] text-blue-300">
+                        <span style={{ marginLeft: '6px', borderRadius: '4px', background: 'var(--blue-muted)', padding: '2px 6px', fontSize: '10px', color: 'var(--blue)' }}>
                           Corp Action Pending
                         </span>
                       ) : null}
                     </td>
-                    <td className="py-3">
+                    <td>
                       {r.paused ? (
-                        <span className="rounded bg-red-500/20 px-2 py-0.5 text-red-300 font-semibold">PAUSED</span>
+                        <span className="pill pill-red">PAUSED</span>
                       ) : r.frozen ? (
-                        <span className="rounded bg-amber-500/20 px-2 py-0.5 text-amber-300 font-semibold">FROZEN (REPAY OK)</span>
+                        <span className="pill pill-amber">FROZEN (REPAY OK)</span>
                       ) : (
-                        <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-emerald-300 font-semibold">ACTIVE</span>
+                        <span className="pill pill-green">ACTIVE</span>
                       )}
                     </td>
                   </tr>
