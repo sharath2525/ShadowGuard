@@ -132,7 +132,15 @@ export function SiteHeader() {
         {/* ── Nav links ────────────────── */}
         <nav
           aria-label="Primary"
-          style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 4,
+            flexWrap: 'nowrap',
+            overflowX: 'auto',
+            scrollbarWidth: 'none',
+            WebkitOverflowScrolling: 'touch',
+          }}
         >
           {NAV_LINKS.map(({ href, label }) => {
             const active = pathname === href;

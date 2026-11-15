@@ -119,201 +119,229 @@ export interface RadarPayload {
   };
 }
 
+let inMemoryRadarCache: { data: RadarPayload; cachedAt: number } | null = null;
+let inFlightRadarPromise: Promise<RadarPayload> | null = null;
+const MEMORY_RADAR_TTL_MS = 20_000;
+
 export async function getRadarData(): Promise<RadarPayload> {
-  const cached = await readJsonSafe<Omit<RadarPayload, 'source'>>(resolve(CACHE_DIR, 'indexer.json'));
-  if (cached) {
-    const ageMs = Date.now() - Date.parse(cached.updatedAt);
-    if (Number.isFinite(ageMs) && ageMs < 90_000) {
-      return { source: 'worker-cache', ...cached };
-    }
+  if (inMemoryRadarCache && Date.now() - inMemoryRadarCache.cachedAt < MEMORY_RADAR_TTL_MS) {
+    return inMemoryRadarCache.data;
   }
 
-  const gate1 = await readJsonSafe<{
-    generatedAt: string;
-    latestBlock: number;
-    spokeOracle: string;
-    isGiverActive: boolean;
-    isTakerActive: boolean;
-    usdcReserveId: number;
-    reserves: Array<{
-      reserveId: number;
-      symbol: string;
-      underlying: string;
-      decimals: number;
-      collateralFactorBps: number;
-      maxLiqBonusBps: number;
-      paused: boolean;
-      frozen: boolean;
-      borrowable: boolean;
-      oraclePrice8Dec: string;
-      oracleSource: string;
-      suppliedFormatted: string;
-      totalDebtFormatted: string;
-    }>;
-    feeds: Array<{ symbol: string; updatedAt?: number; ageSec?: number }>;
-    borrowerTelemetryAnonymized: RadarPayload['borrowerTelemetryAnonymized'];
-  }>(resolve(DATA_DIR, 'gate1-spoke-probe.json'));
+  if (inFlightRadarPromise) {
+    return inFlightRadarPromise;
+  }
 
-  const gate3 = await readJsonSafe<{
-    b20Tokens: Array<{
-      symbol: string;
-      uiMultiplier: string | null;
-      newUIMultiplier: string | null;
-      effectiveAt: number | null;
-    }>;
-  }>(resolve(DATA_DIR, 'gate3-dex-b20.json'));
+  inFlightRadarPromise = (async () => {
+    const cached = await readJsonSafe<Omit<RadarPayload, 'source'>>(resolve(CACHE_DIR, 'indexer.json'));
+    if (cached) {
+      const ageMs = Date.now() - Date.parse(cached.updatedAt);
+      if (Number.isFinite(ageMs) && ageMs < 90_000) {
+        const payload: RadarPayload = { source: 'worker-cache', ...cached };
+        inMemoryRadarCache = { data: payload, cachedAt: Date.now() };
+        return payload;
+      }
+    }
 
-  try {
-    const client = getServerPublicClient();
-    const latestBlock = await client.getBlockNumber();
-    const blockObj = await client.getBlock({ blockNumber: latestBlock });
-    const nowSec = Number(blockObj.timestamp);
+    const gate1 = await readJsonSafe<{
+      generatedAt: string;
+      latestBlock: number;
+      spokeOracle: string;
+      isGiverActive: boolean;
+      isTakerActive: boolean;
+      usdcReserveId: number;
+      reserves: Array<{
+        reserveId: number;
+        symbol: string;
+        underlying: string;
+        decimals: number;
+        collateralFactorBps: number;
+        maxLiqBonusBps: number;
+        paused: boolean;
+        frozen: boolean;
+        borrowable: boolean;
+        oraclePrice8Dec: string;
+        oracleSource: string;
+        suppliedFormatted: string;
+        totalDebtFormatted: string;
+      }>;
+      feeds: Array<{ symbol: string; updatedAt?: number; ageSec?: number }>;
+      borrowerTelemetryAnonymized: RadarPayload['borrowerTelemetryAnonymized'];
+    }>(resolve(DATA_DIR, 'gate1-spoke-probe.json'));
 
-    const [spokeOracle, isGiverActive, isTakerActive, reserveCount] = await Promise.all([
-      client.readContract({ address: ADDRESSES.MAG7_SPOKE, abi: SPOKE_ABI, functionName: 'ORACLE' }),
-      client.readContract({
-        address: ADDRESSES.MAG7_SPOKE,
-        abi: SPOKE_ABI,
-        functionName: 'isPositionManagerActive',
-        args: [ADDRESSES.GIVER_POSITION_MANAGER],
-      }),
-      client.readContract({
-        address: ADDRESSES.MAG7_SPOKE,
-        abi: SPOKE_ABI,
-        functionName: 'isPositionManagerActive',
-        args: [ADDRESSES.TAKER_POSITION_MANAGER],
-      }),
-      client.readContract({ address: ADDRESSES.MAG7_SPOKE, abi: SPOKE_ABI, functionName: 'getReserveCount' }),
-    ]);
+    const gate3 = await readJsonSafe<{
+      b20Tokens: Array<{
+        symbol: string;
+        uiMultiplier: string | null;
+        newUIMultiplier: string | null;
+        effectiveAt: number | null;
+      }>;
+    }>(resolve(DATA_DIR, 'gate3-dex-b20.json'));
 
-    const tokenMap = new Map<number, (typeof RESERVE_TOKENS)[number]>(
-      RESERVE_TOKENS.map((t) => [t.reserveId, t])
-    );
+    try {
+      const client = getServerPublicClient();
+      const latestBlock = await client.getBlockNumber();
+      const blockObj = await client.getBlock({ blockNumber: latestBlock });
+      const nowSec = Number(blockObj.timestamp);
 
-    const reserves: RadarPayload['reserves'] = [];
-    for (let i = 0n; i < reserveCount; i++) {
-      const idNum = Number(i);
-      const meta = tokenMap.get(idNum);
-      const [res, cfg, suppliedAssets, totalDebt, oracleRaw] = await Promise.all([
-        client.readContract({ address: ADDRESSES.MAG7_SPOKE, abi: SPOKE_ABI, functionName: 'getReserve', args: [i] }),
-        client.readContract({ address: ADDRESSES.MAG7_SPOKE, abi: SPOKE_ABI, functionName: 'getReserveConfig', args: [i] }),
-        client.readContract({ address: ADDRESSES.MAG7_SPOKE, abi: SPOKE_ABI, functionName: 'getReserveSuppliedAssets', args: [i] }).catch(() => 0n),
-        client.readContract({ address: ADDRESSES.MAG7_SPOKE, abi: SPOKE_ABI, functionName: 'getReserveTotalDebt', args: [i] }).catch(() => 0n),
-        client.readContract({ address: spokeOracle, abi: ORACLE_ABI, functionName: 'getReservePrice', args: [i] }).catch(() => null),
-      ]);
-
-      const dyn = await client
-        .readContract({
+      const [spokeOracle, isGiverActive, isTakerActive, reserveCount] = await Promise.all([
+        client.readContract({ address: ADDRESSES.MAG7_SPOKE, abi: SPOKE_ABI, functionName: 'ORACLE' }),
+        client.readContract({
           address: ADDRESSES.MAG7_SPOKE,
           abi: SPOKE_ABI,
-          functionName: 'getDynamicReserveConfig',
-          args: [i, res.dynamicConfigKey],
-        })
-        .catch(() => null);
-
-      let chainlinkUpdatedAt: number | null = null;
-      if (meta?.feed) {
-        const round = await client
-          .readContract({ address: meta.feed, abi: FEED_ABI, functionName: 'latestRoundData' })
-          .catch(() => null);
-        if (round) chainlinkUpdatedAt = Number(round[3]);
-      }
-
-      let uiMultiplier: string | null = null;
-      let newUIMultiplier: string | null = null;
-      let effectiveAt: number | null = null;
-      if (idNum !== 7) {
-        const [u1, u2, eff] = await Promise.all([
-          client.readContract({ address: res.underlying, abi: B20_ABI, functionName: 'uiMultiplier' }).catch(() => null),
-          client.readContract({ address: res.underlying, abi: B20_ABI, functionName: 'newUIMultiplier' }).catch(() => null),
-          client.readContract({ address: res.underlying, abi: B20_ABI, functionName: 'effectiveAt' }).catch(() => null),
-        ]);
-        uiMultiplier = u1 != null ? u1.toString() : null;
-        newUIMultiplier = u2 != null ? u2.toString() : null;
-        effectiveAt = eff != null ? Number(eff) : null;
-      }
-
-      reserves.push({
-        reserveId: idNum,
-        symbol: idNum === 7 ? 'USDC' : meta?.symbol || `RES-${idNum}`,
-        underlying: res.underlying,
-        decimals: Number(res.decimals),
-        collateralFactorBps: dyn ? Number(dyn.collateralFactor) : 0,
-        maxLiqBonusBps: dyn ? Number(dyn.maxLiquidationBonus) : 0,
-        paused: Boolean(cfg.paused),
-        frozen: Boolean(cfg.frozen),
-        borrowable: Boolean(cfg.borrowable),
-        oraclePriceUsd: oracleRaw != null ? Number(formatUnits(oracleRaw, 8)) : null,
-        oracleSource: meta?.feed || ADDRESSES.USDC,
-        chainlinkUpdatedAt,
-        chainlinkAgeSec: chainlinkUpdatedAt != null ? Math.max(0, nowSec - chainlinkUpdatedAt) : null,
-        suppliedFormatted: formatUnits(suppliedAssets, Number(res.decimals)),
-        totalDebtFormatted: formatUnits(totalDebt, Number(res.decimals)),
-        uiMultiplier,
-        newUIMultiplier,
-        effectiveAt,
-      });
-    }
-
-    const telemetry =
-      cached?.borrowerTelemetryAnonymized ||
-      gate1?.borrowerTelemetryAnonymized || {
-        activeBorrowers: 0,
-        singleUsdcBorrowCount: 0,
-        multiBorrowCount: 0,
-        giverAuthorizedActiveCount: 0,
-        totalUsdcDebt: 0,
-        minHf: null,
-        medianHf: null,
-        maxHf: null,
-        hfHistogram: { lt_1_05: 0, b_1_05_1_15: 0, b_1_15_1_30: 0, b_1_30_1_50: 0, gt_1_50: 0 },
-      };
-
-    return {
-      source: 'live-rpc',
-      updatedAt: new Date().toISOString(),
-      chainId: 8453,
-      lastIndexedBlock: latestBlock.toString(),
-      blockTimestamp: nowSec,
-      spokeOracle,
-      isGiverActive: Boolean(isGiverActive),
-      isTakerActive: Boolean(isTakerActive),
-      usdcReserveId: Number(USDC_RESERVE_ID),
-      reserves,
-      borrowerTelemetryAnonymized: telemetry,
-    };
-  } catch {
-    if (cached) return { source: 'worker-cache', ...cached };
-    if (gate1) {
-      const b20Map = new Map(gate3?.b20Tokens?.map((t) => [t.symbol, t]) || []);
-      const feedMap = new Map(gate1.feeds?.map((f) => [f.symbol, f]) || []);
-      return {
-        source: 'gate1-baseline',
-        updatedAt: gate1.generatedAt,
-        chainId: 8453,
-        lastIndexedBlock: String(gate1.latestBlock),
-        blockTimestamp: Math.floor(Date.parse(gate1.generatedAt) / 1000),
-        spokeOracle: gate1.spokeOracle,
-        isGiverActive: gate1.isGiverActive,
-        isTakerActive: gate1.isTakerActive,
-        usdcReserveId: gate1.usdcReserveId,
-        reserves: gate1.reserves.map((r) => {
-          const b20 = b20Map.get(r.symbol);
-          const fd = feedMap.get(r.symbol);
-          return {
-            ...r,
-            oraclePriceUsd: r.oraclePrice8Dec ? Number(r.oraclePrice8Dec) : null,
-            chainlinkUpdatedAt: fd?.updatedAt ?? null,
-            chainlinkAgeSec: fd?.ageSec ?? null,
-            uiMultiplier: b20?.uiMultiplier ?? null,
-            newUIMultiplier: b20?.newUIMultiplier ?? null,
-            effectiveAt: b20?.effectiveAt ?? null,
-          };
+          functionName: 'isPositionManagerActive',
+          args: [ADDRESSES.GIVER_POSITION_MANAGER],
         }),
-        borrowerTelemetryAnonymized: gate1.borrowerTelemetryAnonymized,
+        client.readContract({
+          address: ADDRESSES.MAG7_SPOKE,
+          abi: SPOKE_ABI,
+          functionName: 'isPositionManagerActive',
+          args: [ADDRESSES.TAKER_POSITION_MANAGER],
+        }),
+        client.readContract({ address: ADDRESSES.MAG7_SPOKE, abi: SPOKE_ABI, functionName: 'getReserveCount' }),
+      ]);
+
+      const tokenMap = new Map<number, (typeof RESERVE_TOKENS)[number]>(
+        RESERVE_TOKENS.map((t) => [t.reserveId, t])
+      );
+
+      const count = Number(reserveCount);
+      const reservePromises = Array.from({ length: count }, async (_, idNum) => {
+        const i = BigInt(idNum);
+        const meta = tokenMap.get(idNum);
+        const [res, cfg, suppliedAssets, totalDebt, oracleRaw] = await Promise.all([
+          client.readContract({ address: ADDRESSES.MAG7_SPOKE, abi: SPOKE_ABI, functionName: 'getReserve', args: [i] }),
+          client.readContract({ address: ADDRESSES.MAG7_SPOKE, abi: SPOKE_ABI, functionName: 'getReserveConfig', args: [i] }),
+          client.readContract({ address: ADDRESSES.MAG7_SPOKE, abi: SPOKE_ABI, functionName: 'getReserveSuppliedAssets', args: [i] }).catch(() => 0n),
+          client.readContract({ address: ADDRESSES.MAG7_SPOKE, abi: SPOKE_ABI, functionName: 'getReserveTotalDebt', args: [i] }).catch(() => 0n),
+          client.readContract({ address: spokeOracle, abi: ORACLE_ABI, functionName: 'getReservePrice', args: [i] }).catch(() => null),
+        ]);
+
+        const [dyn, round, b20Info] = await Promise.all([
+          client
+            .readContract({
+              address: ADDRESSES.MAG7_SPOKE,
+              abi: SPOKE_ABI,
+              functionName: 'getDynamicReserveConfig',
+              args: [i, res.dynamicConfigKey],
+            })
+            .catch(() => null),
+          meta?.feed
+            ? client
+                .readContract({ address: meta.feed, abi: FEED_ABI, functionName: 'latestRoundData' })
+                .catch(() => null)
+            : Promise.resolve(null),
+          idNum !== 7
+            ? Promise.all([
+                client.readContract({ address: res.underlying, abi: B20_ABI, functionName: 'uiMultiplier' }).catch(() => null),
+                client.readContract({ address: res.underlying, abi: B20_ABI, functionName: 'newUIMultiplier' }).catch(() => null),
+                client.readContract({ address: res.underlying, abi: B20_ABI, functionName: 'effectiveAt' }).catch(() => null),
+              ]).catch(() => [null, null, null])
+            : Promise.resolve([null, null, null]),
+        ]);
+
+        const chainlinkUpdatedAt = round ? Number(round[3]) : null;
+        const [u1, u2, eff] = b20Info;
+
+        return {
+          reserveId: idNum,
+          symbol: idNum === 7 ? 'USDC' : meta?.symbol || `RES-${idNum}`,
+          underlying: res.underlying,
+          decimals: Number(res.decimals),
+          collateralFactorBps: dyn ? Number(dyn.collateralFactor) : 0,
+          maxLiqBonusBps: dyn ? Number(dyn.maxLiquidationBonus) : 0,
+          paused: Boolean(cfg.paused),
+          frozen: Boolean(cfg.frozen),
+          borrowable: Boolean(cfg.borrowable),
+          oraclePriceUsd: oracleRaw != null ? Number(formatUnits(oracleRaw, 8)) : null,
+          oracleSource: meta?.feed || ADDRESSES.USDC,
+          chainlinkUpdatedAt,
+          chainlinkAgeSec: chainlinkUpdatedAt != null ? Math.max(0, nowSec - chainlinkUpdatedAt) : null,
+          suppliedFormatted: formatUnits(suppliedAssets, Number(res.decimals)),
+          totalDebtFormatted: formatUnits(totalDebt, Number(res.decimals)),
+          uiMultiplier: u1 != null ? u1.toString() : null,
+          newUIMultiplier: u2 != null ? u2.toString() : null,
+          effectiveAt: eff != null ? Number(eff) : null,
+        };
+      });
+
+      const reserves = await Promise.all(reservePromises);
+
+      const telemetry =
+        cached?.borrowerTelemetryAnonymized ||
+        gate1?.borrowerTelemetryAnonymized || {
+          activeBorrowers: 0,
+          singleUsdcBorrowCount: 0,
+          multiBorrowCount: 0,
+          giverAuthorizedActiveCount: 0,
+          totalUsdcDebt: 0,
+          minHf: null,
+          medianHf: null,
+          maxHf: null,
+          hfHistogram: { lt_1_05: 0, b_1_05_1_15: 0, b_1_15_1_30: 0, b_1_30_1_50: 0, gt_1_50: 0 },
+        };
+
+      const payload: RadarPayload = {
+        source: 'live-rpc',
+        updatedAt: new Date().toISOString(),
+        chainId: 8453,
+        lastIndexedBlock: latestBlock.toString(),
+        blockTimestamp: nowSec,
+        spokeOracle,
+        isGiverActive: Boolean(isGiverActive),
+        isTakerActive: Boolean(isTakerActive),
+        usdcReserveId: Number(USDC_RESERVE_ID),
+        reserves,
+        borrowerTelemetryAnonymized: telemetry,
       };
+
+      inMemoryRadarCache = { data: payload, cachedAt: Date.now() };
+      return payload;
+    } catch {
+      if (cached) {
+        const payload: RadarPayload = { source: 'worker-cache', ...cached };
+        inMemoryRadarCache = { data: payload, cachedAt: Date.now() };
+        return payload;
+      }
+      if (gate1) {
+        const b20Map = new Map(gate3?.b20Tokens?.map((t) => [t.symbol, t]) || []);
+        const feedMap = new Map(gate1.feeds?.map((f) => [f.symbol, f]) || []);
+        const payload: RadarPayload = {
+          source: 'gate1-baseline',
+          updatedAt: gate1.generatedAt,
+          chainId: 8453,
+          lastIndexedBlock: String(gate1.latestBlock),
+          blockTimestamp: Math.floor(Date.parse(gate1.generatedAt) / 1000),
+          spokeOracle: gate1.spokeOracle,
+          isGiverActive: gate1.isGiverActive,
+          isTakerActive: gate1.isTakerActive,
+          usdcReserveId: gate1.usdcReserveId,
+          reserves: gate1.reserves.map((r) => {
+            const b20 = b20Map.get(r.symbol);
+            const fd = feedMap.get(r.symbol);
+            return {
+              ...r,
+              oraclePriceUsd: r.oraclePrice8Dec ? Number(r.oraclePrice8Dec) : null,
+              chainlinkUpdatedAt: fd?.updatedAt ?? null,
+              chainlinkAgeSec: fd?.ageSec ?? null,
+              uiMultiplier: b20?.uiMultiplier ?? null,
+              newUIMultiplier: b20?.newUIMultiplier ?? null,
+              effectiveAt: b20?.effectiveAt ?? null,
+            };
+          }),
+          borrowerTelemetryAnonymized: gate1.borrowerTelemetryAnonymized,
+        };
+        inMemoryRadarCache = { data: payload, cachedAt: Date.now() };
+        return payload;
+      }
+      throw new Error('Unable to load Base telemetry or baseline data.');
     }
-    throw new Error('Unable to load Base telemetry or baseline data.');
+  })();
+
+  try {
+    return await inFlightRadarPromise;
+  } finally {
+    inFlightRadarPromise = null;
   }
 }
 

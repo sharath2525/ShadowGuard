@@ -378,11 +378,21 @@ html, body {
 /* ─── Alerts / Notices ──────────────────────────────────────── */
 .notice {
   display: flex;
+  align-items: flex-start;
   gap: 10px;
   padding: 12px 14px;
   border-radius: 8px;
   font-size: 13px;
   line-height: 1.5;
+  word-break: break-word;
+}
+.notice > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.notice > div, .notice > p {
+  flex: 1;
+  min-width: 0;
 }
 .notice--blue   { background: #EBF2FF; border: 1px solid #BFDBFE; color: #1E40AF; }
 .notice--green  { background: var(--success-bg);  border: 1px solid var(--success-border); color: #065F46; }
