@@ -6,6 +6,7 @@ import {
   BookOpen,
   CheckCircle2,
   Code2,
+  Download,
   ExternalLink,
   FileText,
   Layers,
@@ -207,11 +208,40 @@ export default function DocsPage() {
       <section id="layers-breakdown" className="rounded-xl border-2 border-[#CBD5E1] bg-white p-6 shadow-xs space-y-4">
         <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#0052FF] font-bold text-xs">4</span>
-          <h2 className="text-base font-bold text-[#0A0B0D]">The 3-Layer System Breakdown</h2>
+          <h2 className="text-base font-bold text-[#0A0B0D]">The 3-Layer System Breakdown &amp; Architecture Flow</h2>
         </div>
         <p className="text-xs text-[#475569] leading-relaxed">
-          Tokenized equities require navigating three distinct layers of financial architecture:
+          Tokenized equities require navigating three distinct layers of financial architecture. Below is the structural flow diagram and comparative matrix.
         </p>
+
+        {/* Embedded Vector Diagram in Docs */}
+        <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+          <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2 mb-3">
+            <span className="text-[11px] font-bold text-[#0A0B0D] uppercase tracking-wider">System Architecture Diagram</span>
+            <div className="flex items-center gap-2">
+              <a
+                href="/architecture-3-layer.svg"
+                download="shadowguard-3-layer-architecture.svg"
+                className="inline-flex items-center gap-1 rounded bg-white px-2 py-1 text-[11px] font-semibold text-[#0A0B0D] border border-[#CBD5E1] hover:bg-[#F1F5F9] transition"
+              >
+                <Download size={12} /> SVG
+              </a>
+              <a
+                href="/architecture-3-layer.png"
+                download="shadowguard-3-layer-architecture.png"
+                className="inline-flex items-center gap-1 rounded bg-[#0052FF] px-2 py-1 text-[11px] font-bold text-white hover:bg-[#0045D8] transition"
+              >
+                <Download size={12} /> PNG
+              </a>
+            </div>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/architecture-3-layer.svg"
+            alt="ShadowGuard 3-Layer Tokenized Stock Architecture Diagram"
+            className="w-full h-auto rounded-lg shadow-2xs"
+          />
+        </div>
 
         <div className="space-y-3 text-xs">
           <div className="rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] p-4">
@@ -232,6 +262,65 @@ export default function DocsPage() {
               Aave V4 Spoke smart contract. Institutional Chainlink feeds intentionally freeze prices at Friday 8:00 PM ET until Monday 9:30 AM ET to prevent weekend flash loan attacks. Collateral valuations remain static until the market reopens.
             </p>
           </div>
+        </div>
+
+        {/* 7-Dimension Comparison Matrix in Docs */}
+        <div className="overflow-x-auto rounded-lg border border-[#E2E8F0] mt-4">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11px] font-bold text-[#64748B]">
+              <tr>
+                <th className="px-3 py-2">Dimension</th>
+                <th className="px-3 py-2 text-[#0052FF]">Layer 1: Onchain Token</th>
+                <th className="px-3 py-2 text-[#D97706]">Layer 2: TradFi Custody</th>
+                <th className="px-3 py-2 text-[#DC2626]">Layer 3: Lending Oracle</th>
+                <th className="px-3 py-2 text-[#16A34A] bg-[#F0FDF4]">ShadowGuard Solution</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E2E8F0] bg-white text-[11px]">
+              <tr>
+                <td className="px-3 py-2 font-bold text-[#0A0B0D]">Hours</td>
+                <td className="px-3 py-2 text-[#0052FF]">24/7/365 Non-stop</td>
+                <td className="px-3 py-2 text-[#475569]">Mon–Fri 9:30 AM – 4 PM ET</td>
+                <td className="px-3 py-2 text-[#DC2626]">Frozen Fri 8 PM – Mon 9:30 AM</td>
+                <td className="px-3 py-2 text-[#166534] bg-[#F0FDF4]">24/7 Off-hours monitoring</td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2 font-bold text-[#0A0B0D]">Venue</td>
+                <td className="px-3 py-2 text-[#475569]">Aerodrome DEX (Base)</td>
+                <td className="px-3 py-2 text-[#475569]">NASDAQ / NYSE / DTCC</td>
+                <td className="px-3 py-2 text-[#475569]">Aave V4 Spoke contract</td>
+                <td className="px-3 py-2 text-[#166534] bg-[#F0FDF4]">GIVER Router</td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2 font-bold text-[#0A0B0D]">Asset</td>
+                <td className="px-3 py-2 text-[#475569]">ERC-20 token wrapper</td>
+                <td className="px-3 py-2 text-[#475569]">Swiss vault physical shares</td>
+                <td className="px-3 py-2 text-[#475569]">Collateral securing debt</td>
+                <td className="px-3 py-2 text-[#166534] bg-[#F0FDF4]">USDC repayment buffer</td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2 font-bold text-[#0A0B0D]">Pricing</td>
+                <td className="px-3 py-2 text-[#475569]">AMM pool swaps (x · y = k)</td>
+                <td className="px-3 py-2 text-[#475569]">Order book continuous auction</td>
+                <td className="px-3 py-2 text-[#475569]">Chainlink aggregated VWAP</td>
+                <td className="px-3 py-2 text-[#166534] bg-[#F0FDF4]">Live Spread Radar</td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2 font-bold text-[#0A0B0D]">Flash Loan</td>
+                <td className="px-3 py-2 text-[#DC2626]">High in shallow pools</td>
+                <td className="px-3 py-2 text-[#475569]">Zero</td>
+                <td className="px-3 py-2 text-[#16A34A]">Immune (feeds frozen)</td>
+                <td className="px-3 py-2 text-[#166534] bg-[#F0FDF4]">Zero custody risk</td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2 font-bold text-[#0A0B0D]">Monday Open</td>
+                <td className="px-3 py-2 text-[#475569]">Arbitrageurs balance DEX</td>
+                <td className="px-3 py-2 text-[#475569]">Opening gap cross</td>
+                <td className="px-3 py-2 text-[#DC2626]">1-block oracle snap</td>
+                <td className="px-3 py-2 text-[#166534] bg-[#F0FDF4]">Auto-repays in block 1</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
