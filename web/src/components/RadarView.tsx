@@ -496,8 +496,9 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
             <span>{data.allBaseStocks?.filter((s) => s.isMinted).length || 72} Minted</span>
             <span className="text-sm font-normal text-[#64748B]">({data.allBaseStocks?.length || 358} total)</span>
           </div>
-          <div className="stat-card__sub text-[#059669]">
-            ✓ Backed B20 contracts deployed on Base
+          <div className="stat-card__sub text-[#059669] flex items-center gap-1">
+            <Check size={13} className="text-[#059669]" />
+            <span>Backed B20 contracts deployed on Base</span>
           </div>
         </div>
       </section>

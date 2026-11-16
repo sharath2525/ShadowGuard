@@ -10,6 +10,7 @@ import {
   ClipboardCopy,
   Layers,
   Play,
+  Shield,
   ShieldAlert,
   ShieldOff,
   SlidersHorizontal,
@@ -291,7 +292,7 @@ export function GuardConsole({
         ],
       });
       if (h3) {
-        setTxStatus('⚡ 1-Click Atomic Smart Wallet Onboarding Completed Successfully!');
+        setTxStatus('1-Click Atomic Smart Wallet Onboarding Completed Successfully!');
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -323,12 +324,12 @@ export function GuardConsole({
       });
       const data = await res.json();
       if (res.ok) {
-        setAlertFeedback('✅ Prototype preferences saved for this server session. Notification delivery is not connected.');
+        setAlertFeedback('Prototype preferences saved for this server session. Notification delivery is not connected.');
       } else {
-        setAlertFeedback(`❌ Error: ${data.error || 'Failed to save alert webhook'}`);
+        setAlertFeedback(`Error: ${data.error || 'Failed to save alert webhook'}`);
       }
     } catch {
-      setAlertFeedback('❌ Network error saving alert subscription.');
+      setAlertFeedback('Error: Network error saving alert subscription.');
     } finally {
       setAlertLoading(false);
     }
@@ -680,7 +681,7 @@ export function GuardConsole({
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                 <span style={{ fontSize: '13px', fontWeight: 700, color: '#0A0B0D', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span>🛡️</span>
+                  <Shield size={16} className="text-[#0052FF]" />
                   <span>Conservative Armor</span>
                 </span>
                 {selectedPreset === 'conservative' && (
@@ -723,7 +724,7 @@ export function GuardConsole({
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                 <span style={{ fontSize: '13px', fontWeight: 700, color: '#0A0B0D', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span>⚡</span>
+                  <Zap size={16} className="text-[#D97706]" />
                   <span>Standard Defense</span>
                 </span>
                 <span style={{ background: selectedPreset === 'standard' ? '#0052FF' : '#DCFCE7', color: selectedPreset === 'standard' ? '#FFFFFF' : '#15803D', fontSize: '10px', fontWeight: 700, padding: '2px 8px', borderRadius: '99px' }}>
@@ -764,7 +765,7 @@ export function GuardConsole({
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                 <span style={{ fontSize: '13px', fontWeight: 700, color: '#0A0B0D', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span>🪂</span>
+                  <ShieldAlert size={16} className="text-[#DC2626]" />
                   <span>Degen Parachute</span>
                 </span>
                 {selectedPreset === 'degen' && (
@@ -803,7 +804,7 @@ export function GuardConsole({
                 <span
                   className={`step-badge ${simData?.spoke.isGiverAuthorized ? 'step-badge--done' : 'step-badge--active'}`}
                 >
-                  {simData?.spoke.isGiverAuthorized ? '✓' : '1'}
+                  {simData?.spoke.isGiverAuthorized ? <Check size={12} /> : '1'}
                 </span>
                 Authorize Governance GIVER Manager
               </h3>
@@ -1097,7 +1098,7 @@ export function GuardConsole({
 
               {alertFeedback ? (
                 <div
-                  className={alertFeedback.startsWith('✅') ? 'notice notice--green' : 'notice notice--red'}
+                  className={!alertFeedback.startsWith('Error') ? 'notice notice--green' : 'notice notice--red'}
                   style={{ fontSize: '12px' }}
                 >
                   {alertFeedback}

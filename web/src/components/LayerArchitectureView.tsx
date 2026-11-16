@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   ExternalLink,
   Layers,
+  Lock,
   Radio,
   Search,
   Shield,
@@ -190,24 +191,26 @@ export function LayerArchitectureView({ stocks = [], reserves = [] }: LayerArchi
           <button
             type="button"
             onClick={() => setActiveTab('prices')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
               activeTab === 'prices'
                 ? 'bg-[#0052FF] text-white shadow-xs'
                 : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] hover:text-[#0A0B0D]'
             }`}
           >
-            📈 Live 3-Layer Stock Price Tracker ({trackedStocks.length})
+            <Activity size={13} />
+            <span>Live 3-Layer Stock Price Tracker ({trackedStocks.length})</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('matrix')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
               activeTab === 'matrix'
                 ? 'bg-[#0052FF] text-white shadow-xs'
                 : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] hover:text-[#0A0B0D]'
             }`}
           >
-            📊 3-Layer System Matrix
+            <Layers size={13} />
+            <span>3-Layer System Matrix</span>
           </button>
         </div>
 
@@ -305,8 +308,15 @@ export function LayerArchitectureView({ stocks = [], reserves = [] }: LayerArchi
                     {/* Layer 3 Price */}
                     <td className="px-4 py-3 font-medium text-[#475569]">
                       <div>{formatUsd(oracleP)}</div>
-                      <span className={`text-[10px] font-semibold ${marketStatus.isRegularHours ? 'text-[#16A34A]' : 'text-[#D97706]'}`}>
-                        {marketStatus.isRegularHours ? 'Oracle Active' : '🔒 Frozen Feed'}
+                      <span className={`text-[10px] font-semibold flex items-center gap-1 ${marketStatus.isRegularHours ? 'text-[#16A34A]' : 'text-[#D97706]'}`}>
+                        {marketStatus.isRegularHours ? (
+                          'Oracle Active'
+                        ) : (
+                          <>
+                            <Lock size={10} />
+                            <span>Frozen Feed</span>
+                          </>
+                        )}
                       </span>
                     </td>
 

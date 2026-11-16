@@ -46,10 +46,10 @@ export async function GET(req: Request) {
     const isImminentDanger = hfNum < 1.15 && pos.spoke.borrowCount > 0;
 
     const simulatedMessage = isImminentDanger
-      ? `🚨 CRITICAL ALERT: Your Aave V4 MAG7_SPOKE position is at HF ${hfNum.toFixed(4)}. Emergency liquidation risk is HIGH ahead of off-hours gap. Idle USDC coverage: $${Number(pos.wallet.usdcBalance).toFixed(2)}.`
+      ? `[CRITICAL ALERT] Your Aave V4 MAG7_SPOKE position is at HF ${hfNum.toFixed(4)}. Emergency liquidation risk is HIGH ahead of off-hours gap. Idle USDC coverage: $${Number(pos.wallet.usdcBalance).toFixed(2)}.`
       : isAtRisk
-      ? `⚠️ WARNING: Your Aave V4 MAG7_SPOKE position is at HF ${hfNum.toFixed(4)}. Recommend increasing target HF to 1.40 or topping up wallet USDC.`
-      : `✅ POSITION HEALTHY: Health Factor is ${pos.spoke.healthFactor}. Guardrail is standing by.`;
+      ? `[WARNING] Your Aave V4 MAG7_SPOKE position is at HF ${hfNum.toFixed(4)}. Recommend increasing target HF to 1.40 or topping up wallet USDC.`
+      : `[HEALTHY] Health Factor is ${pos.spoke.healthFactor}. Guardrail is standing by.`;
 
     return NextResponse.json({
       address: user,

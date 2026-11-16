@@ -6,14 +6,18 @@ import {
   Activity,
   AlertTriangle,
   ArrowRight,
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Copy,
   ExternalLink,
   Layers,
   LayoutGrid,
   List,
+  Lock,
   Search,
+  Shield,
   Sliders,
   TrendingDown,
   TrendingUp,
@@ -41,7 +45,18 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
   const [selectedSector, setSelectedSector] = useState('all');
   const [layoutView, setLayoutView] = useState<'table' | 'grid'>('table');
   const [currentPage, setCurrentPage] = useState(1);
+  const [copiedAddress, setCopiedAddress] = useState<string | null>(null);
   const itemsPerPage = 12;
+
+  const handleCopy = async (address: string) => {
+    try {
+      await navigator.clipboard.writeText(address);
+      setCopiedAddress(address);
+      setTimeout(() => setCopiedAddress(null), 2000);
+    } catch {
+      // ignore
+    }
+  };
 
   const reserveMap = useMemo(() => {
     return new Map((reserves || []).map((r) => [r.symbol.toUpperCase(), r]));
@@ -110,41 +125,41 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
 
   return (
     <div className="space-y-5">
-      {/* Live Market Clock & Layer Status Bar */}
+      {/* Live Market Clock & Layer Status Bar (Zero Emojis, Pure SVG Badges) */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[#CBD5E1] bg-white p-4 shadow-2xs">
         <div className="flex items-center gap-2">
-          <span className="flex h-3 w-3 rounded-full bg-[#0052FF] animate-pulse" />
-          <span className="text-xs font-bold text-[#0A0B0D] uppercase tracking-wider">
-            Live 24/7 vs. 24/5 Layer Telemetry
+          <span className="flex h-2.5 w-2.5 rounded-full bg-[#0052FF] animate-pulse" />
+          <span className="text-xs font-bold text-[#0A0B0D] uppercase tracking-wider font-mono">
+            LIVE 24/7 VS 24/5 TELEMETRY
           </span>
           <span className="text-xs text-[#64748B]">· {marketStatus.estTimeFormatted}</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Layer 1 Status */}
-          <div className="flex items-center gap-1.5 rounded-lg border border-[#BFDBFE] bg-[#EBF2FF] px-2.5 py-1 text-[11px] font-medium text-[#1E40AF]">
-            <span className="h-2 w-2 rounded-full bg-[#22C55E]" />
+          <div className="flex items-center gap-1.5 rounded-md border border-[#BFDBFE] bg-[#EBF2FF] px-2.5 py-1 text-[11px] font-medium text-[#1E40AF]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
             <span>Layer 1 (DEX): <strong>24/7/365 Live</strong></span>
           </div>
 
           {/* Layer 2 Status */}
-          <div className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium ${
+          <div className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium ${
             marketStatus.isRegularHours
               ? 'border-[#BBF7D0] bg-[#DCFCE7] text-[#166534]'
               : 'border-[#FEF08A] bg-[#FEF9C3] text-[#854D0E]'
           }`}>
-            <span className={`h-2 w-2 rounded-full ${marketStatus.isRegularHours ? 'bg-[#22C55E]' : 'bg-[#EAB308]'}`} />
+            <span className={`h-1.5 w-1.5 rounded-full ${marketStatus.isRegularHours ? 'bg-[#16A34A]' : 'bg-[#D97706]'}`} />
             <span>Layer 2 (Wall St): <strong>{marketStatus.isRegularHours ? 'NYSE Open' : 'Weekend Closed'}</strong></span>
           </div>
 
           {/* Layer 3 Status */}
-          <div className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium ${
+          <div className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium ${
             marketStatus.isRegularHours
               ? 'border-[#BBF7D0] bg-[#DCFCE7] text-[#166534]'
               : 'border-[#FED7AA] bg-[#FFEDD5] text-[#9A3412]'
           }`}>
-            <span className={`h-2 w-2 rounded-full ${marketStatus.isRegularHours ? 'bg-[#22C55E]' : 'bg-[#F97316]'}`} />
-            <span>Layer 3 (Aave Oracle): <strong>{marketStatus.isRegularHours ? 'Live Feeds' : 'Frozen at Close'}</strong></span>
+            <span className={`h-1.5 w-1.5 rounded-full ${marketStatus.isRegularHours ? 'bg-[#16A34A]' : 'bg-[#EA580C]'}`} />
+            <span>Layer 3 (Aave Oracle): <strong>{marketStatus.isRegularHours ? 'Live Feeds' : 'Frozen Feed'}</strong></span>
           </div>
         </div>
       </div>
@@ -217,7 +232,7 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
               type="text"
               value={searchQuery}
               onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-              placeholder="Filter stock by ticker, name, or contract (e.g. NVDA, TSLA, AAPL, 0x...)..."
+              placeholder="Search ticker, company name, or Base contract (NVDA, TSLA, AAPL)..."
               className="w-full rounded-lg border border-[#CBD5E1] bg-white pl-9 pr-3 py-1.5 text-xs text-[#0A0B0D] placeholder-[#94A3B8] focus:border-[#0052FF] focus:outline-hidden"
             />
           </div>
@@ -248,18 +263,19 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
             <thead className="bg-[#F8FAFC] border-b-2 border-[#CBD5E1] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
               <tr>
                 <th className="px-4 py-3">Stock Asset</th>
+                <th className="px-4 py-3">Base Contract</th>
                 <th className="px-4 py-3 text-[#0052FF]">Layer 1: 24/7 DEX Price</th>
                 <th className="px-4 py-3 text-[#D97706]">Layer 2: TradFi Close</th>
                 <th className="px-4 py-3 text-[#DC2626]">Layer 3: Aave V4 Oracle</th>
                 <th className="px-4 py-3 text-center">DEX vs. Oracle Spread</th>
-                <th className="px-4 py-3">Supply &amp; Collateral Factor</th>
+                <th className="px-4 py-3">Supply &amp; CF</th>
                 <th className="px-4 py-3 text-right">Defense Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0] bg-white">
               {currentStocks.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-xs text-[#64748B]">
+                  <td colSpan={8} className="px-4 py-8 text-center text-xs text-[#64748B]">
                     No tokenized stocks match your filter query.
                   </td>
                 </tr>
@@ -271,39 +287,70 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
                   const dexP = stock.dexPriceUsd ?? oracleP;
                   const spread = stock.dexVsOracleSpreadPct ?? 0;
                   const cfPct = res ? Math.round(res.collateralFactorBps / 100) : 70;
+                  const isCopied = copiedAddress === stock.contractAddress;
 
                   return (
-                    <tr key={sym} className="hover:bg-[#F8FAFC] transition">
-                      {/* Asset */}
+                    <tr key={stock.contractAddress || sym} className="hover:bg-[#F8FAFC] transition">
+                      {/* Asset with Genuine Stock Logo */}
                       <td className="px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EBF2FF] font-bold text-xs text-[#0052FF] border border-[#BFDBFE]">
-                            {sym.slice(0, 2)}
-                          </span>
+                        <div className="flex items-center gap-3">
+                          {stock.iconUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={stock.iconUrl}
+                              alt=""
+                              className="h-8 w-8 shrink-0 rounded-full border border-[#E2E8F0] bg-white object-contain p-0.5 shadow-2xs"
+                            />
+                          ) : (
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EBF2FF] font-mono text-xs font-bold text-[#0052FF] border border-[#BFDBFE]">
+                              {sym.slice(0, 2)}
+                            </span>
+                          )}
                           <div>
                             <div className="flex items-center gap-1.5">
                               <span className="font-bold text-[#0A0B0D] text-sm">{sym}</span>
                               {stock.isAaveReserve && (
-                                <span className="rounded bg-[#DCFCE7] px-1.5 py-0.2 font-mono text-[9px] font-bold text-[#166534]">
-                                  AAVE SPOKE
+                                <span className="rounded bg-[#DCFCE7] px-1.5 py-0.2 font-mono text-[9px] font-bold text-[#166534] border border-[#BBF7D0]">
+                                  Aave Spoke
                                 </span>
                               )}
                               <span className="rounded bg-[#F1F5F9] px-1.5 py-0.2 font-mono text-[9px] text-[#64748B]">
                                 {stock.sector}
                               </span>
                             </div>
-                            <span className="text-[11px] text-[#64748B] block truncate max-w-[160px]">
+                            <span className="text-[11px] text-[#64748B] block truncate max-w-[160px]" title={stock.name}>
                               {stock.name}
                             </span>
                           </div>
                         </div>
                       </td>
 
+                      {/* Contract Address with Copy Button */}
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-1.5 font-mono text-xs text-[#475569]">
+                          <span>
+                            {stock.contractAddress
+                              ? `${stock.contractAddress.slice(0, 6)}…${stock.contractAddress.slice(-4)}`
+                              : '—'}
+                          </span>
+                          {stock.contractAddress && (
+                            <button
+                              type="button"
+                              onClick={() => handleCopy(stock.contractAddress)}
+                              className="rounded p-1 text-[#64748B] hover:bg-[#E2E8F0] hover:text-[#0A0B0D] transition"
+                              title="Copy contract address"
+                            >
+                              {isCopied ? <Check size={12} className="text-[#16A34A]" /> : <Copy size={12} />}
+                            </button>
+                          )}
+                        </div>
+                      </td>
+
                       {/* Layer 1: 24/7 DEX */}
                       <td className="px-4 py-3">
                         <div className="font-bold text-sm text-[#0052FF]">{formatUsd(dexP)}</div>
-                        <div className="flex items-center gap-1 text-[10px] text-[#22C55E]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
+                        <div className="flex items-center gap-1 text-[10px] text-[#16A34A]">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
                           <span>24/7 DEX Live</span>
                         </div>
                       </td>
@@ -319,8 +366,9 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
                       {/* Layer 3: Aave V4 Oracle */}
                       <td className="px-4 py-3">
                         <div className="font-medium text-sm text-[#0A0B0D]">{formatUsd(oracleP)}</div>
-                        <div className={`text-[10px] font-semibold ${marketStatus.isRegularHours ? 'text-[#16A34A]' : 'text-[#D97706]'}`}>
-                          {marketStatus.isRegularHours ? 'Live Updating' : '🔒 Frozen Feed'}
+                        <div className={`text-[10px] font-semibold flex items-center gap-1 ${marketStatus.isRegularHours ? 'text-[#16A34A]' : 'text-[#D97706]'}`}>
+                          {!marketStatus.isRegularHours && <Lock size={10} />}
+                          <span>{marketStatus.isRegularHours ? 'Live Updating' : 'Frozen Feed'}</span>
                         </div>
                       </td>
 
@@ -368,8 +416,8 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
           </table>
         </div>
       ) : (
-        /* GRID VIEW */
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        /* GRID VIEW (Stock Boxes with Real Logos & Thick Borders) */
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {currentStocks.map((stock) => {
             const sym = stock.symbol;
             const res = reserveMap.get(sym.toUpperCase());
@@ -377,35 +425,46 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
             const dexP = stock.dexPriceUsd ?? oracleP;
             const spread = stock.dexVsOracleSpreadPct ?? 0;
             const cfPct = res ? Math.round(res.collateralFactorBps / 100) : 70;
+            const isCopied = copiedAddress === stock.contractAddress;
 
             return (
               <div
-                key={sym}
-                className="rounded-xl border-2 border-[#CBD5E1] bg-white p-4 shadow-2xs hover:shadow-xs transition flex flex-col justify-between"
+                key={stock.contractAddress || sym}
+                className="group relative flex flex-col justify-between rounded-xl border-2 border-[#CBD5E1] bg-white p-4 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-[#0052FF] hover:shadow-md"
               >
                 <div>
-                  <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3 mb-3">
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EBF2FF] font-bold text-sm text-[#0052FF] border border-[#BFDBFE]">
-                        {sym.slice(0, 2)}
-                      </span>
-                      <div>
+                  {/* Top row: Logo + Ticker + Badge */}
+                  <div className="flex items-start justify-between gap-2 border-b border-[#F1F5F9] pb-3 mb-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {stock.iconUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={stock.iconUrl}
+                          alt=""
+                          className="h-9 w-9 shrink-0 rounded-full border border-[#E2E8F0] bg-white object-contain p-0.5 shadow-2xs"
+                        />
+                      ) : (
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EBF2FF] font-mono text-xs font-bold text-[#0052FF] border border-[#BFDBFE]">
+                          {sym.slice(0, 2)}
+                        </span>
+                      )}
+                      <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
                           <span className="font-bold text-base text-[#0A0B0D]">{sym}</span>
                           {stock.isAaveReserve && (
-                            <span className="rounded bg-[#DCFCE7] px-1.5 py-0.2 font-mono text-[9px] font-bold text-[#166534]">
-                              AAVE
+                            <span className="rounded bg-[#DCFCE7] px-1.5 py-0.2 font-mono text-[9px] font-bold text-[#166534] border border-[#BBF7D0]">
+                              Aave Spoke
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] text-[#64748B] block truncate max-w-[170px]">
+                        <p className="truncate text-xs text-[#64748B] max-w-[130px]" title={stock.name}>
                           {stock.name}
-                        </span>
+                        </p>
                       </div>
                     </div>
 
                     <div
-                      className="rounded-md px-2 py-0.5 font-mono text-xs font-bold text-right"
+                      className="rounded-md px-2 py-0.5 font-mono text-xs font-bold text-right shrink-0"
                       style={{
                         backgroundColor: spread < -4 ? '#FEE2E2' : spread < -1 ? '#FEF3C7' : '#F1F5F9',
                         color: spread < -4 ? '#DC2626' : spread < -1 ? '#D97706' : '#475569',
@@ -415,32 +474,57 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
                     </div>
                   </div>
 
+                  {/* Contract Address Row with Copy */}
+                  <div className="flex items-center justify-between text-[11px] mb-3">
+                    <span className="rounded bg-[#F8FAFC] px-2 py-0.5 font-medium text-[#475569] border border-[#E2E8F0]">
+                      {stock.sector}
+                    </span>
+                    <div className="flex items-center gap-1 font-mono text-[#64748B]">
+                      <span>
+                        {stock.contractAddress
+                          ? `${stock.contractAddress.slice(0, 6)}…${stock.contractAddress.slice(-4)}`
+                          : '—'}
+                      </span>
+                      {stock.contractAddress && (
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(stock.contractAddress)}
+                          className="rounded p-0.5 text-[#64748B] hover:text-[#0A0B0D]"
+                          title="Copy address"
+                        >
+                          {isCopied ? <Check size={12} className="text-[#16A34A]" /> : <Copy size={12} />}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
                   {/* 3 Layer Price Rows */}
-                  <div className="space-y-2 text-xs">
+                  <div className="space-y-1.5 text-xs">
                     <div className="flex items-center justify-between rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] px-2.5 py-1.5">
-                      <span className="text-[11px] font-medium text-[#1E40AF]">Layer 1: 24/7 DEX Price</span>
+                      <span className="text-[11px] font-medium text-[#1E40AF]">Layer 1 (24/7 DEX)</span>
                       <span className="font-bold text-sm text-[#0052FF]">{formatUsd(dexP)}</span>
                     </div>
 
                     <div className="flex items-center justify-between rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-1.5">
-                      <span className="text-[11px] font-medium text-[#64748B]">Layer 2: TradFi Close</span>
+                      <span className="text-[11px] font-medium text-[#64748B]">Layer 2 (Wall St Close)</span>
                       <span className="font-bold text-sm text-[#0A0B0D]">{formatUsd(oracleP)}</span>
                     </div>
 
                     <div className="flex items-center justify-between rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-1.5">
-                      <span className="text-[11px] font-medium text-[#64748B]">Layer 3: Aave Oracle</span>
+                      <span className="text-[11px] font-medium text-[#64748B]">Layer 3 (Aave Oracle)</span>
                       <span className="font-bold text-sm text-[#0A0B0D]">{formatUsd(oracleP)}</span>
                     </div>
                   </div>
                 </div>
 
+                {/* Bottom Row */}
                 <div className="mt-4 pt-3 border-t border-[#F1F5F9] flex items-center justify-between">
                   <span className="text-[11px] text-[#64748B]">
                     Max LTV: <strong>{cfPct}%</strong>
                   </span>
                   <Link
                     href={`/?simStock=${encodeURIComponent(sym)}&simGap=${encodeURIComponent(Math.max(4, Math.abs(spread || 8)))}`}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#0052FF] bg-[#EBF2FF] px-3 py-1 text-xs font-bold text-[#0052FF] hover:bg-[#0052FF] hover:text-white transition"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#0052FF] bg-[#EBF2FF] px-2.5 py-1 text-xs font-bold text-[#0052FF] hover:bg-[#0052FF] hover:text-white transition"
                   >
                     <span>Simulate Gap</span>
                     <ArrowRight size={12} />
