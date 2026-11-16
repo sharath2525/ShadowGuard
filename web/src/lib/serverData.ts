@@ -85,6 +85,7 @@ export interface BaseTokenizedStock {
   oraclePriceUsd: number | null;
   dexPriceUsd: number | null;
   dexLiquidityUsd: number | null;
+  dexVsOracleSpreadPct?: number | null;
   sector: 'AI & Chips' | 'Tech Giants' | 'Crypto & Disruptive' | 'Consumer & EV' | 'Healthcare' | 'Industrial & Finance';
   multiplier: number;
 }
@@ -202,6 +203,7 @@ export async function getRadarData(): Promise<RadarPayload> {
           liquidityUsd?: number;
           volume24hUsd?: number;
         } | null;
+        dexVsOracleSpreadPct?: number | null;
       }>;
     }>(resolve(DATA_DIR, 'gate3-dex-b20.json'));
 
@@ -241,6 +243,14 @@ export async function getRadarData(): Promise<RadarPayload> {
         const res = reserveMap.get(symUpper);
         const dex = dexPairsMap.get(symUpper);
         const sup = t.total_supply != null ? Number(t.total_supply) : null;
+        const oracleP = res?.oraclePriceUsd ?? dex?.oracleUsd ?? null;
+        const dexP = dex?.topDexPair?.priceUsd ?? null;
+        let spreadPct: number | null = null;
+        if (oracleP != null && dexP != null && oracleP > 0) {
+          spreadPct = Number((((dexP - oracleP) / oracleP) * 100).toFixed(2));
+        } else if (dex?.dexVsOracleSpreadPct != null) {
+          spreadPct = Number(dex.dexVsOracleSpreadPct);
+        }
         return {
           symbol: t.symbol,
           name: t.name || t.symbol,
@@ -253,9 +263,10 @@ export async function getRadarData(): Promise<RadarPayload> {
           isMinted: Boolean(sup && sup > 0),
           isAaveReserve: Boolean(res),
           aaveReserveId: res?.reserveId,
-          oraclePriceUsd: res?.oraclePriceUsd ?? dex?.oracleUsd ?? null,
-          dexPriceUsd: dex?.topDexPair?.priceUsd ?? null,
+          oraclePriceUsd: oracleP,
+          dexPriceUsd: dexP,
           dexLiquidityUsd: dex?.topDexPair?.liquidityUsd ?? null,
+          dexVsOracleSpreadPct: spreadPct,
           sector: resolveStockSector(t.symbol, t.name),
           multiplier: t.multiplier ? Number(t.multiplier) : 1,
         };

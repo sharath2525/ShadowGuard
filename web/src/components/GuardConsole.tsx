@@ -85,8 +85,35 @@ export function GuardConsole({
   const [holidayStart, setHolidayStart] = useState('0');
   const [holidayEnd, setHolidayEnd] = useState('0');
   const [maxPerTx, setMaxPerTx] = useState('500');
-  const [targetHf, setTargetHf] = useState('1.40');
-  const [emergencyHf, setEmergencyHf] = useState('1.12');
+  const [targetHf, setTargetHf] = useState('1.35');
+  const [emergencyHf, setEmergencyHf] = useState('1.20');
+  const [selectedPreset, setSelectedPreset] = useState<'conservative' | 'standard' | 'degen'>('standard');
+
+  const applyPreset = (preset: 'conservative' | 'standard' | 'degen') => {
+    setSelectedPreset(preset);
+    if (preset === 'conservative') {
+      setEmergencyHf('1.30');
+      setTargetHf('1.50');
+      setMaxPerTx('1500');
+      setAllowanceCapUsdc('1500');
+      setCooldownSec('300');
+      setTxStatus('Selected Conservative Armor: Triggers at HF < 1.30, restores to HF 1.50 with $1,500 USDC buffer.');
+    } else if (preset === 'standard') {
+      setEmergencyHf('1.20');
+      setTargetHf('1.35');
+      setMaxPerTx('1000');
+      setAllowanceCapUsdc('1000');
+      setCooldownSec('600');
+      setTxStatus('Selected Standard Defense: Triggers at HF < 1.20, restores to HF 1.35 with $1,000 USDC buffer.');
+    } else {
+      setEmergencyHf('1.08');
+      setTargetHf('1.15');
+      setMaxPerTx('500');
+      setAllowanceCapUsdc('500');
+      setCooldownSec('900');
+      setTxStatus('Selected Degen Parachute: Emergency trigger at HF < 1.08, minimal $500 buffer.');
+    }
+  };
 
   const [txStatus, setTxStatus] = useState<string | null>(null);
   const [txError, setTxError] = useState<string | null>(null);
@@ -618,6 +645,152 @@ export function GuardConsole({
               <Zap className="h-4 w-4" style={{ color: '#FCD34D' }} aria-hidden="true" />
               <span>1-Click Atomic Onboarding</span>
             </button>
+          </div>
+        </div>
+
+        {/* ── 1-Click Risk Defense Presets ── */}
+        <div style={{ marginBottom: '24px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
+            <div>
+              <span style={{ fontSize: '11px', fontFamily: 'ui-monospace, monospace', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#0052FF', fontWeight: 700 }}>
+                1-CLICK DEFENSE PRESETS
+              </span>
+              <h3 style={{ margin: '4px 0 0', fontSize: '15px', fontWeight: 700, color: '#0A0B0D' }}>
+                Select Your Risk Shield Profile
+              </h3>
+            </div>
+            <span style={{ fontSize: '12px', color: '#64748B' }}>
+              Auto-calibrates triggers, buffer limits &amp; target health
+            </span>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
+            {/* 1. Conservative Armor */}
+            <div
+              onClick={() => applyPreset('conservative')}
+              style={{
+                cursor: 'pointer',
+                borderRadius: '12px',
+                padding: '16px',
+                border: selectedPreset === 'conservative' ? '2px solid #0052FF' : '2px solid #CBD5E1',
+                background: selectedPreset === 'conservative' ? '#F0F5FF' : '#FFFFFF',
+                boxShadow: selectedPreset === 'conservative' ? '0 4px 12px rgba(0,82,255,0.08)' : 'none',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                <span style={{ fontSize: '13px', fontWeight: 700, color: '#0A0B0D', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span>🛡️</span>
+                  <span>Conservative Armor</span>
+                </span>
+                {selectedPreset === 'conservative' && (
+                  <span style={{ background: '#0052FF', color: '#FFFFFF', fontSize: '10px', fontWeight: 700, padding: '2px 8px', borderRadius: '99px' }}>
+                    ACTIVE
+                  </span>
+                )}
+              </div>
+              <p style={{ margin: '0 0 12px', fontSize: '12px', color: '#475569', lineHeight: 1.4 }}>
+                Zero weekend liquidation risk. Fires early to return position to rock-solid HF 1.50.
+              </p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px', fontSize: '11px', background: '#FFFFFF', padding: '8px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
+                <div>
+                  <span style={{ display: 'block', color: '#64748B', fontSize: '10px' }}>TRIGGER</span>
+                  <span style={{ fontWeight: 700, color: '#DC2626' }}>HF &lt; 1.30</span>
+                </div>
+                <div>
+                  <span style={{ display: 'block', color: '#64748B', fontSize: '10px' }}>TARGET</span>
+                  <span style={{ fontWeight: 700, color: '#059669' }}>HF 1.50</span>
+                </div>
+                <div>
+                  <span style={{ display: 'block', color: '#64748B', fontSize: '10px' }}>BUFFER</span>
+                  <span style={{ fontWeight: 700, color: '#0A0B0D' }}>$1,500</span>
+                </div>
+              </div>
+            </div>
+
+            {/* 2. Standard Defense */}
+            <div
+              onClick={() => applyPreset('standard')}
+              style={{
+                cursor: 'pointer',
+                borderRadius: '12px',
+                padding: '16px',
+                border: selectedPreset === 'standard' ? '2px solid #0052FF' : '2px solid #CBD5E1',
+                background: selectedPreset === 'standard' ? '#F0F5FF' : '#FFFFFF',
+                boxShadow: selectedPreset === 'standard' ? '0 4px 12px rgba(0,82,255,0.08)' : 'none',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                <span style={{ fontSize: '13px', fontWeight: 700, color: '#0A0B0D', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span>⚡</span>
+                  <span>Standard Defense</span>
+                </span>
+                <span style={{ background: selectedPreset === 'standard' ? '#0052FF' : '#DCFCE7', color: selectedPreset === 'standard' ? '#FFFFFF' : '#15803D', fontSize: '10px', fontWeight: 700, padding: '2px 8px', borderRadius: '99px' }}>
+                  {selectedPreset === 'standard' ? 'ACTIVE' : 'RECOMMENDED'}
+                </span>
+              </div>
+              <p style={{ margin: '0 0 12px', fontSize: '12px', color: '#475569', lineHeight: 1.4 }}>
+                Optimal capital efficiency. Defends against normal -8% to -12% Monday open gaps.
+              </p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px', fontSize: '11px', background: '#FFFFFF', padding: '8px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
+                <div>
+                  <span style={{ display: 'block', color: '#64748B', fontSize: '10px' }}>TRIGGER</span>
+                  <span style={{ fontWeight: 700, color: '#D97706' }}>HF &lt; 1.20</span>
+                </div>
+                <div>
+                  <span style={{ display: 'block', color: '#64748B', fontSize: '10px' }}>TARGET</span>
+                  <span style={{ fontWeight: 700, color: '#059669' }}>HF 1.35</span>
+                </div>
+                <div>
+                  <span style={{ display: 'block', color: '#64748B', fontSize: '10px' }}>BUFFER</span>
+                  <span style={{ fontWeight: 700, color: '#0A0B0D' }}>$1,000</span>
+                </div>
+              </div>
+            </div>
+
+            {/* 3. Degen Parachute */}
+            <div
+              onClick={() => applyPreset('degen')}
+              style={{
+                cursor: 'pointer',
+                borderRadius: '12px',
+                padding: '16px',
+                border: selectedPreset === 'degen' ? '2px solid #0052FF' : '2px solid #CBD5E1',
+                background: selectedPreset === 'degen' ? '#F0F5FF' : '#FFFFFF',
+                boxShadow: selectedPreset === 'degen' ? '0 4px 12px rgba(0,82,255,0.08)' : 'none',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                <span style={{ fontSize: '13px', fontWeight: 700, color: '#0A0B0D', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span>🪂</span>
+                  <span>Degen Parachute</span>
+                </span>
+                {selectedPreset === 'degen' && (
+                  <span style={{ background: '#0052FF', color: '#FFFFFF', fontSize: '10px', fontWeight: 700, padding: '2px 8px', borderRadius: '99px' }}>
+                    ACTIVE
+                  </span>
+                )}
+              </div>
+              <p style={{ margin: '0 0 12px', fontSize: '12px', color: '#475569', lineHeight: 1.4 }}>
+                Maximum capital leverage. Only triggers right before liquidation bonus penalty hits.
+              </p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px', fontSize: '11px', background: '#FFFFFF', padding: '8px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
+                <div>
+                  <span style={{ display: 'block', color: '#64748B', fontSize: '10px' }}>TRIGGER</span>
+                  <span style={{ fontWeight: 700, color: '#DC2626' }}>HF &lt; 1.08</span>
+                </div>
+                <div>
+                  <span style={{ display: 'block', color: '#64748B', fontSize: '10px' }}>TARGET</span>
+                  <span style={{ fontWeight: 700, color: '#059669' }}>HF 1.15</span>
+                </div>
+                <div>
+                  <span style={{ display: 'block', color: '#64748B', fontSize: '10px' }}>BUFFER</span>
+                  <span style={{ fontWeight: 700, color: '#0A0B0D' }}>$500</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 

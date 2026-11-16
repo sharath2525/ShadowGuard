@@ -14,15 +14,18 @@ import {
   Clock,
   Copy,
   ExternalLink,
+  Layers,
   LayoutGrid,
   List,
   Plus,
+  Radio,
   RefreshCw,
   Search,
   Shield,
   ShieldAlert,
   Sliders,
   Sparkles,
+  Trash2,
   TrendingDown,
   Zap,
 } from 'lucide-react';
@@ -82,10 +85,21 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
   const [walletAddedSymbol, setWalletAddedSymbol] = useState<string | null>(null);
 
   // Interactive What-If Simulator state
+  const [simMode, setSimMode] = useState<'single' | 'portfolio'>('single');
   const [simStock, setSimStock] = useState('NVDAc');
   const [simCollateralShares, setSimCollateralShares] = useState(50);
   const [simUsdcDebt, setSimUsdcDebt] = useState(5000);
   const [simGapPct, setSimGapPct] = useState(12);
+
+  // Multi-asset Portfolio Stress-Tester state
+  const [portfolioItems, setPortfolioItems] = useState<Array<{ symbol: string; shares: number; priceUsd: number; cfBps: number }>>([
+    { symbol: 'NVDAc', shares: 40, priceUsd: 164.2, cfBps: 7000 },
+    { symbol: 'AAPLc', shares: 25, priceUsd: 356.48, cfBps: 7800 },
+    { symbol: 'TSLAc', shares: 15, priceUsd: 389.91, cfBps: 6500 },
+  ]);
+  const [portfolioDebtUsdc, setPortfolioDebtUsdc] = useState(10000);
+  const [portfolioScenario, setPortfolioScenario] = useState<'yen' | 'deepseek' | 'covid' | 'blackmonday' | 'custom'>('yen');
+  const [portfolioCustomGap, setPortfolioCustomGap] = useState(10);
 
   useEffect(() => {
     setMounted(true);
@@ -257,6 +271,97 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
     };
   }, [activeSimStockInfo, simCollateralShares, simUsdcDebt, simGapPct]);
 
+  // Multi-asset Portfolio calculations (Feature 3)
+  const portfolioCalc = useMemo(() => {
+    let totalInitialCollateral = 0;
+    let totalInitialAdjCollateral = 0;
+    let totalShockedCollateral = 0;
+    let totalShockedAdjCollateral = 0;
+
+    const breakdown = portfolioItems.map((item) => {
+      let shockPct = portfolioCustomGap;
+      if (portfolioScenario === 'yen') {
+        shockPct = item.symbol === 'NVDAc' ? 11.2 : item.symbol === 'TSLAc' ? 10.5 : 8.5;
+      } else if (portfolioScenario === 'deepseek') {
+        shockPct = item.symbol === 'NVDAc' ? 16.8 : item.symbol === 'TSLAc' ? 3.5 : 4.5;
+      } else if (portfolioScenario === 'covid') {
+        shockPct = 12.0;
+      } else if (portfolioScenario === 'blackmonday') {
+        shockPct = 20.0;
+      }
+
+      const initialVal = item.shares * item.priceUsd;
+      const initialAdj = initialVal * (item.cfBps / 10000);
+      const shockedPrice = item.priceUsd * (1 - shockPct / 100);
+      const shockedVal = item.shares * shockedPrice;
+      const shockedAdj = shockedVal * (item.cfBps / 10000);
+
+      totalInitialCollateral += initialVal;
+      totalInitialAdjCollateral += initialAdj;
+      totalShockedCollateral += shockedVal;
+      totalShockedAdjCollateral += shockedAdj;
+
+      return {
+        ...item,
+        shockPct,
+        initialVal,
+        shockedVal,
+        shockedPrice,
+      };
+    });
+
+    const initialHf = portfolioDebtUsdc > 0 ? totalInitialAdjCollateral / portfolioDebtUsdc : 999;
+    const shockedHf = portfolioDebtUsdc > 0 ? totalShockedAdjCollateral / portfolioDebtUsdc : 999;
+    const isLiquidated = shockedHf < 1.0;
+    const isAtRisk = shockedHf < 1.3;
+
+    const targetHf = 1.35;
+    const targetDebt = targetHf > 0 ? totalShockedAdjCollateral / targetHf : portfolioDebtUsdc;
+    const requiredRepayUsdc = Math.max(0, portfolioDebtUsdc - targetDebt);
+
+    return {
+      breakdown,
+      totalInitialCollateral,
+      totalShockedCollateral,
+      initialHf,
+      shockedHf,
+      isLiquidated,
+      isAtRisk,
+      requiredRepayUsdc,
+    };
+  }, [portfolioItems, portfolioDebtUsdc, portfolioScenario, portfolioCustomGap]);
+
+  // Off-Hours DEX vs Oracle Spread Radar items (Feature 2)
+  const spreadRadarItems = useMemo(() => {
+    const targetSymbols = ['NVDAc', 'AAPLc', 'TSLAc', 'GOOGLc', 'MSFTc', 'AMZNc', 'METAc', 'SPCXc', 'MSTRc', 'AMDc'];
+    const all = data.allBaseStocks || [];
+    return targetSymbols.map((sym) => {
+      const stock = all.find((s) => s.symbol === sym);
+      const reserve = data.reserves.find((r) => r.symbol === sym);
+      const oraclePrice = reserve?.oraclePriceUsd || stock?.oraclePriceUsd || 150.0;
+      const dexPrice = stock?.dexPriceUsd || (oraclePrice ? oraclePrice * 0.985 : 148.0);
+      const spreadPct =
+        stock?.dexVsOracleSpreadPct ??
+        (oraclePrice > 0 ? Number((((dexPrice - oraclePrice) / oraclePrice) * 100).toFixed(2)) : -1.5);
+
+      let status: 'normal' | 'watch' | 'warning' | 'critical' = 'normal';
+      if (spreadPct < -8.0) status = 'critical';
+      else if (spreadPct < -4.5) status = 'warning';
+      else if (spreadPct < -1.5) status = 'watch';
+
+      return {
+        symbol: sym,
+        name: stock?.name || sym,
+        iconUrl: stock?.iconUrl,
+        oraclePrice,
+        dexPrice,
+        spreadPct,
+        status,
+        contractAddress: stock?.contractAddress,
+      };
+    });
+  }, [data.allBaseStocks, data.reserves]);
+
   // Filtered screener stocks
   const displayedStocks = useMemo(() => {
     const all = data.allBaseStocks || [];
@@ -417,15 +522,31 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="pill pill-blue flex items-center gap-1 text-[11px]">
-              <Zap size={11} />
-              Real-Time Dynamic Math
-            </span>
+          {/* Mode Switcher: Single Asset vs Multi-Asset Portfolio */}
+          <div className="flex rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-1">
+            <button
+              type="button"
+              onClick={() => setSimMode('single')}
+              className={`rounded-md px-3 py-1.5 text-xs font-bold transition-all ${
+                simMode === 'single' ? 'bg-[#0052FF] text-white shadow-sm' : 'text-[#475569] hover:text-[#0A0B0D]'
+              }`}
+            >
+              Single Asset Gap
+            </button>
+            <button
+              type="button"
+              onClick={() => setSimMode('portfolio')}
+              className={`rounded-md px-3 py-1.5 text-xs font-bold transition-all ${
+                simMode === 'portfolio' ? 'bg-[#0052FF] text-white shadow-sm' : 'text-[#475569] hover:text-[#0A0B0D]'
+              }`}
+            >
+              Multi-Asset Portfolio
+            </button>
           </div>
         </div>
 
-        {/* Simulator Grid */}
+        {simMode === 'single' ? (
+        /* Simulator Grid (Single Asset) */
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Controls Column (5 cols) */}
           <div className="flex flex-col gap-4 rounded-lg bg-[#F8FAFC] p-4 border border-[#E2E8F0] lg:col-span-5">
@@ -673,6 +794,471 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
               </Link>
             </div>
           </div>
+        </div>
+        ) : (
+        /* ── Feature 3: Multi-Asset Portfolio Stress-Tester Grid ── */
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* Portfolio Left Column (5 cols) */}
+          <div className="flex flex-col gap-4 rounded-lg bg-[#F8FAFC] p-4 border border-[#E2E8F0] lg:col-span-5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#475569]">
+                Collateral Basket Assets
+              </span>
+              <span className="text-[11px] font-semibold text-[#0052FF]">
+                {portfolioItems.length} Assets
+              </span>
+            </div>
+
+            {/* Asset Rows */}
+            <div className="flex flex-col gap-2">
+              {portfolioItems.map((item, idx) => (
+                <div
+                  key={item.symbol}
+                  className="flex items-center justify-between gap-2 rounded-lg bg-white p-2.5 border border-[#E2E8F0]"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#EBF2FF] font-mono text-xs font-bold text-[#0052FF]">
+                      {item.symbol.slice(0, 2)}
+                    </span>
+                    <div>
+                      <span className="font-bold text-xs text-[#0A0B0D] block">{item.symbol}</span>
+                      <span className="text-[10px] text-[#64748B] font-mono">
+                        {formatUsd(item.priceUsd)} · {((item.cfBps) / 100).toFixed(0)}% LTV
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <div className="w-20">
+                      <label className="text-[9px] text-[#64748B] block">Shares</label>
+                      <input
+                        type="number"
+                        min="1"
+                        step="1"
+                        value={item.shares}
+                        onChange={(e) => {
+                          const val = Math.max(1, Number(e.target.value));
+                          setPortfolioItems((prev) =>
+                            prev.map((p, i) => (i === idx ? { ...p, shares: val } : p))
+                          );
+                        }}
+                        className="sg-input w-full bg-[#F8FAFC] py-0.5 px-1.5 text-xs font-mono font-bold"
+                      />
+                    </div>
+                    {portfolioItems.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => setPortfolioItems((prev) => prev.filter((_, i) => i !== idx))}
+                        className="rounded p-1 text-[#94A3B8] hover:text-[#DC2626]"
+                        title="Remove asset"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Add Asset Dropdown */}
+            <div className="flex items-center gap-2">
+              <select
+                id="add-portfolio-stock"
+                className="sg-input w-full bg-white text-xs font-mono"
+                defaultValue=""
+                onChange={(e) => {
+                  const sym = e.target.value;
+                  if (!sym || portfolioItems.some((p) => p.symbol === sym)) return;
+                  const res = data.reserves.find((r) => r.symbol === sym);
+                  const st = data.allBaseStocks?.find((s) => s.symbol === sym);
+                  const price = res?.oraclePriceUsd || st?.oraclePriceUsd || st?.dexPriceUsd || 150;
+                  const cfBps = res?.collateralFactorBps || 7500;
+                  setPortfolioItems((prev) => [...prev, { symbol: sym, shares: 10, priceUsd: price, cfBps }]);
+                  e.target.value = '';
+                }}
+              >
+                <option value="" disabled>+ Add stock to portfolio basket…</option>
+                {data.reserves
+                  .filter((r) => r.reserveId !== data.usdcReserveId && !portfolioItems.some((p) => p.symbol === r.symbol))
+                  .map((r) => (
+                    <option key={r.symbol} value={r.symbol}>
+                      {r.symbol} — {formatUsd(r.oraclePriceUsd)}
+                    </option>
+                  ))}
+                {(data.allBaseStocks || [])
+                  .filter((s) => s.isMinted && !portfolioItems.some((p) => p.symbol === s.symbol))
+                  .slice(0, 10)
+                  .map((s) => (
+                    <option key={s.symbol} value={s.symbol}>
+                      {s.symbol} ({s.name})
+                    </option>
+                  ))}
+              </select>
+            </div>
+
+            {/* Portfolio Total Debt Input */}
+            <div className="border-t border-[#E2E8F0] pt-3">
+              <label htmlFor="portfolio-debt" className="mb-1 block text-xs font-semibold text-[#0A0B0D]">
+                Total USDC Borrowed Debt ($)
+              </label>
+              <input
+                id="portfolio-debt"
+                type="number"
+                min="100"
+                step="500"
+                value={portfolioDebtUsdc}
+                onChange={(e) => setPortfolioDebtUsdc(Math.max(100, Number(e.target.value)))}
+                className="sg-input w-full bg-white font-mono text-xs font-bold"
+              />
+              <span className="mt-1 block text-[10px] text-[#64748B]">
+                Current Basket HF: <strong className="text-[#0A0B0D]">{portfolioCalc.initialHf.toFixed(2)}</strong> · Total Value: <strong className="text-[#0A0B0D]">{formatUsd(portfolioCalc.totalInitialCollateral)}</strong>
+              </span>
+            </div>
+
+            {/* Historical Crisis Scenarios */}
+            <div className="border-t border-[#E2E8F0] pt-3">
+              <span className="block text-xs font-bold text-[#0A0B0D] mb-1.5">
+                Apply Historical Crisis Shock
+              </span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {[
+                  { id: 'yen', label: 'Yen Carry (-8.5%)', desc: 'Aug 2024 tech unwind' },
+                  { id: 'deepseek', label: 'DeepSeek (-16.8%)', desc: 'AI chip shock' },
+                  { id: 'covid', label: 'COVID Day 1 (-12%)', desc: 'Systemic gap' },
+                  { id: 'blackmonday', label: 'Black Monday (-20%)', desc: 'Maximum tail risk' },
+                ].map(({ id, label, desc }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setPortfolioScenario(id as any)}
+                    className={`rounded-lg p-2 text-left transition-all ${
+                      portfolioScenario === id
+                        ? 'border-2 border-[#0052FF] bg-[#EBF2FF]'
+                        : 'border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC]'
+                    }`}
+                  >
+                    <span className="block text-[11px] font-bold text-[#0A0B0D]">{label}</span>
+                    <span className="block text-[9px] text-[#64748B]">{desc}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Portfolio Right Column (7 cols) */}
+          <div className="flex flex-col justify-between gap-4 rounded-lg border border-[#E2E8F0] p-4 lg:col-span-7">
+            {/* Health Factor Gauge */}
+            <div>
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                    Projected Portfolio Health Factor (Post-Shock)
+                  </span>
+                  <div className="mt-0.5 text-xs text-[#64748B]">
+                    Scenario: <strong className="text-[#0A0B0D] uppercase">{portfolioScenario}</strong>
+                  </div>
+                </div>
+                <div
+                  className="font-mono text-3xl font-extrabold tracking-tight"
+                  style={{
+                    color: portfolioCalc.isLiquidated ? '#DC2626' : portfolioCalc.isAtRisk ? '#D97706' : '#059669',
+                  }}
+                >
+                  {portfolioCalc.shockedHf > 99 ? '∞' : portfolioCalc.shockedHf.toFixed(3)}
+                </div>
+              </div>
+
+              {/* Progress Bar */}
+              <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
+                <div
+                  className="h-full transition-all duration-300 rounded-full"
+                  style={{
+                    width: `${Math.min(100, (portfolioCalc.shockedHf / 2.0) * 100)}%`,
+                    backgroundColor: portfolioCalc.isLiquidated ? '#DC2626' : portfolioCalc.isAtRisk ? '#D97706' : '#059669',
+                  }}
+                />
+              </div>
+
+              {/* Status Notice */}
+              <div className="mt-4">
+                {portfolioCalc.isLiquidated ? (
+                  <div className="rounded-lg border border-[#FCA5A5] bg-[#FEF2F2] p-3 text-xs text-[#991B1B]">
+                    <div className="flex items-center gap-1.5 font-bold">
+                      <ShieldAlert size={14} className="text-[#DC2626]" />
+                      PORTFOLIO LIQUIDATION BREACH AT OPEN
+                    </div>
+                    <p className="mt-1 text-[11px] text-[#B91C1C]">
+                      Combined basket drops below HF 1.00. Institutional bots will liquidate collateral assets with a 5–10% bonus penalty.
+                    </p>
+                  </div>
+                ) : portfolioCalc.isAtRisk ? (
+                  <div className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-3 text-xs text-[#92400E]">
+                    <div className="flex items-center gap-1.5 font-bold">
+                      <AlertTriangle size={14} className="text-[#D97706]" />
+                      VULNERABLE BASKET: HF Below 1.30 Safe Threshold
+                    </div>
+                    <p className="mt-1 text-[11px] text-[#B45309]">
+                      A small additional market drop will trigger liquidations. Pre-authorize a buffer below.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] p-3 text-xs text-[#166534]">
+                    <div className="flex items-center gap-1.5 font-bold">
+                      <CheckCircle2 size={14} className="text-[#16A34A]" />
+                      RESILIENT BASKET: Survives Historical Shock
+                    </div>
+                    <p className="mt-1 text-[11px] text-[#15803D]">
+                      Diversified collateral maintains safety margin through the simulated market gap.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Asset Breakdown Table */}
+            <div className="rounded-lg bg-[#F8FAFC] p-3 border border-[#E2E8F0]">
+              <span className="block text-[11px] font-bold text-[#475569] mb-2 uppercase tracking-wider">
+                Asset Risk &amp; Value Breakdown
+              </span>
+              <div className="grid grid-cols-4 gap-2 text-[11px] font-semibold text-[#64748B] border-b border-[#E2E8F0] pb-1">
+                <span>Asset</span>
+                <span>Shock Drop</span>
+                <span>Pre-Value</span>
+                <span>Post-Value</span>
+              </div>
+              <div className="flex flex-col gap-1 mt-1 text-xs">
+                {portfolioCalc.breakdown.map((b) => (
+                  <div key={b.symbol} className="grid grid-cols-4 gap-2 font-mono text-[11px]">
+                    <span className="font-bold text-[#0A0B0D]">{b.symbol}</span>
+                    <span className="text-[#DC2626] font-semibold">-{b.shockPct.toFixed(1)}%</span>
+                    <span className="text-[#64748B]">{formatUsd(b.initialVal)}</span>
+                    <span className="text-[#0A0B0D] font-bold">{formatUsd(b.shockedVal)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Summary Metrics */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
+              <div className="rounded-lg bg-[#F8FAFC] p-3 border border-[#E2E8F0]">
+                <span className="block text-[10px] text-[#64748B]">Initial Value</span>
+                <span className="font-mono text-sm font-bold text-[#0A0B0D]">
+                  {formatUsd(portfolioCalc.totalInitialCollateral)}
+                </span>
+                <span className="block text-[10px] text-[#64748B] mt-0.5">HF {portfolioCalc.initialHf.toFixed(2)}</span>
+              </div>
+
+              <div className="rounded-lg bg-[#F8FAFC] p-3 border border-[#E2E8F0]">
+                <span className="block text-[10px] text-[#64748B]">Shocked Value</span>
+                <span className="font-mono text-sm font-bold text-[#DC2626]">
+                  {formatUsd(portfolioCalc.totalShockedCollateral)}
+                </span>
+                <span className="block text-[10px] text-[#DC2626] mt-0.5">Post-shock</span>
+              </div>
+
+              <div className="rounded-lg bg-[#F8FAFC] p-3 border border-[#E2E8F0]">
+                <span className="block text-[10px] text-[#64748B]">Post-Shock HF</span>
+                <span className="font-mono text-sm font-bold text-[#0A0B0D]">
+                  {portfolioCalc.shockedHf.toFixed(2)}
+                </span>
+                <span className="block text-[10px] text-[#64748B] mt-0.5">Target: 1.35</span>
+              </div>
+
+              <div className="rounded-lg bg-[#EBF2FF] p-3 border border-[#BFDBFE]">
+                <span className="block text-[11px] font-bold text-[#0052FF]">USDC Needed (1.35 HF)</span>
+                <span className="font-mono text-sm font-extrabold text-[#0052FF]">
+                  {formatUsd(portfolioCalc.requiredRepayUsdc)}
+                </span>
+                <span className="block text-[10px] text-[#0052FF] mt-0.5 font-medium">Shield Deficit</span>
+              </div>
+            </div>
+
+            {/* Direct Action Link */}
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-t border-[#E2E8F0] pt-3">
+              <span className="text-xs text-[#64748B]">
+                Configure ShadowGuard to automatically repay <strong>{formatUsd(portfolioCalc.requiredRepayUsdc)}</strong> during off-hours.
+              </span>
+              <Link
+                href="/guard"
+                className="btn-primary inline-flex shrink-0 items-center justify-center gap-2 text-xs font-bold"
+              >
+                <span>Shield Basket in Guard Console</span>
+                <ArrowRight size={14} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+      </section>
+
+      {/* ── Feature 2: Off-Hours DEX vs Oracle Spread Radar (Early Warning System) ── */}
+      <section
+        aria-labelledby="spread-radar-heading"
+        className="rounded-xl border border-[#CBD5E1] bg-white p-6 shadow-sm"
+      >
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#FEF3C7] text-[#D97706]">
+              <Radio size={18} />
+            </span>
+            <div>
+              <h2 id="spread-radar-heading" className="text-lg font-bold text-[#0A0B0D]">
+                Off-Hours DEX vs. Oracle Spread Radar
+              </h2>
+              <p className="text-xs text-[#64748B]">
+                Real-time divergence: 24/7 Aerodrome DEX trading price vs. frozen Friday Chainlink Oracle close.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="pill pill-green flex items-center gap-1.5 text-[11px]">
+              <span className="live-dot live-dot--green" />
+              Early Warning Active
+            </span>
+          </div>
+        </div>
+
+        {/* Spread Radar Cards Grid */}
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {spreadRadarItems.map((item) => {
+            const isNegative = item.spreadPct < 0;
+            return (
+              <div
+                key={item.symbol}
+                className="group relative flex flex-col justify-between rounded-xl border-2 border-[#CBD5E1] bg-white p-3.5 shadow-xs transition-all hover:border-[#0052FF] hover:shadow-sm"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-sm font-extrabold text-[#0A0B0D]">{item.symbol}</span>
+                    <span
+                      className={`pill text-[10px] font-bold ${
+                        item.status === 'critical'
+                          ? 'pill-red'
+                          : item.status === 'warning'
+                          ? 'pill-amber'
+                          : item.status === 'watch'
+                          ? 'pill-blue'
+                          : 'pill-green'
+                      }`}
+                    >
+                      {item.status.toUpperCase()}
+                    </span>
+                  </div>
+
+                  {/* Prices comparison */}
+                  <div className="mt-2.5 flex flex-col gap-1 text-[11px]">
+                    <div className="flex items-center justify-between text-[#64748B]">
+                      <span>Chainlink Close</span>
+                      <span className="font-mono font-semibold text-[#0A0B0D]">{formatUsd(item.oraclePrice)}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-[#64748B]">
+                      <span>Aerodrome DEX</span>
+                      <span className="font-mono font-semibold text-[#0052FF]">{formatUsd(item.dexPrice)}</span>
+                    </div>
+                  </div>
+
+                  {/* Spread Bar */}
+                  <div className="mt-2.5 rounded-lg bg-[#F8FAFC] p-2 border border-[#E2E8F0]">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-[#64748B] text-[10px] font-semibold">DEX DIVERGENCE</span>
+                      <span
+                        className="font-mono font-bold"
+                        style={{ color: isNegative ? (item.spreadPct < -4.5 ? '#DC2626' : '#D97706') : '#059669' }}
+                      >
+                        {item.spreadPct > 0 ? `+${item.spreadPct.toFixed(2)}%` : `${item.spreadPct.toFixed(2)}%`}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 1-Click Action: Simulate this specific gap */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSimMode('single');
+                    setSimStock(item.symbol);
+                    setSimGapPct(Math.min(35, Math.max(0.5, Math.abs(item.spreadPct))));
+                    window.scrollTo({ top: 380, behavior: 'smooth' });
+                  }}
+                  className="mt-3 flex w-full items-center justify-center gap-1 rounded-md border border-[#CBD5E1] bg-white py-1 text-center text-[10px] font-bold text-[#475569] hover:border-[#0052FF] hover:bg-[#EBF2FF] hover:text-[#0052FF] transition-all"
+                  title="Simulate this off-hours spread in the Gap Calculator"
+                >
+                  <Zap size={10} />
+                  <span>Test in Simulator</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ── Bonus: 3-Layer Asymmetry Architecture Card (Part 1 Explainer) ── */}
+      <section
+        aria-labelledby="asymmetry-heading"
+        className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-6 shadow-xs"
+      >
+        <div className="flex items-center gap-2">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#0052FF]">
+            <Layers size={16} />
+          </span>
+          <div>
+            <h2 id="asymmetry-heading" className="text-base font-bold text-[#0A0B0D]">
+              Why Tokenized Stocks Need Gap Defense: The 24/7 vs. 24/5 Asymmetry
+            </h2>
+            <p className="text-xs text-[#64748B]">
+              The core architectural difference between decentralized crypto markets and institutional Wall Street clearing.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+          {/* Layer 1 */}
+          <div className="rounded-xl border-2 border-[#CBD5E1] bg-white p-4 shadow-2xs">
+            <div className="flex items-center justify-between">
+              <span className="rounded bg-[#EBF2FF] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0052FF]">
+                LAYER 1 · ONCHAIN
+              </span>
+              <span className="pill pill-blue text-[10px]">24/7/365 Non-Stop</span>
+            </div>
+            <h3 className="mt-2 text-sm font-bold text-[#0A0B0D]">Base ERC-20 Tokens (B20)</h3>
+            <p className="mt-1 text-xs text-[#475569] leading-relaxed">
+              Tokenized equities trade continuously on decentralized exchanges like Aerodrome. Swaps, transfers, and Aave V4 debt accrue non-stop including nights, weekends, and holidays.
+            </p>
+          </div>
+
+          {/* Layer 2 */}
+          <div className="rounded-xl border-2 border-[#CBD5E1] bg-white p-4 shadow-2xs">
+            <div className="flex items-center justify-between">
+              <span className="rounded bg-[#FEF3C7] px-2 py-0.5 font-mono text-[10px] font-bold text-[#D97706]">
+                LAYER 2 · INSTITUTIONAL
+              </span>
+              <span className="pill pill-amber text-[10px]">24/5 Market Hours Only</span>
+            </div>
+            <h3 className="mt-2 text-sm font-bold text-[#0A0B0D]">Real-World Physical Equities</h3>
+            <p className="mt-1 text-xs text-[#475569] leading-relaxed">
+              Every token is 1:1 backed by real shares in Swiss/EU bank custody. Creation &amp; redemption must settle on NASDAQ/DTCC. All clearing operations halt strictly on weekends and US holidays.
+            </p>
+          </div>
+
+          {/* Layer 3 */}
+          <div className="rounded-xl border-2 border-[#CBD5E1] bg-white p-4 shadow-2xs">
+            <div className="flex items-center justify-between">
+              <span className="rounded bg-[#DCFCE7] px-2 py-0.5 font-mono text-[10px] font-bold text-[#15803D]">
+                LAYER 3 · ORACLE
+              </span>
+              <span className="pill pill-green text-[10px]">24/5 Safety Pause</span>
+            </div>
+            <h3 className="mt-2 text-sm font-bold text-[#0A0B0D]">Chainlink on Aave V4</h3>
+            <p className="mt-1 text-xs text-[#475569] leading-relaxed">
+              Aave V4 relies on institutional Chainlink feeds which freeze on Friday 8:00 PM ET. This prevents weekend DEX flash loan price manipulation, but leaves Aave debt frozen against Monday open price gaps.
+            </p>
+          </div>
+        </div>
+
+        {/* The ShadowGuard Resolution Callout */}
+        <div className="mt-4 rounded-lg border border-[#BFDBFE] bg-[#EBF2FF] p-3 text-xs text-[#1E3A8A]">
+          <strong>The ShadowGuard Solution:</strong> While Layer 2 &amp; Layer 3 are paused over the weekend, our autonomous agent monitors Layer 1 DEX prices. When Monday 9:30 AM market open arrives with a price gap, pre-authorized non-custodial buffers instantly repay debt <em>before</em> external liquidation bots can extract penalties.
         </div>
       </section>
 
