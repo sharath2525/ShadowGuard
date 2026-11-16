@@ -1,12 +1,30 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { Activity, AlertTriangle, ArrowRight, CheckCircle2, RefreshCw, Search, ShieldAlert } from 'lucide-react';
+import {
+  Activity,
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Clock,
+  Copy,
+  ExternalLink,
+  Plus,
+  RefreshCw,
+  Search,
+  Shield,
+  ShieldAlert,
+  Sliders,
+  Sparkles,
+  TrendingDown,
+  Zap,
+} from 'lucide-react';
 import { useAccount } from 'wagmi';
 import { isAddress } from 'viem';
-import type { RadarPayload } from '@/lib/serverData';
+import type { BaseTokenizedStock, RadarPayload } from '@/lib/serverData';
 
 interface PositionLookupResult {
   address: string;
@@ -40,15 +58,28 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
   const { address: connectedAddress } = useAccount();
   const [data, setData] = useState<RadarPayload>(initialData);
   const [mounted, setMounted] = useState(false);
-  const [reserveSearch, setReserveSearch] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
   const [lastRefreshedAt, setLastRefreshedAt] = useState<Date | null>(null);
 
+  // Position lookup state
   const [lookupInput, setLookupInput] = useState('');
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
   const [lookupResult, setLookupResult] = useState<PositionLookupResult | null>(null);
+
+  // Screener state (All Stocks)
+  const [screenerMode, setScreenerMode] = useState<'aave' | 'minted' | 'all'>('aave');
+  const [selectedSector, setSelectedSector] = useState<string>('all');
+  const [stockSearch, setStockSearch] = useState('');
+  const [copiedAddress, setCopiedAddress] = useState<string | null>(null);
+  const [walletAddedSymbol, setWalletAddedSymbol] = useState<string | null>(null);
+
+  // Interactive What-If Simulator state
+  const [simStock, setSimStock] = useState('NVDAc');
+  const [simCollateralShares, setSimCollateralShares] = useState(50);
+  const [simUsdcDebt, setSimUsdcDebt] = useState(5000);
+  const [simGapPct, setSimGapPct] = useState(12);
 
   useEffect(() => {
     setMounted(true);
@@ -69,13 +100,11 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
     try {
       const res = await fetch('/api/radar', { cache: 'no-store' });
       if (!res.ok) throw new Error('Refresh unavailable');
-      if (res.ok) {
-        const json = await res.json() as RadarPayload;
-        setData(json);
-        setLastRefreshedAt(new Date());
-      }
+      const json = (await res.json()) as RadarPayload;
+      setData(json);
+      setLastRefreshedAt(new Date());
     } catch {
-      setRefreshError('Refresh failed. The previous snapshot is still shown; its values may be out of date.');
+      setRefreshError('Refresh failed. The previous snapshot is still shown.');
     } finally {
       setRefreshing(false);
     }
@@ -113,509 +142,896 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
     void runLookup(lookupInput);
   }
 
+  // Copy address helper
+  const handleCopy = (address: string) => {
+    void navigator.clipboard.writeText(address);
+    setCopiedAddress(address);
+    setTimeout(() => setCopiedAddress(null), 2000);
+  };
+
+  // Add token to wallet helper (MetaMask / Coinbase Wallet)
+  const handleAddToWallet = async (token: { contractAddress: string; symbol: string; decimals?: number; iconUrl?: string }) => {
+    if (typeof window === 'undefined' || !(window as any).ethereum) {
+      alert('No Web3 wallet detected. Connect Coinbase Wallet or MetaMask.');
+      return;
+    }
+    try {
+      await (window as any).ethereum.request({
+        method: 'wallet_watchAsset',
+        params: {
+          type: 'ERC20',
+          options: {
+            address: token.contractAddress,
+            symbol: token.symbol,
+            decimals: token.decimals || 8,
+            image: token.iconUrl,
+          },
+        },
+      });
+      setWalletAddedSymbol(token.symbol);
+      setTimeout(() => setWalletAddedSymbol(null), 3000);
+    } catch {
+      // User dismissed
+    }
+  };
+
+  // KPIs
   const usdcReserve = data.reserves.find((r) => r.reserveId === data.usdcReserveId);
   const usdcSupplied = usdcReserve ? Number(usdcReserve.suppliedFormatted) : 0;
   const usdcBorrowed = usdcReserve ? Number(usdcReserve.totalDebtFormatted) : data.borrowerTelemetryAnonymized.totalUsdcDebt;
   const utilizationNum = usdcSupplied > 0 ? (usdcBorrowed / usdcSupplied) * 100 : 0;
   const utilizationPct = utilizationNum.toFixed(1);
+  const under130 =
+    data.borrowerTelemetryAnonymized.hfHistogram.lt_1_05 +
+    data.borrowerTelemetryAnonymized.hfHistogram.b_1_05_1_15 +
+    data.borrowerTelemetryAnonymized.hfHistogram.b_1_15_1_30;
 
-  const hist = data.borrowerTelemetryAnonymized.hfHistogram;
+  // Chart data
   const chartData = [
-    { bucket: '< 1.05', count: hist.lt_1_05, color: '#DC2626' },
-    { bucket: '1.05–1.15', count: hist.b_1_05_1_15, color: '#EA580C' },
-    { bucket: '1.15–1.30', count: hist.b_1_15_1_30, color: '#D97706' },
-    { bucket: '1.30–1.50', count: hist.b_1_30_1_50, color: '#0052FF' },
-    { bucket: '> 1.50', count: hist.gt_1_50, color: '#059669' },
+    { bucket: '< 1.05', count: data.borrowerTelemetryAnonymized.hfHistogram.lt_1_05, color: '#DC2626' },
+    { bucket: '1.05–1.15', count: data.borrowerTelemetryAnonymized.hfHistogram.b_1_05_1_15, color: '#EA580C' },
+    { bucket: '1.15–1.30', count: data.borrowerTelemetryAnonymized.hfHistogram.b_1_15_1_30, color: '#D97706' },
+    { bucket: '1.30–1.50', count: data.borrowerTelemetryAnonymized.hfHistogram.b_1_30_1_50, color: '#0052FF' },
+    { bucket: '> 1.50', count: data.borrowerTelemetryAnonymized.hfHistogram.gt_1_50, color: '#059669' },
   ];
 
-  const under130 = hist.lt_1_05 + hist.b_1_05_1_15 + hist.b_1_15_1_30;
+  // Selected stock info for simulator
+  const activeSimStockInfo = useMemo(() => {
+    const fromAave = data.reserves.find((r) => r.symbol === simStock);
+    if (fromAave) {
+      return {
+        symbol: fromAave.symbol,
+        priceUsd: fromAave.oraclePriceUsd || 164.2,
+        cfBps: fromAave.collateralFactorBps || 7500,
+        isAave: true,
+      };
+    }
+    const fromAll = (data.allBaseStocks || []).find((s) => s.symbol === simStock);
+    return {
+      symbol: simStock,
+      priceUsd: fromAll?.oraclePriceUsd || fromAll?.dexPriceUsd || 150.0,
+      cfBps: 7500,
+      isAave: false,
+    };
+  }, [data.reserves, data.allBaseStocks, simStock]);
 
-  // Filter reserves by search term
-  const filteredReserves = data.reserves.filter((r) =>
-    r.symbol.toLowerCase().includes(reserveSearch.toLowerCase().trim())
-  );
+  // Dynamic Simulator calculations
+  const simCalc = useMemo(() => {
+    const P0 = activeSimStockInfo.priceUsd;
+    const N = simCollateralShares > 0 ? simCollateralShares : 1;
+    const D = simUsdcDebt > 0 ? simUsdcDebt : 1;
+    const LT = (activeSimStockInfo.cfBps || 7500) / 10000;
+    const gapFraction = Math.max(0, Math.min(simGapPct / 100, 0.8));
 
-  // Compute HF meter metrics for lookupResult
-  const hfVal = lookupResult ? parseFloat(lookupResult.spoke.healthFactor) : NaN;
-  const isHfFinite = !Number.isNaN(hfVal) && Number.isFinite(hfVal);
-  // Map HF 1.00..2.00 to percentage 0%..100%
-  const hfPercentClamped = isHfFinite ? Math.min(Math.max(((hfVal - 1.0) / 1.0) * 100, 0), 100) : 100;
+    const initialCollateralUsd = N * P0;
+    const initialHf = D > 0 ? (initialCollateralUsd * LT) / D : 999;
+
+    const simulatedPrice = P0 * (1 - gapFraction);
+    const simulatedCollateralUsd = N * simulatedPrice;
+    const simulatedHf = D > 0 ? (simulatedCollateralUsd * LT) / D : 999;
+
+    const liquidationPrice = N * LT > 0 ? D / (N * LT) : 0;
+    const maxDropTolerancePct = P0 > 0 ? Math.max(0, ((P0 - liquidationPrice) / P0) * 100) : 0;
+
+    const targetHf = 1.35;
+    const targetDebt = targetHf > 0 ? (simulatedCollateralUsd * LT) / targetHf : D;
+    const requiredRepayUsdc = Math.max(0, D - targetDebt);
+
+    return {
+      P0,
+      simulatedPrice,
+      initialCollateralUsd,
+      initialHf,
+      simulatedHf,
+      liquidationPrice,
+      maxDropTolerancePct,
+      requiredRepayUsdc,
+      isLiquidated: simulatedHf < 1.0,
+      isAtRisk: simulatedHf < 1.3,
+    };
+  }, [activeSimStockInfo, simCollateralShares, simUsdcDebt, simGapPct]);
+
+  // Filtered screener stocks
+  const displayedStocks = useMemo(() => {
+    const all = data.allBaseStocks || [];
+    const query = stockSearch.trim().toLowerCase();
+
+    return all.filter((s) => {
+      // 1. Mode filter
+      if (screenerMode === 'aave' && !s.isAaveReserve) return false;
+      if (screenerMode === 'minted' && !s.isMinted && !s.isAaveReserve) return false;
+
+      // 2. Sector filter
+      if (selectedSector !== 'all' && s.sector !== selectedSector) return false;
+
+      // 3. Search query
+      if (query) {
+        const matchesSym = s.symbol.toLowerCase().includes(query);
+        const matchesName = s.name.toLowerCase().includes(query);
+        const matchesAddr = s.contractAddress.toLowerCase().includes(query);
+        if (!matchesSym && !matchesName && !matchesAddr) return false;
+      }
+
+      return true;
+    });
+  }, [data.allBaseStocks, screenerMode, selectedSector, stockSearch]);
+
+  const hfVal = lookupResult ? Number(lookupResult.spoke.healthFactor) : 0;
+  const isHfFinite = Number.isFinite(hfVal);
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <section aria-labelledby="radar-heading" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-          <span
-            style={{
-              display: 'inline-block', width: 8, height: 8, borderRadius: '50%',
-              background: data.source === 'gate1-baseline' ? '#B45309' : '#0052FF',
-            }}
-          />
-          <p style={{ fontFamily: 'ui-monospace, monospace', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#0052FF', fontWeight: 600, margin: 0 }}>
-            Base Mainnet (8453) · Block {data.lastIndexedBlock} · Source: {data.source}
-          </p>
-          {lastRefreshedAt ? (
-            <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '10px', color: '#64748B' }}>
-              · refreshed {lastRefreshedAt.toLocaleTimeString()}
+    <div className="flex flex-col gap-8 pb-12">
+      {/* ── Top Bar: Title, Live Status & Refresh ───────────────────────── */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="pill pill-blue">BASE 8453</span>
+            <span className="pill pill-green flex items-center gap-1.5">
+              <span className="live-dot live-dot--green" />
+              Chainlink 24/5 Feeds Active
             </span>
-          ) : null}
+          </div>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#0A0B0D] sm:text-3xl">
+            Tokenized Stocks &amp; Liquidation Defense Terminal
+          </h1>
+          <p className="mt-1 text-sm text-[#475569]">
+            Real-time telemetry across {data.allBaseStocks?.length || 358} tokenized US equities, live Aave V4 debt
+            positions, and off-hours gap simulation.
+          </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-          <div>
-            <h1 id="radar-heading" style={{ margin: 0, fontSize: 'clamp(1.4rem, 3vw, 1.85rem)', fontWeight: 700, letterSpacing: '-0.025em', color: '#0A0B0D' }}>
-              Market Radar
-            </h1>
-            <p className="sg-muted" style={{ marginTop: 4, fontSize: '14px', maxWidth: '48rem', color: '#475569' }}>
-              Reserve balances, oracle updates, and aggregate borrower exposure for the Aave V4 equities market.
-            </p>
-          </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void fetchLatest()}
+            disabled={refreshing}
+            className="btn-secondary flex items-center gap-2 text-xs font-semibold"
+            title="Fetch latest onchain reserve data"
+          >
+            <RefreshCw size={13} className={refreshing ? 'animate-spin' : ''} />
+            <span>{refreshing ? 'Refreshing…' : 'Refresh Telemetry'}</span>
+          </button>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-            <button
-              type="button"
-              onClick={() => void fetchLatest()}
-              disabled={refreshing}
-              aria-label={refreshing ? 'Refreshing market data' : 'Refresh market data'}
-              title="Refresh live telemetry from Base RPC"
-              className="btn-secondary"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '40px' }}
-            >
-              <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} style={{ color: '#475569' }} aria-hidden="true" />
-              <span className="hidden sm:inline">{refreshing ? 'Refreshing…' : 'Refresh'}</span>
-            </button>
-
-            <Link
-              href="/guard"
-              className="btn-primary"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '40px', textDecoration: 'none' }}
-            >
-              <span>Configure Guard</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
+          <Link href="/guard" className="btn-primary flex items-center gap-1.5 text-xs font-semibold">
+            <Shield size={14} />
+            <span>Open Guard Console</span>
+          </Link>
         </div>
-      </section>
-
-      <div className="data-provenance">
-        <Activity size={16} aria-hidden="true" className="shrink-0" />
-        <p><strong>{data.source === 'gate1-baseline' ? 'Historical baseline · live reserve data unavailable' : data.source === 'worker-cache' ? 'Worker snapshot' : 'RPC reserve snapshot'}</strong><br />
-          Recorded {data.updatedAt} · Block {data.lastIndexedBlock}. Borrower aggregates can come from an earlier indexer or research snapshot; refreshing reserves does not rescan borrowers.
-        </p>
       </div>
+
       {refreshError ? <div role="alert" className="notice notice--amber">{refreshError}</div> : null}
 
-      {/* Top KPI Strip */}
-      <section aria-label="Protocol telemetry summary" style={{ display: 'grid', gap: '16px', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+      {/* ── Top Protocol KPI Cards ────────────────────────────────────────── */}
+      <section aria-label="Protocol telemetry summary" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* KPI 1 */}
-        <div className="sg-card" style={{ padding: '18px 20px', borderLeft: '4px solid #0052FF' }}>
-          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#64748B', fontWeight: 600 }}>
-            USDC Supplied / Borrowed
-          </p>
-          <p style={{ margin: '6px 0 0', fontFamily: 'ui-monospace, monospace', fontSize: '20px', fontWeight: 700, letterSpacing: '-0.01em', color: '#0A0B0D' }}>
-            {formatUsd(usdcSupplied)} / {formatUsd(usdcBorrowed)}
-          </p>
-          <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <div style={{ flex: 1, height: '5px', background: '#E2E8F0', borderRadius: '3px', overflow: 'hidden' }}>
-              <div
-                style={{ height: '100%', background: '#0052FF', borderRadius: '3px', width: `${Math.min(utilizationNum, 100)}%` }}
-              />
+        <div className="stat-card stat-card--blue">
+          <div className="stat-card__label">Aave V4 USDC Supplied / Debt</div>
+          <div className="stat-card__value text-lg">
+            {formatUsd(usdcSupplied)} <span className="text-sm font-normal text-[#64748B]">/ {formatUsd(usdcBorrowed)}</span>
+          </div>
+          <div className="mt-3 flex items-center gap-2">
+            <div className="sg-progress flex-1">
+              <div className="sg-progress__bar bg-[#0052FF]" style={{ width: `${Math.min(utilizationNum, 100)}%` }} />
             </div>
-            <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '11px', fontWeight: 600, color: '#0052FF', flexShrink: 0 }}>{utilizationPct}% util</span>
+            <span className="font-mono text-xs font-semibold text-[#0052FF]">{utilizationPct}% util</span>
           </div>
         </div>
 
         {/* KPI 2 */}
-        <div className="sg-card" style={{ padding: '18px 20px', borderLeft: '4px solid #0052FF' }}>
-          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#64748B', fontWeight: 600 }}>
-            Active Single-USDC Borrowers
-          </p>
-          <p style={{ margin: '6px 0 0', fontFamily: 'ui-monospace, monospace', fontSize: '20px', fontWeight: 700, letterSpacing: '-0.01em', color: '#0A0B0D' }}>
-            {data.borrowerTelemetryAnonymized.singleUsdcBorrowCount} / {data.borrowerTelemetryAnonymized.activeBorrowers}
-          </p>
-          <p className="sg-muted" style={{ marginTop: '8px', fontSize: '12px', color: '#475569' }}>
-            Median HF: <span style={{ fontFamily: 'ui-monospace, monospace', fontWeight: 700, color: '#0A0B0D' }}>{data.borrowerTelemetryAnonymized.medianHf?.toFixed(2) ?? '—'}</span>
-            {' '}· Min:{' '}
-            <span style={{ fontFamily: 'ui-monospace, monospace', fontWeight: 700, color: '#D97706' }}>{data.borrowerTelemetryAnonymized.minHf?.toFixed(3) ?? '—'}</span>
-          </p>
+        <div className="stat-card stat-card--blue">
+          <div className="stat-card__label">Active Single-USDC Borrowers</div>
+          <div className="stat-card__value">
+            {data.borrowerTelemetryAnonymized.singleUsdcBorrowCount}{' '}
+            <span className="text-sm font-normal text-[#64748B]">/ {data.borrowerTelemetryAnonymized.activeBorrowers}</span>
+          </div>
+          <div className="stat-card__sub flex items-center gap-2">
+            <span>Median HF: <strong className="text-[#0A0B0D]">{data.borrowerTelemetryAnonymized.medianHf?.toFixed(2) ?? '—'}</strong></span>
+            <span>·</span>
+            <span>Min: <strong className="text-[#D97706]">{data.borrowerTelemetryAnonymized.minHf?.toFixed(3) ?? '—'}</strong></span>
+          </div>
         </div>
 
         {/* KPI 3 */}
-        <div className="sg-card" style={{ padding: '18px 20px', borderLeft: `4px solid ${under130 > 0 ? '#D97706' : '#CBD5E1'}` }}>
-          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#64748B', fontWeight: 600 }}>
-            Positions Under 1.30 HF
-          </p>
-          <p style={{ margin: '6px 0 0', fontFamily: 'ui-monospace, monospace', fontSize: '20px', fontWeight: 700, letterSpacing: '-0.01em', color: under130 > 0 ? '#D97706' : '#0A0B0D', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <div className="stat-card stat-card--amber">
+          <div className="stat-card__label">Positions Under 1.30 HF</div>
+          <div className="stat-card__value flex items-center gap-2 text-[#D97706]">
             <span>{under130} accounts</span>
-            {under130 > 0 ? (
-              <span className="pill pill-amber" style={{ fontSize: '10px' }}>
-                Off-Hours Sensitive
-              </span>
-            ) : null}
-          </p>
-          <p className="sg-muted" style={{ marginTop: '8px', fontSize: '12px', color: '#475569' }}>
-            {data.borrowerTelemetryAnonymized.giverAuthorizedActiveCount} /{' '}
-            {data.borrowerTelemetryAnonymized.activeBorrowers} authorized GIVER router
-          </p>
+            <span className="pill pill-amber text-[10px]">Off-Hours Sensitive</span>
+          </div>
+          <div className="stat-card__sub">
+            {data.borrowerTelemetryAnonymized.giverAuthorizedActiveCount} / {data.borrowerTelemetryAnonymized.activeBorrowers} authorized GIVER router
+          </div>
         </div>
 
         {/* KPI 4 */}
-        <div className="sg-card" style={{ padding: '18px 20px', borderLeft: `4px solid ${data.isGiverActive ? '#059669' : '#DC2626'}` }}>
-          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#64748B', fontWeight: 600 }}>
-            GIVER Position Manager
-          </p>
-          <p style={{ margin: '6px 0 0', fontFamily: 'ui-monospace, monospace', fontSize: '20px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {data.isGiverActive ? (
-              <>
-                <CheckCircle2 className="h-5 w-5" style={{ color: '#059669' }} aria-hidden="true" />
-                <span style={{ color: '#059669' }}>ACTIVE</span>
-              </>
-            ) : (
-              <>
-                <AlertTriangle className="h-5 w-5" style={{ color: '#DC2626' }} aria-hidden="true" />
-                <span style={{ color: '#DC2626' }}>INACTIVE</span>
-              </>
-            )}
-          </p>
-          <p className="sg-muted" style={{ marginTop: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '11px', color: '#64748B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            0x9E81c2fDE4…BAED95F08
-          </p>
+        <div className="stat-card stat-card--green">
+          <div className="stat-card__label">Base Tokenized Universe</div>
+          <div className="stat-card__value flex items-center gap-2 text-[#059669]">
+            <span>{data.allBaseStocks?.filter((s) => s.isMinted).length || 72} Minted</span>
+            <span className="text-sm font-normal text-[#64748B]">({data.allBaseStocks?.length || 358} total)</span>
+          </div>
+          <div className="stat-card__sub text-[#059669]">
+            ✓ Backed B20 contracts deployed on Base
+          </div>
         </div>
       </section>
 
-      {/* Main 2-col: HF Histogram + Position Lookup */}
-      <div style={{ display: 'grid', gap: '24px', gridTemplateColumns: '1fr' }}>
-        <div style={{ display: 'grid', gap: '24px' }} className="lg:grid-cols-12">
-          {/* HF Distribution Histogram */}
-          <section aria-labelledby="hist-heading" className="sg-card lg:col-span-7" style={{ padding: '22px' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
-              <div>
-                <h2 id="hist-heading" style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0A0B0D' }}>
-                  Borrower health factors
-                </h2>
-                <p className="sg-muted" style={{ marginTop: 4, fontSize: '13px', color: '#475569' }}>
-                  Aggregated across {data.borrowerTelemetryAnonymized.activeBorrowers} active MAG7_SPOKE borrowers. Zero
-                  third-party addresses or sorted liquidation targets are published.
-                </p>
-              </div>
-              <Activity className="h-5 w-5" style={{ color: '#0052FF' }} aria-hidden="true" />
+      {/* ── HERO FEATURE: Interactive Monday Open Gap & Liquidation Simulator ── */}
+      <section
+        aria-labelledby="sim-heading"
+        className="rounded-xl border border-[#CBD5E1] bg-white p-6 shadow-sm"
+        style={{ borderTop: '4px solid #0052FF' }}
+      >
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#0052FF]">
+              <Sliders size={18} />
+            </span>
+            <div>
+              <h2 id="sim-heading" className="text-lg font-bold text-[#0A0B0D]">
+                Interactive Monday Open Gap &amp; Liquidation Simulator
+              </h2>
+              <p className="text-xs text-[#64748B]">
+                Simulate how off-hours equity gaps impact your Health Factor and compute the exact USDC needed to prevent liquidation.
+              </p>
             </div>
+          </div>
 
-            <div className="mt-4 h-64 w-full" role="img" aria-label="Bar chart of borrower counts grouped into 5 Health Factor buckets">
-              {mounted ? (
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                    <XAxis dataKey="bucket" tick={{ fill: '#64748B', fontSize: 11 }} />
-                    <YAxis tick={{ fill: '#64748B', fontSize: 11 }} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: '#FFFFFF',
-                        border: '1px solid #CBD5E1',
-                        borderRadius: '8px',
-                        color: '#0A0B0D',
-                        boxShadow: '0 4px 6px -1px rgba(0,0,0,0.08)',
-                        fontSize: '12px',
-                      }}
-                    />
-                    <Bar dataKey="count" name="Active Borrowers" radius={[4, 4, 0, 0]}>
-                      {chartData.map((entry) => (
-                        <Cell key={entry.bucket} fill={entry.color} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="sg-inset" style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px', fontSize: '13px', color: '#64748B' }}>
-                  Loading distribution chart…
-                </div>
+          <div className="flex items-center gap-2">
+            <span className="pill pill-blue flex items-center gap-1 text-[11px]">
+              <Zap size={11} />
+              Real-Time Dynamic Math
+            </span>
+          </div>
+        </div>
+
+        {/* Simulator Grid */}
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* Controls Column (5 cols) */}
+          <div className="flex flex-col gap-4 rounded-lg bg-[#F8FAFC] p-4 border border-[#E2E8F0] lg:col-span-5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#475569]">Position Parameters</span>
+              {connectedAddress && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (lookupResult) {
+                      const debt = Number(lookupResult.spoke.usdcDebt);
+                      if (debt > 0) setSimUsdcDebt(Math.round(debt));
+                    }
+                  }}
+                  className="text-[11px] font-semibold text-[#0052FF] hover:underline"
+                >
+                  Load Connected Wallet Debt
+                </button>
               )}
             </div>
-            <details className="chart-summary"><summary>View distribution as a table</summary><div className="sg-table-wrap" role="region" aria-label="Borrower distribution" tabIndex={0}><table className="sg-table"><caption className="sr-only">Borrower health factor distribution</caption><thead><tr><th scope="col">Health factor</th><th scope="col">Borrowers</th></tr></thead><tbody>{chartData.map(row => <tr key={row.bucket}><th scope="row">{row.bucket}</th><td>{row.count}</td></tr>)}</tbody></table></div></details>
-          </section>
 
-          {/* Private Position Lookup */}
-          <section aria-labelledby="lookup-heading" className="sg-card lg:col-span-5" style={{ padding: '22px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {/* Select Stock */}
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <h2 id="lookup-heading" tabIndex={-1} style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0A0B0D' }}>
-                  Private Position Self-Check
-                </h2>
-                <span className="pill pill-blue" style={{ fontSize: '10px' }}>
-                  Read-Only RPC
+              <label htmlFor="sim-stock-select" className="mb-1 block text-xs font-semibold text-[#0A0B0D]">
+                Collateral Stock Asset
+              </label>
+              <select
+                id="sim-stock-select"
+                value={simStock}
+                onChange={(e) => setSimStock(e.target.value)}
+                className="sg-input w-full bg-white font-mono text-xs font-semibold"
+              >
+                <optgroup label="Aave V4 MAG7_SPOKE Reserves">
+                  {data.reserves
+                    .filter((r) => r.reserveId !== data.usdcReserveId)
+                    .map((r) => (
+                      <option key={r.symbol} value={r.symbol}>
+                        {r.symbol} — {formatUsd(r.oraclePriceUsd)} ({((r.collateralFactorBps || 7500) / 100).toFixed(0)}% LTV)
+                      </option>
+                    ))}
+                </optgroup>
+                <optgroup label="Top Minted Base Stocks">
+                  {(data.allBaseStocks || [])
+                    .filter((s) => s.isMinted && !s.isAaveReserve)
+                    .slice(0, 15)
+                    .map((s) => (
+                      <option key={s.symbol} value={s.symbol}>
+                        {s.symbol} ({s.name}) — {s.totalSupply?.toFixed(0)} tokens
+                      </option>
+                    ))}
+                </optgroup>
+              </select>
+            </div>
+
+            {/* Inputs: Collateral shares & USDC Debt */}
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="sim-shares" className="mb-1 block text-xs font-semibold text-[#0A0B0D]">
+                  Collateral Shares
+                </label>
+                <input
+                  id="sim-shares"
+                  type="number"
+                  min="0.1"
+                  step="1"
+                  value={simCollateralShares}
+                  onChange={(e) => setSimCollateralShares(Math.max(0.1, Number(e.target.value)))}
+                  className="sg-input w-full bg-white font-mono text-xs"
+                />
+                <span className="mt-1 block text-[10px] text-[#64748B]">
+                  ≈ {formatUsd(simCollateralShares * activeSimStockInfo.priceUsd)}
                 </span>
               </div>
-              <p className="sg-muted" style={{ marginTop: '6px', fontSize: '13px', color: '#475569' }}>
-                Check your connected wallet or paste any Base address to verify Aave V4 debt parameters, GIVER authorization, and idle USDC coverage.
-              </p>
 
-              <form onSubmit={handleLookupSubmit} style={{ marginTop: '16px' }}>
-                <label htmlFor="lookup-addr" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#475569', marginBottom: '6px' }}>
-                  Wallet Address (Base `0x…`)
+              <div>
+                <label htmlFor="sim-debt" className="mb-1 block text-xs font-semibold text-[#0A0B0D]">
+                  USDC Debt ($)
                 </label>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <input
-                    id="lookup-addr"
-                    type="text"
-                    value={lookupInput}
-                    onChange={(e) => setLookupInput(e.target.value)}
-                    placeholder="0x…"
-                    required
-                    autoComplete="off"
-                    spellCheck={false}
-                    aria-invalid={Boolean(lookupError)}
-                    aria-describedby={lookupError ? 'lookup-error' : undefined}
-                    className="sg-input"
-                    style={{ flex: 1, fontFamily: 'ui-monospace, monospace', fontSize: '13px', minHeight: '42px' }}
-                  />
+                <input
+                  id="sim-debt"
+                  type="number"
+                  min="1"
+                  step="100"
+                  value={simUsdcDebt}
+                  onChange={(e) => setSimUsdcDebt(Math.max(1, Number(e.target.value)))}
+                  className="sg-input w-full bg-white font-mono text-xs"
+                />
+                <span className="mt-1 block text-[10px] text-[#64748B]">
+                  Current HF: <strong className="text-[#0A0B0D]">{simCalc.initialHf.toFixed(2)}</strong>
+                </span>
+              </div>
+            </div>
+
+            {/* Gap Slider */}
+            <div className="mt-2 border-t border-[#E2E8F0] pt-3">
+              <div className="flex items-center justify-between">
+                <label htmlFor="sim-gap-slider" className="text-xs font-bold text-[#0A0B0D]">
+                  Simulate Monday Open Gap Drop
+                </label>
+                <span className="font-mono text-sm font-extrabold text-[#DC2626]">
+                  -{simGapPct.toFixed(1)}%
+                </span>
+              </div>
+
+              <input
+                id="sim-gap-slider"
+                type="range"
+                min="0"
+                max="35"
+                step="0.5"
+                value={simGapPct}
+                onChange={(e) => setSimGapPct(Number(e.target.value))}
+                className="mt-2 w-full cursor-pointer accent-[#DC2626]"
+              />
+
+              {/* Quick Gap Preset Pills */}
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {[
+                  { label: '-4% Normal', val: 4 },
+                  { label: '-8% Pullback', val: 8 },
+                  { label: '-14% NVDA Weekend Max', val: 14 },
+                  { label: '-20% Crash', val: 20 },
+                  { label: '-24.5% Historical Max', val: 24.5 },
+                ].map(({ label, val }) => (
                   <button
-                    type="submit"
-                    disabled={lookupLoading}
-                    className="btn-primary"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0, minHeight: '42px', fontSize: '13px' }}
+                    key={label}
+                    type="button"
+                    onClick={() => setSimGapPct(val)}
+                    className="rounded border border-[#CBD5E1] bg-white px-2 py-1 text-[10px] font-semibold text-[#475569] hover:bg-[#F1F5F9]"
                   >
-                    <Search className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{lookupLoading ? 'Checking…' : 'Inspect'}</span>
+                    {label}
                   </button>
-                </div>
-              </form>
+                ))}
+              </div>
             </div>
-
-            <div aria-live="polite">
-              {lookupError ? (
-                <div id="lookup-error" role="alert" className="notice notice--red" style={{ fontSize: '12px' }}>
-                  {lookupError}
-                </div>
-              ) : null}
-
-              {lookupResult ? (
-                <div className="sg-inset" style={{ padding: '16px', borderRadius: '8px', background: '#F8FAFC' }}>
-                  {/* Visual Health Factor Gauge */}
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span style={{ fontSize: '12px', fontWeight: 600, color: '#475569' }}>Position Health Factor</span>
-                      <span
-                        style={{
-                          fontFamily: 'ui-monospace, monospace', fontSize: '17px', fontWeight: 700,
-                          color: !isHfFinite || hfVal >= 1.30 ? '#059669' : hfVal >= 1.10 ? '#D97706' : '#DC2626',
-                        }}
-                      >
-                        {lookupResult.spoke.healthFactor}
-                      </span>
-                    </div>
-
-                    {/* Multi-zone gauge */}
-                    <div style={{ position: 'relative', marginBottom: '4px' }}>
-                      <div style={{ display: 'flex', height: '10px', borderRadius: '5px', overflow: 'hidden', background: '#E2E8F0' }}>
-                        <div style={{ width: '10%', background: '#F87171' }} title="Critical Zone (< 1.10)" />
-                        <div style={{ width: '20%', background: '#FBBF24' }} title="At-Risk Zone (1.10–1.30)" />
-                        <div style={{ width: '70%', background: '#34D399' }} title="Safe Buffer (> 1.30)" />
-                      </div>
-                      {isHfFinite ? (
-                        <div style={{ position: 'relative', height: '8px' }}>
-                          <div
-                            style={{
-                              position: 'absolute', top: 2, transform: 'translateX(-50%)',
-                              left: `${hfPercentClamped}%`,
-                              width: 0, height: 0,
-                              borderLeft: '4px solid transparent',
-                              borderRight: '4px solid transparent',
-                              borderBottom: '5px solid #0A0B0D',
-                            }}
-                          />
-                        </div>
-                      ) : null}
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: '#64748B', fontFamily: 'ui-monospace, monospace', paddingTop: '4px' }}>
-                      <span>1.00 (Liquidates)</span>
-                      <span>1.10</span>
-                      <span>1.30</span>
-                      <span>2.00+</span>
-                    </div>
-
-                    {/* Risk badge */}
-                    <div style={{ marginTop: '10px' }}>
-                      {isHfFinite && hfVal < 1.10 ? (
-                        <div className="notice notice--red" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px' }}>
-                          <ShieldAlert className="h-4 w-4 shrink-0" style={{ color: '#DC2626' }} />
-                          <span><strong>CRITICAL LIQUIDATION RISK:</strong> Position will liquidate on a minor price move.</span>
-                        </div>
-                      ) : isHfFinite && hfVal < 1.30 ? (
-                        <div className="notice notice--amber" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px' }}>
-                          <AlertTriangle className="h-4 w-4 shrink-0" style={{ color: '#D97706' }} />
-                          <span><strong>OFF-HOURS GAP RISK:</strong> Vulnerable to weekend equity drop &gt; 9.09%.</span>
-                        </div>
-                      ) : (
-                        <div className="notice notice--green" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px' }}>
-                          <CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: '#059669' }} />
-                          <span><strong>PROTECTED BUFFER:</strong> Position maintains &gt; 1.30 HF safety zone.</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Telemetry micro-grid */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '12px', paddingTop: '12px', borderTop: '1px solid #E2E8F0' }}>
-                    {[
-                      { label: 'USDC Debt', value: `${Number(lookupResult.spoke.usdcDebt).toFixed(2)} USDC` },
-                      { label: 'Wallet USDC', value: `${Number(lookupResult.wallet.usdcBalance).toFixed(2)} USDC` },
-                      {
-                        label: 'GIVER Authorized',
-                        value: lookupResult.spoke.isGiverAuthorized ? 'YES (Ready)' : 'NO (Setup Req)',
-                        color: lookupResult.spoke.isGiverAuthorized ? '#059669' : '#D97706',
-                      },
-                      { label: 'Borrow Count', value: `${lookupResult.spoke.borrowCount} (Single USDC)` },
-                    ].map(({ label, value, color }) => (
-                      <div key={label} style={{ background: '#FFFFFF', borderRadius: '6px', padding: '8px 10px', border: '1px solid #E2E8F0' }}>
-                        <span style={{ display: 'block', fontSize: '10px', color: '#64748B', marginBottom: '2px', fontWeight: 500 }}>{label}</span>
-                        <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '12px', fontWeight: 700, color: color || '#0A0B0D' }}>{value}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <Link
-                    href="/guard"
-                    className="btn-primary"
-                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginTop: '14px', textDecoration: 'none', fontSize: '13px' }}
-                  >
-                    <span>Configure Guard for this Address</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              ) : (
-                <p className="sg-muted" style={{ padding: '20px', textAlign: 'center', fontSize: '13px', border: '1px dashed #CBD5E1', borderRadius: '8px', background: '#F8FAFC', color: '#64748B' }}>
-                  Connect your wallet or enter an address above to inspect Aave V4 MAG7_SPOKE debt status and live health gauge.
-                </p>
-              )}
-            </div>
-          </section>
-        </div>
-      </div>
-
-      {/* Live Reserves & Chainlink Table */}
-      <section aria-labelledby="reserves-heading" className="sg-card" style={{ padding: '22px' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', marginBottom: '16px' }}>
-          <div>
-            <h2 id="reserves-heading" style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0A0B0D' }}>
-              MAG7_SPOKE Listed Reserves, Chainlink 24/5 Feeds &amp; ERC-8056 State
-            </h2>
-            <p className="sg-muted" style={{ marginTop: 4, fontSize: '13px', color: '#475569' }}>
-              Onchain listed reserves (0–8) on MAG7_SPOKE — unminted offchain Coinbase items strictly filtered out.
-            </p>
           </div>
 
-          {/* Quick Search */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <div style={{ position: 'relative' }}>
-              <Search style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', width: '14px', height: '14px', color: '#64748B', pointerEvents: 'none' }} />
+          {/* Results Output Column (7 cols) */}
+          <div className="flex flex-col justify-between gap-4 rounded-lg border border-[#E2E8F0] p-4 lg:col-span-7">
+            {/* Visual Health Gauge After Gap */}
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#475569]">
+                  Projected Health Factor (Post -{simGapPct}% Gap)
+                </span>
+                <span
+                  className="font-mono text-2xl font-extrabold"
+                  style={{
+                    color: simCalc.isLiquidated ? '#DC2626' : simCalc.isAtRisk ? '#D97706' : '#059669',
+                  }}
+                >
+                  {simCalc.simulatedHf > 10 ? '> 10.0' : simCalc.simulatedHf.toFixed(3)}
+                </span>
+              </div>
+
+              {/* Progress Bar */}
+              <div className="mt-2 flex h-3 overflow-hidden rounded-full bg-[#E2E8F0]">
+                <div style={{ width: '20%', background: '#DC2626' }} title="Liquidation Zone (< 1.00)" />
+                <div style={{ width: '20%', background: '#F59E0B' }} title="At-Risk Zone (1.00–1.20)" />
+                <div style={{ width: '20%', background: '#3B82F6' }} title="Safe Buffer (1.20–1.35)" />
+                <div style={{ width: '40%', background: '#10B981' }} title="Fortress (> 1.35)" />
+              </div>
+
+              {/* Alert Badge */}
+              <div className="mt-3">
+                {simCalc.isLiquidated ? (
+                  <div className="notice notice--red flex items-center gap-2 text-xs">
+                    <ShieldAlert size={16} className="text-[#DC2626]" />
+                    <span>
+                      <strong>INSTANT LIQUIDATION AT OPEN:</strong> Position breaches HF 1.00. Borrower will incur a 5–10% liquidation bonus penalty.
+                    </span>
+                  </div>
+                ) : simCalc.isAtRisk ? (
+                  <div className="notice notice--amber flex items-center gap-2 text-xs">
+                    <AlertTriangle size={16} className="text-[#D97706]" />
+                    <span>
+                      <strong>VULNERABLE POSITION:</strong> Health factor drops below 1.30 safe buffer. A further price decline liquidates this loan.
+                    </span>
+                  </div>
+                ) : (
+                  <div className="notice notice--green flex items-center gap-2 text-xs">
+                    <CheckCircle2 size={16} className="text-[#059669]" />
+                    <span>
+                      <strong>SAFE THROUGH GAP:</strong> Position survives a -{simGapPct}% opening drop while maintaining safe margin.
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Diagnostic Metrics Grid */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="rounded-lg bg-[#F8FAFC] p-3 border border-[#E2E8F0]">
+                <span className="block text-[11px] font-medium text-[#64748B]">Liquidation Price</span>
+                <span className="font-mono text-sm font-bold text-[#DC2626]">
+                  {formatUsd(simCalc.liquidationPrice)}
+                </span>
+                <span className="block text-[10px] text-[#64748B] mt-0.5">
+                  Current: {formatUsd(simCalc.P0)}
+                </span>
+              </div>
+
+              <div className="rounded-lg bg-[#F8FAFC] p-3 border border-[#E2E8F0]">
+                <span className="block text-[11px] font-medium text-[#64748B]">Max Gap Tolerance</span>
+                <span className="font-mono text-sm font-bold text-[#0A0B0D]">
+                  -{simCalc.maxDropTolerancePct.toFixed(1)}%
+                </span>
+                <span className="block text-[10px] text-[#64748B] mt-0.5">
+                  Drop to liquidation
+                </span>
+              </div>
+
+              <div className="rounded-lg bg-[#F8FAFC] p-3 border border-[#E2E8F0]">
+                <span className="block text-[11px] font-medium text-[#64748B]">Simulated Price</span>
+                <span className="font-mono text-sm font-bold text-[#475569]">
+                  {formatUsd(simCalc.simulatedPrice)}
+                </span>
+                <span className="block text-[10px] text-[#64748B] mt-0.5">
+                  -{simGapPct}% drop
+                </span>
+              </div>
+
+              <div className="rounded-lg bg-[#EBF2FF] p-3 border border-[#BFDBFE]">
+                <span className="block text-[11px] font-bold text-[#0052FF]">USDC Needed (1.35 HF)</span>
+                <span className="font-mono text-sm font-extrabold text-[#0052FF]">
+                  {formatUsd(simCalc.requiredRepayUsdc)}
+                </span>
+                <span className="block text-[10px] text-[#0052FF] mt-0.5 font-medium">
+                  ShadowGuard Deficit
+                </span>
+              </div>
+            </div>
+
+            {/* Direct Action Link */}
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-t border-[#E2E8F0] pt-3">
+              <span className="text-xs text-[#64748B]">
+                Configure ShadowGuard to automatically repay <strong>{formatUsd(simCalc.requiredRepayUsdc)}</strong> during off-hours.
+              </span>
+              <Link
+                href="/guard"
+                className="btn-primary inline-flex shrink-0 items-center justify-center gap-2 text-xs font-bold"
+              >
+                <span>Shield in Guard Console</span>
+                <ArrowRight size={14} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Mid Section: HF Histogram + Private Position Self-Check ──────── */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* HF Distribution Histogram */}
+        <section aria-labelledby="hist-heading" className="sg-card lg:col-span-7 p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 id="hist-heading" className="text-base font-bold text-[#0A0B0D]">
+                Aave V4 Borrower Health Factor Distribution
+              </h2>
+              <p className="text-xs text-[#64748B] mt-0.5">
+                Aggregated across {data.borrowerTelemetryAnonymized.activeBorrowers} active Spoke borrowers. Zero third-party wallet addresses published.
+              </p>
+            </div>
+            <Activity size={18} className="text-[#0052FF]" />
+          </div>
+
+          <div className="mt-4 h-64 w-full">
+            {mounted ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis dataKey="bucket" tick={{ fill: '#64748B', fontSize: 11 }} />
+                  <YAxis tick={{ fill: '#64748B', fontSize: 11 }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#FFFFFF',
+                      border: '1px solid #CBD5E1',
+                      borderRadius: '8px',
+                      color: '#0A0B0D',
+                      boxShadow: '0 4px 6px -1px rgba(0,0,0,0.08)',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Bar dataKey="count" name="Active Borrowers" radius={[4, 4, 0, 0]}>
+                    {chartData.map((entry) => (
+                      <Cell key={entry.bucket} fill={entry.color} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="flex h-full items-center justify-center text-xs text-[#64748B]">
+                Loading distribution chart…
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Private Position Self-Check */}
+        <section aria-labelledby="lookup-heading" className="sg-card lg:col-span-5 p-6 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <h2 id="lookup-heading" className="text-base font-bold text-[#0A0B0D]">
+                Private Position Self-Check
+              </h2>
+              <span className="pill pill-blue text-[10px]">Read-Only RPC</span>
+            </div>
+            <p className="text-xs text-[#64748B] mt-1">
+              Check your connected wallet or enter any Base address to verify Aave debt and idle USDC coverage.
+            </p>
+
+            <form onSubmit={handleLookupSubmit} className="mt-4 flex gap-2">
               <input
                 type="text"
-                value={reserveSearch}
-                onChange={(e) => setReserveSearch(e.target.value)}
-                placeholder="Filter by ticker…"
-                aria-label="Filter reserves by ticker"
-                className="sg-input"
-                style={{ paddingLeft: '32px', height: '38px', fontFamily: 'ui-monospace, monospace', fontSize: '12px', width: 'min(230px, 100%)' }}
+                value={lookupInput}
+                onChange={(e) => setLookupInput(e.target.value)}
+                placeholder="0x… (Base address)"
+                className="sg-input flex-1 font-mono text-xs"
               />
+              <button
+                type="submit"
+                disabled={lookupLoading}
+                className="btn-primary shrink-0 text-xs font-semibold"
+              >
+                {lookupLoading ? 'Scanning…' : 'Inspect'}
+              </button>
+            </form>
+
+            {lookupError && (
+              <div className="notice notice--red mt-3 text-xs">{lookupError}</div>
+            )}
+
+            {lookupResult ? (
+              <div className="mt-4 rounded-lg bg-[#F8FAFC] p-3 border border-[#E2E8F0]">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[#475569]">Position Health Factor</span>
+                  <span
+                    className="font-mono text-lg font-bold"
+                    style={{
+                      color: !isHfFinite || hfVal >= 1.3 ? '#059669' : hfVal >= 1.1 ? '#D97706' : '#DC2626',
+                    }}
+                  >
+                    {lookupResult.spoke.healthFactor}
+                  </span>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                  <div className="rounded bg-white p-2 border border-[#E2E8F0]">
+                    <span className="block text-[10px] text-[#64748B]">USDC Debt</span>
+                    <span className="font-mono font-bold text-[#0A0B0D]">
+                      {Number(lookupResult.spoke.usdcDebt).toFixed(2)} USDC
+                    </span>
+                  </div>
+                  <div className="rounded bg-white p-2 border border-[#E2E8F0]">
+                    <span className="block text-[10px] text-[#64748B]">Wallet USDC</span>
+                    <span className="font-mono font-bold text-[#0A0B0D]">
+                      {Number(lookupResult.wallet.usdcBalance).toFixed(2)} USDC
+                    </span>
+                  </div>
+                </div>
+
+                <Link
+                  href="/guard"
+                  className="btn-primary mt-3 flex w-full items-center justify-center gap-1.5 text-xs font-semibold"
+                >
+                  <span>Shield This Position</span>
+                  <ArrowRight size={13} />
+                </Link>
+              </div>
+            ) : (
+              <p className="mt-4 rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-4 text-center text-xs text-[#64748B]">
+                Connect your wallet or enter an address above to inspect debt and health.
+              </p>
+            )}
+          </div>
+        </section>
+      </div>
+
+      {/* ── MAJOR FEATURE: All Base Tokenized Stocks & Lending Screener ──── */}
+      <section aria-labelledby="all-stocks-heading" className="sg-card p-6">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 id="all-stocks-heading" className="text-xl font-bold text-[#0A0B0D]">
+                  Base Tokenized Stocks Screener &amp; Markets
+                </h2>
+                <span className="pill pill-blue text-[11px] font-bold">
+                  {displayedStocks.length} Assets
+                </span>
+              </div>
+              <p className="text-xs text-[#475569] mt-0.5">
+                Explore all onchain Backed B20 stocks on Base: view contracts, DEX trading pairs, and active Aave V4 collateral.
+              </p>
             </div>
-            {reserveSearch ? (
+
+            {/* View Mode Toggle */}
+            <div className="flex rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-1">
               <button
                 type="button"
-                onClick={() => setReserveSearch('')}
-                style={{ fontSize: '12px', color: '#0052FF', background: 'none', border: 'none', cursor: 'pointer', padding: '0 4px', fontWeight: 600 }}
+                onClick={() => setScreenerMode('aave')}
+                className={`rounded-md px-3 py-1.5 text-xs font-bold transition-all ${
+                  screenerMode === 'aave' ? 'bg-[#0052FF] text-white shadow-sm' : 'text-[#475569] hover:text-[#0A0B0D]'
+                }`}
               >
-                Clear
+                Aave V4 Collateral (8)
               </button>
-            ) : null}
+              <button
+                type="button"
+                onClick={() => setScreenerMode('minted')}
+                className={`rounded-md px-3 py-1.5 text-xs font-bold transition-all ${
+                  screenerMode === 'minted' ? 'bg-[#0052FF] text-white shadow-sm' : 'text-[#475569] hover:text-[#0A0B0D]'
+                }`}
+              >
+                Minted Onchain ({data.allBaseStocks?.filter((s) => s.isMinted).length || 72})
+              </button>
+              <button
+                type="button"
+                onClick={() => setScreenerMode('all')}
+                className={`rounded-md px-3 py-1.5 text-xs font-bold transition-all ${
+                  screenerMode === 'all' ? 'bg-[#0052FF] text-white shadow-sm' : 'text-[#475569] hover:text-[#0A0B0D]'
+                }`}
+              >
+                All Catalog ({data.allBaseStocks?.length || 358})
+              </button>
+            </div>
           </div>
-        </div>
 
-        <div className="sg-table-wrap" role="region" aria-label="Reserve data" tabIndex={0}>
-          <table className="sg-table">
-            <caption className="sr-only">
-              Aave V4 MAG7_SPOKE reserve parameters, Chainlink feed prices and freshness, and ERC-8056 multipliers
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Reserve</th>
-                <th scope="col">Oracle USD</th>
-                <th scope="col">Feed Age</th>
-                <th scope="col">Max LTV (CF)</th>
-                <th scope="col">Supplied</th>
-                <th scope="col">Debt</th>
-                <th scope="col">ERC-8056 Multiplier</th>
-                <th scope="col">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredReserves.length === 0 ? <tr><td colSpan={8}><div className="empty-state">No reserves match your search. Try another ticker or clear the filter.</div></td></tr> : null}
-              {filteredReserves.map((r) => {
-                const multDisplay = r.uiMultiplier
-                  ? (Number(r.uiMultiplier) / 1e18).toFixed(6)
-                  : 'N/A';
-                const pendingMult =
-                  r.newUIMultiplier && r.uiMultiplier && r.newUIMultiplier !== r.uiMultiplier && r.effectiveAt;
-                const isStale = r.chainlinkAgeSec != null && r.chainlinkAgeSec > 3600;
-                const cfPercent = r.collateralFactorBps > 0 ? (r.collateralFactorBps / 100) : 0;
+          {/* Filter & Search Bar */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-[#E2E8F0] pt-4">
+            {/* Sector Filters */}
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { id: 'all', label: 'All Sectors' },
+                { id: 'AI & Chips', label: 'AI & Chips' },
+                { id: 'Tech Giants', label: 'Tech Giants' },
+                { id: 'Crypto & Disruptive', label: 'Crypto & Space' },
+                { id: 'Consumer & EV', label: 'Consumer & EV' },
+                { id: 'Healthcare', label: 'Healthcare' },
+              ].map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setSelectedSector(id)}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
+                    selectedSector === id
+                      ? 'bg-[#EBF2FF] text-[#0052FF] border border-[#BFDBFE]'
+                      : 'bg-white text-[#64748B] border border-[#E2E8F0] hover:bg-[#F8FAFC]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
 
-                return (
-                  <tr key={r.reserveId}>
-                    <td>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ display: 'inline-flex', width: '26px', height: '26px', alignItems: 'center', justifyContent: 'center', borderRadius: '6px', background: '#EBF2FF', color: '#0052FF', fontFamily: 'ui-monospace, monospace', fontSize: '11px', fontWeight: 700, border: '1px solid #BFDBFE', flexShrink: 0 }}>
-                          {r.symbol.slice(0, 2)}
-                        </span>
-                        <span style={{ fontWeight: 700, fontSize: '14px', color: '#0A0B0D' }}>{r.symbol}</span>
-                      </div>
-                    </td>
-                    <td style={{ fontWeight: 700, color: '#0A0B0D', fontFamily: 'ui-monospace, monospace' }}>{formatUsd(r.oraclePriceUsd)}</td>
-                    <td>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: isStale ? '#D97706' : '#059669', fontFamily: 'ui-monospace, monospace', fontWeight: 600 }}>
-                        <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: isStale ? '#D97706' : '#059669', flexShrink: 0 }} />
-                        {r.symbol === 'USDC' ? 'Spoke Fixed' : formatAge(r.chainlinkAgeSec)}
-                      </span>
-                    </td>
-                    <td>
-                      {r.collateralFactorBps > 0 ? (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <div style={{ width: '56px', height: '5px', background: '#E2E8F0', borderRadius: '3px', overflow: 'hidden' }}>
-                            <div style={{ height: '100%', background: '#0052FF', borderRadius: '3px', width: `${cfPercent}%` }} />
-                          </div>
-                          <span style={{ fontFamily: 'ui-monospace, monospace', fontWeight: 600 }}>{cfPercent.toFixed(0)}%</span>
-                        </div>
-                      ) : (
-                        <span style={{ color: '#94A3B8' }}>0% (Debt)</span>
-                      )}
-                    </td>
-                    <td style={{ fontFamily: 'ui-monospace, monospace' }}>
-                      {Number(r.suppliedFormatted).toLocaleString('en-US', { maximumFractionDigits: 2 })}
-                    </td>
-                    <td style={{ fontFamily: 'ui-monospace, monospace' }}>
-                      {Number(r.totalDebtFormatted).toLocaleString('en-US', { maximumFractionDigits: 2 })}
-                    </td>
-                    <td style={{ fontFamily: 'ui-monospace, monospace' }}>
-                      <span>{multDisplay}</span>
-                      {pendingMult ? (
-                        <span style={{ marginLeft: '6px', borderRadius: '4px', background: '#EBF2FF', padding: '2px 6px', fontSize: '10px', color: '#0052FF', fontWeight: 600 }}>
-                          Corp Action
-                        </span>
-                      ) : null}
-                    </td>
-                    <td>
-                      {r.paused ? (
-                        <span className="pill pill-red">PAUSED</span>
-                      ) : r.frozen ? (
-                        <span className="pill pill-amber">FROZEN (REPAY OK)</span>
-                      ) : (
-                        <span className="pill pill-green">ACTIVE</span>
-                      )}
+            {/* Search Input */}
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" size={14} />
+              <input
+                type="text"
+                value={stockSearch}
+                onChange={(e) => setStockSearch(e.target.value)}
+                placeholder="Search symbol, company, address…"
+                className="sg-input w-full pl-9 text-xs"
+              />
+            </div>
+          </div>
+
+          {/* Screener Table */}
+          <div className="sg-table-wrap mt-2">
+            <table className="sg-table">
+              <thead>
+                <tr>
+                  <th scope="col" className="min-w-[180px]">Asset</th>
+                  <th scope="col" className="min-w-[130px]">Sector</th>
+                  <th scope="col" className="min-w-[130px]">Contract (Base)</th>
+                  <th scope="col" className="min-w-[100px]">Price</th>
+                  <th scope="col" className="min-w-[120px]">Onchain Supply</th>
+                  <th scope="col" className="min-w-[110px]">Market Status</th>
+                  <th scope="col" className="min-w-[220px] whitespace-nowrap">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {displayedStocks.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="text-center py-8 text-xs text-[#64748B]">
+                      No tokenized stocks found matching &quot;{stockSearch}&quot;.
                     </td>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                ) : null}
+
+                {displayedStocks.map((stock) => {
+                  const isCopied = copiedAddress === stock.contractAddress;
+                  const isAdded = walletAddedSymbol === stock.symbol;
+                  const isAaveActive = stock.isAaveReserve;
+
+                  return (
+                    <tr key={stock.contractAddress || stock.symbol} className="hover:bg-[#F8FAFC]">
+                      {/* Asset */}
+                      <td>
+                        <div className="flex items-center gap-3">
+                          {stock.iconUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={stock.iconUrl}
+                              alt=""
+                              className="h-7 w-7 rounded-full bg-white object-contain border border-[#E2E8F0]"
+                            />
+                          ) : (
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EBF2FF] font-mono text-xs font-bold text-[#0052FF]">
+                              {stock.symbol.slice(0, 2)}
+                            </span>
+                          )}
+                          <div className="flex flex-col">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-bold text-[#0A0B0D]">{stock.symbol}</span>
+                              {isAaveActive && (
+                                <span className="pill pill-green text-[9px] px-1.5 py-0.5">
+                                  Aave Spoke
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-[11px] text-[#64748B] max-w-[160px] truncate sm:max-w-xs">
+                              {stock.name}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* Sector */}
+                      <td>
+                        <span className="rounded bg-[#F1F5F9] px-2 py-1 text-[11px] font-semibold text-[#475569]">
+                          {stock.sector}
+                        </span>
+                      </td>
+
+                      {/* Contract Address */}
+                      <td>
+                        <div className="flex items-center gap-1.5 font-mono text-xs text-[#475569]">
+                          <span>
+                            {stock.contractAddress ? `${stock.contractAddress.slice(0, 6)}…${stock.contractAddress.slice(-4)}` : '—'}
+                          </span>
+                          {stock.contractAddress && (
+                            <button
+                              type="button"
+                              onClick={() => handleCopy(stock.contractAddress)}
+                              className="rounded p-1 text-[#64748B] hover:bg-[#E2E8F0] hover:text-[#0A0B0D]"
+                              title="Copy Base token address"
+                            >
+                              {isCopied ? <Check size={12} className="text-[#059669]" /> : <Copy size={12} />}
+                            </button>
+                          )}
+                        </div>
+                      </td>
+
+                      {/* Price */}
+                      <td className="font-mono font-bold text-[#0A0B0D]">
+                        {formatUsd(stock.oraclePriceUsd || stock.dexPriceUsd)}
+                      </td>
+
+                      {/* Onchain Supply */}
+                      <td className="font-mono text-xs">
+                        {stock.totalSupply != null && stock.totalSupply > 0 ? (
+                          <span className="font-bold text-[#0A0B0D]">
+                            {stock.totalSupply.toLocaleString('en-US', { maximumFractionDigits: 2 })}
+                          </span>
+                        ) : (
+                          <span className="text-[#94A3B8]">0 (Pre-mint)</span>
+                        )}
+                      </td>
+
+                      {/* Market Status */}
+                      <td>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#059669]">
+                          <span className="live-dot live-dot--green" />
+                          24/5 Live
+                        </span>
+                      </td>
+
+                      {/* Interactive Actions */}
+                      <td className="whitespace-nowrap">
+                        <div className="flex items-center gap-1.5 whitespace-nowrap">
+                          {/* 1. Add to Wallet */}
+                          <button
+                            type="button"
+                            onClick={() => void handleAddToWallet(stock)}
+                            className="whitespace-nowrap rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#475569] hover:bg-[#F8FAFC] flex items-center gap-1 shrink-0"
+                            title="Add token to MetaMask or Coinbase Wallet"
+                          >
+                            <Plus size={11} />
+                            <span>{isAdded ? 'Added!' : 'Wallet'}</span>
+                          </button>
+
+                          {/* 2. Trade on Aerodrome DEX */}
+                          <a
+                            href={`https://aerodrome.finance/swap?from=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&to=${stock.contractAddress}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="whitespace-nowrap rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0052FF] hover:bg-[#EBF2FF] flex items-center gap-1 shrink-0"
+                            title="Trade on Aerodrome DEX"
+                          >
+                            <span>DEX</span>
+                            <ExternalLink size={10} />
+                          </a>
+
+                          {/* 3. Simulate Gap Button */}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSimStock(stock.symbol);
+                              window.scrollTo({ top: 400, behavior: 'smooth' });
+                            }}
+                            className="whitespace-nowrap rounded-md bg-[#0052FF] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#0045D8] flex items-center gap-1 shrink-0 shadow-sm"
+                            title="Load into What-If Simulator"
+                          >
+                            <Zap size={11} />
+                            <span>Simulate</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
     </div>

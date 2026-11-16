@@ -70,6 +70,25 @@ async function readJsonSafe<T>(filePath: string): Promise<T | null> {
   }
 }
 
+export interface BaseTokenizedStock {
+  symbol: string;
+  name: string;
+  contractAddress: string;
+  decimals: number;
+  iconUrl?: string;
+  isin?: string;
+  adgmIsin?: string;
+  totalSupply: number | null;
+  isMinted: boolean;
+  isAaveReserve: boolean;
+  aaveReserveId?: number;
+  oraclePriceUsd: number | null;
+  dexPriceUsd: number | null;
+  dexLiquidityUsd: number | null;
+  sector: 'AI & Chips' | 'Tech Giants' | 'Crypto & Disruptive' | 'Consumer & EV' | 'Healthcare' | 'Industrial & Finance';
+  multiplier: number;
+}
+
 export interface RadarPayload {
   source: 'worker-cache' | 'live-rpc' | 'gate1-baseline';
   updatedAt: string;
@@ -100,6 +119,7 @@ export interface RadarPayload {
     newUIMultiplier: string | null;
     effectiveAt: number | null;
   }>;
+  allBaseStocks: BaseTokenizedStock[];
   borrowerTelemetryAnonymized: {
     activeBorrowers: number;
     singleUsdcBorrowCount: number;
@@ -175,8 +195,72 @@ export async function getRadarData(): Promise<RadarPayload> {
         uiMultiplier: string | null;
         newUIMultiplier: string | null;
         effectiveAt: number | null;
+        oracleUsd?: number | null;
+        topDexPair?: {
+          dexId?: string;
+          priceUsd?: number;
+          liquidityUsd?: number;
+          volume24hUsd?: number;
+        } | null;
       }>;
     }>(resolve(DATA_DIR, 'gate3-dex-b20.json'));
+
+    const catalogAll = await readJsonSafe<{
+      count: number;
+      tokens: Array<{
+        contract_address?: string;
+        address?: string;
+        symbol: string;
+        name: string;
+        decimals: number;
+        icon_url?: string;
+        isin?: string;
+        adgm_isin?: string;
+        total_supply?: number | string;
+        multiplier?: number;
+      }>;
+    }>(resolve(DATA_DIR, 'coinbase-catalog-all.json'));
+
+    const resolveStockSector = (sym: string, name: string): BaseTokenizedStock['sector'] => {
+      const s = sym.toUpperCase();
+      const n = (name || '').toLowerCase();
+      if (s.includes('NVDA') || s.includes('AMD') || s.includes('ARM') || s.includes('QBTS') || s.includes('SOUN') || s.includes('SNDK') || s.includes('ORCL')) return 'AI & Chips';
+      if (s.includes('MSTR') || s.includes('SPCX') || s.includes('DJT') || s.includes('COIN') || s.includes('CRCL') || s.includes('XXI')) return 'Crypto & Disruptive';
+      if (s.includes('AAPL') || s.includes('MSFT') || s.includes('GOOGL') || s.includes('META') || s.includes('AMZN') || s.includes('NFLX') || s.includes('ZM')) return 'Tech Giants';
+      if (s.includes('HIMS') || s.includes('PFE') || s.includes('ABSI') || s.includes('SLS') || n.includes('health') || n.includes('therapeutics') || n.includes('pharma') || n.includes('bio')) return 'Healthcare';
+      if (s.includes('TSLA') || s.includes('NIO') || s.includes('AMC') || s.includes('DIS') || s.includes('HTZ') || s.includes('BJ') || s.includes('KSS') || s.includes('PLNT') || s.includes('FUN') || s.includes('LYFT') || s.includes('ABNB') || s.includes('RKT')) return 'Consumer & EV';
+      return 'Industrial & Finance';
+    };
+
+    const buildAllBaseStocks = (activeReserves: RadarPayload['reserves']): BaseTokenizedStock[] => {
+      const reserveMap = new Map(activeReserves.map((r) => [r.symbol.toUpperCase(), r]));
+      const dexPairsMap = new Map(gate3?.b20Tokens?.map((t) => [t.symbol.toUpperCase(), t]) || []);
+
+      return (catalogAll?.tokens || []).map((t) => {
+        const symUpper = (t.symbol || '').toUpperCase();
+        const res = reserveMap.get(symUpper);
+        const dex = dexPairsMap.get(symUpper);
+        const sup = t.total_supply != null ? Number(t.total_supply) : null;
+        return {
+          symbol: t.symbol,
+          name: t.name || t.symbol,
+          contractAddress: t.contract_address || t.address || '',
+          decimals: Number(t.decimals) || 8,
+          iconUrl: t.icon_url || undefined,
+          isin: t.isin || undefined,
+          adgmIsin: t.adgm_isin || undefined,
+          totalSupply: sup,
+          isMinted: Boolean(sup && sup > 0),
+          isAaveReserve: Boolean(res),
+          aaveReserveId: res?.reserveId,
+          oraclePriceUsd: res?.oraclePriceUsd ?? dex?.oracleUsd ?? null,
+          dexPriceUsd: dex?.topDexPair?.priceUsd ?? null,
+          dexLiquidityUsd: dex?.topDexPair?.liquidityUsd ?? null,
+          sector: resolveStockSector(t.symbol, t.name),
+          multiplier: t.multiplier ? Number(t.multiplier) : 1,
+        };
+      });
+    };
 
     try {
       const client = getServerPublicClient();
@@ -292,6 +376,7 @@ export async function getRadarData(): Promise<RadarPayload> {
         isTakerActive: Boolean(isTakerActive),
         usdcReserveId: Number(USDC_RESERVE_ID),
         reserves,
+        allBaseStocks: buildAllBaseStocks(reserves),
         borrowerTelemetryAnonymized: telemetry,
       };
 
@@ -299,13 +384,30 @@ export async function getRadarData(): Promise<RadarPayload> {
       return payload;
     } catch {
       if (cached) {
-        const payload: RadarPayload = { source: 'worker-cache', ...cached };
+        const payload: RadarPayload = {
+          source: 'worker-cache',
+          ...cached,
+          allBaseStocks: (cached as any).allBaseStocks || buildAllBaseStocks((cached as any).reserves || []),
+        };
         inMemoryRadarCache = { data: payload, cachedAt: Date.now() };
         return payload;
       }
       if (gate1) {
         const b20Map = new Map(gate3?.b20Tokens?.map((t) => [t.symbol, t]) || []);
         const feedMap = new Map(gate1.feeds?.map((f) => [f.symbol, f]) || []);
+        const baselineReserves = gate1.reserves.map((r) => {
+          const b20 = b20Map.get(r.symbol);
+          const fd = feedMap.get(r.symbol);
+          return {
+            ...r,
+            oraclePriceUsd: r.oraclePrice8Dec ? Number(r.oraclePrice8Dec) : null,
+            chainlinkUpdatedAt: fd?.updatedAt ?? null,
+            chainlinkAgeSec: fd?.ageSec ?? null,
+            uiMultiplier: b20?.uiMultiplier ?? null,
+            newUIMultiplier: b20?.newUIMultiplier ?? null,
+            effectiveAt: b20?.effectiveAt ?? null,
+          };
+        });
         const payload: RadarPayload = {
           source: 'gate1-baseline',
           updatedAt: gate1.generatedAt,
@@ -316,19 +418,8 @@ export async function getRadarData(): Promise<RadarPayload> {
           isGiverActive: gate1.isGiverActive,
           isTakerActive: gate1.isTakerActive,
           usdcReserveId: gate1.usdcReserveId,
-          reserves: gate1.reserves.map((r) => {
-            const b20 = b20Map.get(r.symbol);
-            const fd = feedMap.get(r.symbol);
-            return {
-              ...r,
-              oraclePriceUsd: r.oraclePrice8Dec ? Number(r.oraclePrice8Dec) : null,
-              chainlinkUpdatedAt: fd?.updatedAt ?? null,
-              chainlinkAgeSec: fd?.ageSec ?? null,
-              uiMultiplier: b20?.uiMultiplier ?? null,
-              newUIMultiplier: b20?.newUIMultiplier ?? null,
-              effectiveAt: b20?.effectiveAt ?? null,
-            };
-          }),
+          reserves: baselineReserves,
+          allBaseStocks: buildAllBaseStocks(baselineReserves as any),
           borrowerTelemetryAnonymized: gate1.borrowerTelemetryAnonymized,
         };
         inMemoryRadarCache = { data: payload, cachedAt: Date.now() };
