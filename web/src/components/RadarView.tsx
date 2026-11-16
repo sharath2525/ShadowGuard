@@ -9,9 +9,13 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Copy,
   ExternalLink,
+  LayoutGrid,
+  List,
   Plus,
   RefreshCw,
   Search,
@@ -69,9 +73,11 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
   const [lookupResult, setLookupResult] = useState<PositionLookupResult | null>(null);
 
   // Screener state (All Stocks)
-  const [screenerMode, setScreenerMode] = useState<'aave' | 'minted' | 'all'>('aave');
+  const [screenerMode, setScreenerMode] = useState<'aave' | 'minted' | 'all'>('minted');
   const [selectedSector, setSelectedSector] = useState<string>('all');
   const [stockSearch, setStockSearch] = useState('');
+  const [layoutView, setLayoutView] = useState<'grid' | 'table'>('grid');
+  const [currentPage, setCurrentPage] = useState<number>(1);
   const [copiedAddress, setCopiedAddress] = useState<string | null>(null);
   const [walletAddedSymbol, setWalletAddedSymbol] = useState<string | null>(null);
 
@@ -275,6 +281,20 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
       return true;
     });
   }, [data.allBaseStocks, screenerMode, selectedSector, stockSearch]);
+
+  // Pagination & Layout calculations
+  const ITEMS_PER_PAGE = layoutView === 'grid' ? 12 : 15;
+  const totalPages = Math.max(1, Math.ceil(displayedStocks.length / ITEMS_PER_PAGE));
+
+  // Reset to page 1 whenever filters or mode change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [screenerMode, selectedSector, stockSearch, layoutView]);
+
+  const paginatedStocks = useMemo(() => {
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    return displayedStocks.slice(start, start + ITEMS_PER_PAGE);
+  }, [displayedStocks, currentPage, ITEMS_PER_PAGE]);
 
   const hfVal = lookupResult ? Number(lookupResult.spoke.healthFactor) : 0;
   const isHfFinite = Number.isFinite(hfVal);
@@ -802,35 +822,61 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
               </p>
             </div>
 
-            {/* View Mode Toggle */}
-            <div className="flex rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-1">
-              <button
-                type="button"
-                onClick={() => setScreenerMode('aave')}
-                className={`rounded-md px-3 py-1.5 text-xs font-bold transition-all ${
-                  screenerMode === 'aave' ? 'bg-[#0052FF] text-white shadow-sm' : 'text-[#475569] hover:text-[#0A0B0D]'
-                }`}
-              >
-                Aave V4 Collateral (8)
-              </button>
-              <button
-                type="button"
-                onClick={() => setScreenerMode('minted')}
-                className={`rounded-md px-3 py-1.5 text-xs font-bold transition-all ${
-                  screenerMode === 'minted' ? 'bg-[#0052FF] text-white shadow-sm' : 'text-[#475569] hover:text-[#0A0B0D]'
-                }`}
-              >
-                Minted Onchain ({data.allBaseStocks?.filter((s) => s.isMinted).length || 72})
-              </button>
-              <button
-                type="button"
-                onClick={() => setScreenerMode('all')}
-                className={`rounded-md px-3 py-1.5 text-xs font-bold transition-all ${
-                  screenerMode === 'all' ? 'bg-[#0052FF] text-white shadow-sm' : 'text-[#475569] hover:text-[#0A0B0D]'
-                }`}
-              >
-                All Catalog ({data.allBaseStocks?.length || 358})
-              </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {/* View Mode Toggle */}
+              <div className="flex rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-1">
+                <button
+                  type="button"
+                  onClick={() => setScreenerMode('aave')}
+                  className={`rounded-md px-3 py-1.5 text-xs font-bold transition-all ${
+                    screenerMode === 'aave' ? 'bg-[#0052FF] text-white shadow-sm' : 'text-[#475569] hover:text-[#0A0B0D]'
+                  }`}
+                >
+                  Aave V4 Collateral (8)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScreenerMode('minted')}
+                  className={`rounded-md px-3 py-1.5 text-xs font-bold transition-all ${
+                    screenerMode === 'minted' ? 'bg-[#0052FF] text-white shadow-sm' : 'text-[#475569] hover:text-[#0A0B0D]'
+                  }`}
+                >
+                  Minted Onchain ({data.allBaseStocks?.filter((s) => s.isMinted).length || 72})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScreenerMode('all')}
+                  className={`rounded-md px-3 py-1.5 text-xs font-bold transition-all ${
+                    screenerMode === 'all' ? 'bg-[#0052FF] text-white shadow-sm' : 'text-[#475569] hover:text-[#0A0B0D]'
+                  }`}
+                >
+                  All Catalog ({data.allBaseStocks?.length || 358})
+                </button>
+              </div>
+
+              {/* Grid / Table Layout Toggle */}
+              <div className="flex rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-1">
+                <button
+                  type="button"
+                  onClick={() => setLayoutView('grid')}
+                  className={`rounded-md p-1.5 transition-all ${
+                    layoutView === 'grid' ? 'bg-[#0052FF] text-white shadow-sm' : 'text-[#64748B] hover:text-[#0A0B0D]'
+                  }`}
+                  title="Grid View (Stock Boxes)"
+                >
+                  <LayoutGrid size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLayoutView('table')}
+                  className={`rounded-md p-1.5 transition-all ${
+                    layoutView === 'table' ? 'bg-[#0052FF] text-white shadow-sm' : 'text-[#64748B] hover:text-[#0A0B0D]'
+                  }`}
+                  title="Table View"
+                >
+                  <List size={15} />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -874,30 +920,176 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
             </div>
           </div>
 
-          {/* Screener Table */}
-          <div className="sg-table-wrap mt-2">
-            <table className="sg-table">
-              <thead>
-                <tr>
-                  <th scope="col" className="min-w-[180px]">Asset</th>
-                  <th scope="col" className="min-w-[130px]">Sector</th>
-                  <th scope="col" className="min-w-[130px]">Contract (Base)</th>
-                  <th scope="col" className="min-w-[100px]">Price</th>
-                  <th scope="col" className="min-w-[120px]">Onchain Supply</th>
-                  <th scope="col" className="min-w-[110px]">Market Status</th>
-                  <th scope="col" className="min-w-[220px] whitespace-nowrap">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {displayedStocks.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="text-center py-8 text-xs text-[#64748B]">
-                      No tokenized stocks found matching &quot;{stockSearch}&quot;.
-                    </td>
-                  </tr>
-                ) : null}
+          {/* Screener Content: Grid of Stock Boxes or Table */}
+          {displayedStocks.length === 0 ? (
+            <div className="mt-4 rounded-xl border-2 border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-12 text-center">
+              <Search className="mx-auto mb-2 text-[#94A3B8]" size={28} />
+              <p className="text-sm font-semibold text-[#475569]">
+                No tokenized stocks found matching &quot;{stockSearch}&quot;
+              </p>
+              <p className="mt-1 text-xs text-[#64748B]">
+                Try adjusting your search query or switching sector filters.
+              </p>
+            </div>
+          ) : layoutView === 'grid' ? (
+            /* ── Stock Boxes Grid View (Thick Borders & Hover Lift) ── */
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {paginatedStocks.map((stock) => {
+                const isCopied = copiedAddress === stock.contractAddress;
+                const isAdded = walletAddedSymbol === stock.symbol;
+                const isAaveActive = stock.isAaveReserve;
 
-                {displayedStocks.map((stock) => {
+                return (
+                  <div
+                    key={stock.contractAddress || stock.symbol}
+                    className="group relative flex flex-col justify-between rounded-xl border-2 border-[#CBD5E1] bg-white p-4 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-[#0052FF] hover:shadow-md"
+                  >
+                    <div>
+                      {/* Top row: Icon + Ticker + Badge */}
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          {stock.iconUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={stock.iconUrl}
+                              alt=""
+                              className="h-9 w-9 shrink-0 rounded-full border border-[#E2E8F0] bg-white object-contain p-0.5 shadow-xs"
+                            />
+                          ) : (
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EBF2FF] font-mono text-xs font-bold text-[#0052FF] border border-[#BFDBFE]">
+                              {stock.symbol.slice(0, 2)}
+                            </span>
+                          )}
+                          <div className="min-w-0">
+                            <span className="font-bold text-[#0A0B0D] text-sm tracking-tight block">
+                              {stock.symbol}
+                            </span>
+                            <p className="truncate text-xs text-[#64748B] max-w-[130px]" title={stock.name}>
+                              {stock.name}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Status Badge */}
+                        {isAaveActive ? (
+                          <span className="shrink-0 rounded-md bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-bold text-[#15803D] border border-[#BBF7D0]">
+                            Aave Spoke
+                          </span>
+                        ) : stock.isMinted ? (
+                          <span className="shrink-0 rounded-md bg-[#EBF2FF] px-2 py-0.5 text-[10px] font-bold text-[#0052FF] border border-[#BFDBFE]">
+                            Minted
+                          </span>
+                        ) : (
+                          <span className="shrink-0 rounded-md bg-[#F1F5F9] px-2 py-0.5 text-[10px] font-medium text-[#64748B]">
+                            Catalog
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Sector & Contract Row */}
+                      <div className="mt-3 flex items-center justify-between border-t border-[#F1F5F9] pt-2 text-[11px]">
+                        <span className="rounded bg-[#F8FAFC] px-2 py-0.5 font-medium text-[#475569] border border-[#E2E8F0]">
+                          {stock.sector}
+                        </span>
+                        <div className="flex items-center gap-1 font-mono text-[#64748B]">
+                          <span>
+                            {stock.contractAddress
+                              ? `${stock.contractAddress.slice(0, 6)}…${stock.contractAddress.slice(-4)}`
+                              : '—'}
+                          </span>
+                          {stock.contractAddress && (
+                            <button
+                              type="button"
+                              onClick={() => handleCopy(stock.contractAddress)}
+                              className="rounded p-1 text-[#64748B] hover:bg-[#E2E8F0] hover:text-[#0A0B0D] transition-colors"
+                              title="Copy Base contract address"
+                            >
+                              {isCopied ? (
+                                <Check size={12} className="text-[#059669]" />
+                              ) : (
+                                <Copy size={12} />
+                              )}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Metrics Box (Thick bordered micro-card inside) */}
+                      <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
+                        <div>
+                          <span className="block text-[10px] font-medium uppercase tracking-wider text-[#64748B]">Price</span>
+                          <span className="font-mono text-xs font-bold text-[#0A0B0D]">
+                            {formatUsd(stock.oraclePriceUsd || stock.dexPriceUsd)}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="block text-[10px] font-medium uppercase tracking-wider text-[#64748B]">Supply</span>
+                          <span className="font-mono text-xs font-bold text-[#0A0B0D]">
+                            {stock.totalSupply && stock.totalSupply > 0
+                              ? stock.totalSupply.toLocaleString('en-US', { maximumFractionDigits: 1 })
+                              : 'Pre-mint'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Actions Footer */}
+                    <div className="mt-4 flex items-center gap-1.5 border-t border-[#F1F5F9] pt-3">
+                      <button
+                        type="button"
+                        onClick={() => void handleAddToWallet(stock)}
+                        className="flex-1 whitespace-nowrap rounded-lg border border-[#CBD5E1] bg-white py-1.5 text-center text-xs font-semibold text-[#475569] shadow-xs hover:bg-[#F8FAFC] hover:border-[#94A3B8] transition-all flex items-center justify-center gap-1"
+                        title="Add token to MetaMask or Coinbase Wallet"
+                      >
+                        <Plus size={11} />
+                        <span>{isAdded ? 'Added!' : 'Wallet'}</span>
+                      </button>
+
+                      <a
+                        href={`https://aerodrome.finance/swap?from=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&to=${stock.contractAddress}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 whitespace-nowrap rounded-lg border border-[#CBD5E1] bg-white py-1.5 text-center text-xs font-semibold text-[#0052FF] shadow-xs hover:bg-[#EBF2FF] hover:border-[#BFDBFE] transition-all flex items-center justify-center gap-1"
+                        title="Trade on Aerodrome DEX"
+                      >
+                        <span>DEX</span>
+                        <ExternalLink size={10} />
+                      </a>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSimStock(stock.symbol);
+                          window.scrollTo({ top: 380, behavior: 'smooth' });
+                        }}
+                        className="flex-1 whitespace-nowrap rounded-lg bg-[#0052FF] py-1.5 text-center text-xs font-bold text-white shadow-sm hover:bg-[#0045D8] hover:shadow-md transition-all flex items-center justify-center gap-1"
+                        title="Load into What-If Simulator"
+                      >
+                        <Zap size={11} />
+                        <span>Simulate</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            /* ── Screener Table View ── */
+            <div className="sg-table-wrap mt-3">
+              <table className="sg-table">
+                <thead>
+                  <tr>
+                    <th scope="col" className="min-w-[180px]">Asset</th>
+                    <th scope="col" className="min-w-[130px]">Sector</th>
+                    <th scope="col" className="min-w-[130px]">Contract (Base)</th>
+                    <th scope="col" className="min-w-[100px]">Price</th>
+                    <th scope="col" className="min-w-[120px]">Onchain Supply</th>
+                    <th scope="col" className="min-w-[110px]">Market Status</th>
+                    <th scope="col" className="min-w-[220px] whitespace-nowrap">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {paginatedStocks.map((stock) => {
                   const isCopied = copiedAddress === stock.contractAddress;
                   const isAdded = walletAddedSymbol === stock.symbol;
                   const isAaveActive = stock.isAaveReserve;
@@ -1032,8 +1224,71 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
               </tbody>
             </table>
           </div>
-        </div>
-      </section>
-    </div>
-  );
+        )}
+
+        {/* Clean Pagination Bar */}
+        {displayedStocks.length > 0 && (
+          <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t-2 border-[#E2E8F0] pt-4 sm:flex-row">
+            <div className="text-xs text-[#64748B]">
+              Showing <span className="font-bold text-[#0A0B0D]">{(currentPage - 1) * ITEMS_PER_PAGE + 1}</span>–
+              <span className="font-bold text-[#0A0B0D]">
+                {Math.min(currentPage * ITEMS_PER_PAGE, displayedStocks.length)}
+              </span>{' '}
+              of <span className="font-bold text-[#0A0B0D]">{displayedStocks.length}</span> tokenized stocks
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                className="flex items-center gap-1 rounded-lg border-2 border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#475569] shadow-xs hover:border-[#0052FF] hover:text-[#0052FF] disabled:pointer-events-none disabled:opacity-40 transition-all"
+              >
+                <ChevronLeft size={14} />
+                <span>Previous</span>
+              </button>
+
+              {/* Page numbers */}
+              <div className="flex items-center gap-1">
+                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                  let pageNum = i + 1;
+                  if (totalPages > 5 && currentPage > 3) {
+                    pageNum = Math.min(currentPage - 2 + i, totalPages - (4 - i));
+                  }
+                  return (
+                    <button
+                      key={pageNum}
+                      type="button"
+                      onClick={() => setCurrentPage(pageNum)}
+                      className={`h-8 w-8 rounded-lg text-xs font-bold transition-all ${
+                        currentPage === pageNum
+                          ? 'bg-[#0052FF] text-white shadow-sm'
+                          : 'border border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F8FAFC]'
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  );
+                })}
+                {totalPages > 5 && currentPage < totalPages - 2 && (
+                  <span className="px-1 text-xs text-[#94A3B8]">…</span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+                className="flex items-center gap-1 rounded-lg border-2 border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#475569] shadow-xs hover:border-[#0052FF] hover:text-[#0052FF] disabled:pointer-events-none disabled:opacity-40 transition-all"
+              >
+                <span>Next</span>
+                <ChevronRight size={14} />
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  </div>
+);
 }
