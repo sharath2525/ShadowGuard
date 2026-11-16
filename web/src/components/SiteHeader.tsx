@@ -13,6 +13,7 @@ const NAV_LINKS = [
   { href: '/guard', label: 'Guard Console' },
   { href: '/spreads', label: 'Gap Log' },
   { href: '/security', label: 'Security' },
+  { href: '/docs', label: 'Docs' },
 ] as const;
 
 export function SiteHeader() {

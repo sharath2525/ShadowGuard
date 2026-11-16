@@ -1,0 +1,356 @@
+import Link from 'next/link';
+import {
+  Activity,
+  AlertTriangle,
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  Code2,
+  ExternalLink,
+  FileText,
+  Layers,
+  Lock,
+  Scale,
+  Shield,
+  ShieldAlert,
+  Sparkles,
+} from 'lucide-react';
+
+export const dynamic = 'force-dynamic';
+
+export default function DocsPage() {
+  return (
+    <div className="space-y-10 pb-12">
+      {/* Header */}
+      <section aria-labelledby="docs-heading" className="space-y-2">
+        <div className="flex items-center gap-2">
+          <span className="inline-block h-2 w-2 rounded-full bg-[#0052FF] animate-pulse" />
+          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#0052FF]">
+            PROTOCOL WHITEPAPER · SPECIFICATIONS · EVIDENCE
+          </p>
+        </div>
+        <h1
+          id="docs-heading"
+          className="text-2xl font-bold tracking-tight text-[#0A0B0D] sm:text-3xl"
+        >
+          ShadowGuard Protocol Documentation
+        </h1>
+        <p className="max-w-3xl text-sm leading-relaxed text-[#475569]">
+          Comprehensive technical reference, mathematical formulations, threat modeling, and empirical onchain evidence
+          for non-custodial tokenized equity liquidation protection on Base.
+        </p>
+      </section>
+
+      {/* Quick Jump Navigation */}
+      <div className="rounded-xl border-2 border-[#CBD5E1] bg-white p-4 shadow-2xs">
+        <div className="flex items-center gap-2 mb-3">
+          <BookOpen size={16} className="text-[#0052FF]" />
+          <span className="text-xs font-bold uppercase tracking-wider text-[#0A0B0D]">Document Outline</span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+          <a href="#problem-statement" className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-2.5 hover:border-[#0052FF] transition flex items-center justify-between text-[#0A0B0D]">
+            <span>1. The 24/7 vs 24/5 Conflict</span>
+            <ArrowRight size={12} className="text-[#64748B]" />
+          </a>
+          <a href="#mathematics" className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-2.5 hover:border-[#0052FF] transition flex items-center justify-between text-[#0A0B0D]">
+            <span>2. Mathematical Formulations</span>
+            <ArrowRight size={12} className="text-[#64748B]" />
+          </a>
+          <a href="#smart-contracts" className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-2.5 hover:border-[#0052FF] transition flex items-center justify-between text-[#0A0B0D]">
+            <span>3. Smart Contract Invariants</span>
+            <ArrowRight size={12} className="text-[#64748B]" />
+          </a>
+          <a href="#layers-breakdown" className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-2.5 hover:border-[#0052FF] transition flex items-center justify-between text-[#0A0B0D]">
+            <span>4. 3-Layer System Breakdown</span>
+            <ArrowRight size={12} className="text-[#64748B]" />
+          </a>
+          <a href="#empirical-evidence" className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-2.5 hover:border-[#0052FF] transition flex items-center justify-between text-[#0A0B0D]">
+            <span>5. Empirical Onchain Evidence</span>
+            <ArrowRight size={12} className="text-[#64748B]" />
+          </a>
+          <a href="#faq" className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-2.5 hover:border-[#0052FF] transition flex items-center justify-between text-[#0A0B0D]">
+            <span>6. Frequently Asked Questions</span>
+            <ArrowRight size={12} className="text-[#64748B]" />
+          </a>
+        </div>
+      </div>
+
+      {/* SECTION 1: Problem Statement */}
+      <section id="problem-statement" className="rounded-xl border-2 border-[#CBD5E1] bg-white p-6 shadow-xs space-y-4">
+        <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#0052FF] font-bold text-xs">1</span>
+          <h2 className="text-base font-bold text-[#0A0B0D]">Problem Statement: The 24/7 vs. 24/5 Liquidation Asymmetry</h2>
+        </div>
+        <p className="text-xs text-[#475569] leading-relaxed">
+          Decentralized money markets like Aave V4 on Base enable permissionless borrowing against tokenized real-world assets (RWAs), such as Backed Finance bTokens (<code className="text-[#0052FF]">NVDAc</code>, <code className="text-[#0052FF]">AAPLc</code>, <code className="text-[#0052FF]">TSLAc</code>). However, traditional US equities clear strictly on Wall Street market hours (Monday 9:30 AM to Friday 4:00 PM ET).
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-xl border border-[#FED7AA] bg-[#FFFBEB] p-4 text-xs">
+            <h3 className="font-bold text-[#9A3412] mb-1">The Weekend Oracle Pause</h3>
+            <p className="text-[#B45309] leading-relaxed">
+              To prevent flash-loan manipulation on thin weekend decentralized exchange (DEX) pools, Aave V4 relies on institutional Chainlink feeds that freeze prices at Friday 8:00 PM ET until Monday 9:30 AM ET. For 61.5 hours every weekend, collateral valuations are frozen.
+            </p>
+          </div>
+          <div className="rounded-xl border border-[#FECDD3] bg-[#FFF1F2] p-4 text-xs">
+            <h3 className="font-bold text-[#9F1239] mb-1">The Monday Opening Cliff</h3>
+            <p className="text-[#BE123C] leading-relaxed">
+              When macro news, geopolitical crises, or Sunday earnings reports break over the weekend, Aerodrome DEX prices reprice immediately (-8% to -20%). When Wall Street opens on Monday, Chainlink updates the oracle in a <strong>single block</strong>, triggering instant liquidation cascades across borrowers with Health Factors below 1.30.
+            </p>
+          </div>
+        </div>
+        <div className="rounded-lg border border-[#BFDBFE] bg-[#EBF2FF] p-3 text-xs text-[#1E3A8A]">
+          <strong>Empirical Scope on Base:</strong> In the active Aave V4 Spoke pool (<code className="font-mono">0x9fb5...AFc5</code>), <strong>308 single-USDC borrowers</strong> hold <strong>$7,070,866.47 USDC</strong> in debt against tokenized stock collateral. Exactly <strong>62 accounts have HF &lt; 1.30</strong>, representing the high-risk liquidation tier.
+        </div>
+      </section>
+
+      {/* SECTION 2: Mathematics */}
+      <section id="mathematics" className="rounded-xl border-2 border-[#CBD5E1] bg-white p-6 shadow-xs space-y-4">
+        <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#0052FF] font-bold text-xs">2</span>
+          <h2 className="text-base font-bold text-[#0A0B0D]">Mathematical Formulations &amp; Liquidator Economics</h2>
+        </div>
+        <p className="text-xs text-[#475569] leading-relaxed">
+          ShadowGuard models borrower solvency using exact onchain Aave V4 Spoke collateral factors and ERC-8056 share multipliers.
+        </p>
+
+        <div className="space-y-3">
+          <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-4 text-xs">
+            <p className="font-bold text-[#0A0B0D] mb-1">Equation 1: Account Health Factor (HF)</p>
+            <p className="font-mono text-[#0052FF] bg-white p-2.5 rounded border border-[#CBD5E1]">
+              HF = ( Σ [ Collateral_i × Price_i × Multiplier_i × CF_i ] ) / Total_USDC_Debt
+            </p>
+            <p className="text-[#64748B] mt-2">
+              Where <code className="font-mono">CF_i</code> is the collateral liquidation threshold (e.g. 70% for NVDAc, 78% for AAPLc), and <code className="font-mono">Multiplier_i</code> is the ERC-8056 corporate action coefficient.
+            </p>
+          </div>
+
+          <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-4 text-xs">
+            <p className="font-bold text-[#0A0B0D] mb-1">Equation 2: Maximum Survivable Price Gap (ΔP_max)</p>
+            <p className="font-mono text-[#0052FF] bg-white p-2.5 rounded border border-[#CBD5E1]">
+              ΔP_max = 1 - (1.00 / HF_current)
+            </p>
+            <p className="text-[#64748B] mt-2">
+              For example, a borrower with HF 1.15 is liquidated if collateral drops by more than <code className="font-mono">1 - (1/1.15) = 13.04%</code>. A -14% weekend gap triggers immediate liquidation.
+            </p>
+          </div>
+
+          <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-4 text-xs">
+            <p className="font-bold text-[#0A0B0D] mb-1">Equation 3: Required USDC Defense Buffer (D_repay)</p>
+            <p className="font-mono text-[#0052FF] bg-white p-2.5 rounded border border-[#CBD5E1]">
+              D_repay = Total_Debt - [ (Collateral_shocked × CF) / HF_target ]
+            </p>
+            <p className="text-[#64748B] mt-2">
+              The automated GIVER router repays exactly <code className="font-mono">D_repay</code> up to the borrower&apos;s authorized cap, restoring HF above <code className="font-mono">HF_target</code> (typically 1.20) in the very first block of Monday open.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 3: Smart Contract Invariants */}
+      <section id="smart-contracts" className="rounded-xl border-2 border-[#CBD5E1] bg-white p-6 shadow-xs space-y-4">
+        <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#0052FF] font-bold text-xs">3</span>
+          <h2 className="text-base font-bold text-[#0A0B0D]">Smart Contract Security Invariants</h2>
+        </div>
+        <p className="text-xs text-[#475569] leading-relaxed">
+          ShadowGuard is architected as an un-custodied router. It operates with zero escrow and cannot seize, transfer, or redirect borrower collateral.
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div className="rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] p-4">
+            <div className="flex items-center gap-2 mb-1">
+              <CheckCircle2 size={16} className="text-[#16A34A]" />
+              <span className="font-mono font-bold text-[#166534]">INV-1: ZERO CUSTODY</span>
+            </div>
+            <code className="block bg-white p-2 rounded border border-[#A7F3D0] text-[#166534] font-mono mb-2">
+              balanceOf(this) == 0
+            </code>
+            <p className="text-[#166534]">The contract ends every execution with zero residual USDC. Funds flow atomically from borrower to Spoke pool.</p>
+          </div>
+
+          <div className="rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] p-4">
+            <div className="flex items-center gap-2 mb-1">
+              <CheckCircle2 size={16} className="text-[#16A34A]" />
+              <span className="font-mono font-bold text-[#166534]">INV-2: EXPLICIT ALLOWANCE CAP</span>
+            </div>
+            <code className="block bg-white p-2 rounded border border-[#A7F3D0] text-[#166534] font-mono mb-2">
+              repayAmount &lt;= authorizedCap
+            </code>
+            <p className="text-[#166534]">The keeper can never draw more USDC than the borrower pre-authorized. Any excess draw reverts instantly.</p>
+          </div>
+
+          <div className="rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] p-4">
+            <div className="flex items-center gap-2 mb-1">
+              <CheckCircle2 size={16} className="text-[#16A34A]" />
+              <span className="font-mono font-bold text-[#166534]">INV-3: SINGLE-USDC SCOPE</span>
+            </div>
+            <code className="block bg-white p-2 rounded border border-[#A7F3D0] text-[#166534] font-mono mb-2">
+              debtCount == 1 &amp;&amp; debtAsset == USDC
+            </code>
+            <p className="text-[#166534]">Only single-debt USDC positions are protected, eliminating multi-asset liquidation cross-contamination.</p>
+          </div>
+
+          <div className="rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] p-4">
+            <div className="flex items-center gap-2 mb-1">
+              <CheckCircle2 size={16} className="text-[#16A34A]" />
+              <span className="font-mono font-bold text-[#166534]">INV-4: COOLDOWN &amp; RATE LIMITING</span>
+            </div>
+            <code className="block bg-white p-2 rounded border border-[#A7F3D0] text-[#166534] font-mono mb-2">
+              block.timestamp &gt;= lastRepay + cooldownSec
+            </code>
+            <p className="text-[#166534]">Prevents rapid-fire keeper calls and ensures orderly repayment pacing during high market volatility.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 4: 3-Layer Breakdown */}
+      <section id="layers-breakdown" className="rounded-xl border-2 border-[#CBD5E1] bg-white p-6 shadow-xs space-y-4">
+        <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#0052FF] font-bold text-xs">4</span>
+          <h2 className="text-base font-bold text-[#0A0B0D]">The 3-Layer System Breakdown</h2>
+        </div>
+        <p className="text-xs text-[#475569] leading-relaxed">
+          Tokenized equities require navigating three distinct layers of financial architecture:
+        </p>
+
+        <div className="space-y-3 text-xs">
+          <div className="rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] p-4">
+            <span className="font-bold text-[#1E40AF]">Layer 1: Onchain Token Layer (Base L2 · 24/7/365)</span>
+            <p className="text-[#1E40AF] mt-1 leading-relaxed">
+              Standard Base ERC-20 tokens (<code className="font-mono">NVDAc</code>, <code className="font-mono">AAPLc</code>, <code className="font-mono">TSLAc</code>). Traded on Aerodrome DEX AMM pools. Blocks confirm every 2 seconds. Liquidity is continuous, enabling weekend price discovery, but depth is thin ($10k-$50k) during off-hours.
+            </p>
+          </div>
+          <div className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-4">
+            <span className="font-bold text-[#92400E]">Layer 2: Institutional Physical Custody (Wall St &amp; DTCC · 24/5)</span>
+            <p className="text-[#92400E] mt-1 leading-relaxed">
+              1:1 real-world equity certificates stored in regulated Swiss banking institutions (InCore Bank, Maerki Baumann &amp; Co). Cleared via DTCC on a T+1 settlement cycle. Trading halts Friday 4:00 PM ET. No token minting or redemption can occur while banks are closed.
+            </p>
+          </div>
+          <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-4">
+            <span className="font-bold text-[#991B1B]">Layer 3: Money Market Lending &amp; Oracles (Aave V4 Spoke · 24/5 Frozen)</span>
+            <p className="text-[#991B1B] mt-1 leading-relaxed">
+              Aave V4 Spoke smart contract. Institutional Chainlink feeds intentionally freeze prices at Friday 8:00 PM ET until Monday 9:30 AM ET to prevent weekend flash loan attacks. Collateral valuations remain static until the market reopens.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 5: Empirical Evidence */}
+      <section id="empirical-evidence" className="rounded-xl border-2 border-[#CBD5E1] bg-white p-6 shadow-xs space-y-4">
+        <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#0052FF] font-bold text-xs">5</span>
+          <h2 className="text-base font-bold text-[#0A0B0D]">Empirical Onchain Evidence &amp; Verification Claims</h2>
+        </div>
+        <p className="text-xs text-[#475569] leading-relaxed">
+          In strict compliance with the project operating rules, every number and claim is verified directly against Base onchain RPC reads. Verified claims point to raw JSON evidence files on disk.
+        </p>
+
+        <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11px] font-bold text-[#64748B]">
+              <tr>
+                <th className="px-3 py-2">Claim ID</th>
+                <th className="px-3 py-2">Verified Fact</th>
+                <th className="px-3 py-2">Base Onchain Source</th>
+                <th className="px-3 py-2">Evidence File</th>
+                <th className="px-3 py-2">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E2E8F0] bg-white font-mono text-[11px]">
+              <tr>
+                <td className="px-3 py-2 font-bold text-[#0052FF]">C-01</td>
+                <td className="px-3 py-2 text-[#0A0B0D] font-sans">Aave V4 USDC Debt: $7,070,866.47</td>
+                <td className="px-3 py-2 text-[#64748B]">MAG7_SPOKE Reserve 8</td>
+                <td className="px-3 py-2 text-[#64748B]">gate1-summary.json</td>
+                <td className="px-3 py-2 text-[#16A34A] font-bold font-sans">VERIFIED</td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2 font-bold text-[#0052FF]">C-02</td>
+                <td className="px-3 py-2 text-[#0A0B0D] font-sans">Active Single-USDC Borrowers: 308</td>
+                <td className="px-3 py-2 text-[#64748B]">Spoke Account Telemetry</td>
+                <td className="px-3 py-2 text-[#64748B]">gate1-summary.json</td>
+                <td className="px-3 py-2 text-[#16A34A] font-bold font-sans">VERIFIED</td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2 font-bold text-[#0052FF]">C-03</td>
+                <td className="px-3 py-2 text-[#0A0B0D] font-sans">High-Risk Accounts (HF &lt; 1.30): 62</td>
+                <td className="px-3 py-2 text-[#64748B]">Health Factor Histogram</td>
+                <td className="px-3 py-2 text-[#64748B]">gate1-summary.json</td>
+                <td className="px-3 py-2 text-[#16A34A] font-bold font-sans">VERIFIED</td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2 font-bold text-[#0052FF]">C-04</td>
+                <td className="px-3 py-2 text-[#0A0B0D] font-sans">Chainlink 24/5 Feeds Confirmed</td>
+                <td className="px-3 py-2 text-[#64748B]">Spoke Oracle Contracts</td>
+                <td className="px-3 py-2 text-[#64748B]">gate1-summary.json</td>
+                <td className="px-3 py-2 text-[#16A34A] font-bold font-sans">VERIFIED</td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2 font-bold text-[#0052FF]">C-08</td>
+                <td className="px-3 py-2 text-[#0A0B0D] font-sans">Aerodrome Off-Hours DEX Liquidity Confirmed</td>
+                <td className="px-3 py-2 text-[#64748B]">Aerodrome Pool Queries</td>
+                <td className="px-3 py-2 text-[#64748B]">gate3-dex-liquidity.json</td>
+                <td className="px-3 py-2 text-[#16A34A] font-bold font-sans">VERIFIED</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* SECTION 6: FAQ */}
+      <section id="faq" className="rounded-xl border-2 border-[#CBD5E1] bg-white p-6 shadow-xs space-y-4">
+        <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#0052FF] font-bold text-xs">6</span>
+          <h2 className="text-base font-bold text-[#0A0B0D]">Frequently Asked Questions</h2>
+        </div>
+
+        <div className="space-y-3 text-xs">
+          <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-4">
+            <h3 className="font-bold text-[#0A0B0D] mb-1">Why doesn&apos;t Aave V4 use DEX prices directly?</h3>
+            <p className="text-[#475569] leading-relaxed">
+              DEX liquidity on weekends is thin ($10,000–$50,000). If Aave V4 used DEX prices, an attacker could borrow $100k, dump the thin DEX pool, and trigger malicious liquidations against honest borrowers via flash loans. Freezing Chainlink feeds prevents this exploit.
+            </p>
+          </div>
+          <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-4">
+            <h3 className="font-bold text-[#0A0B0D] mb-1">Can ShadowGuard steal my USDC or collateral?</h3>
+            <p className="text-[#475569] leading-relaxed">
+              No. ShadowGuard uses the non-custodial GIVER router. The router only executes debt repayment directly into your Aave Spoke position. It has zero token custody, cannot transfer funds to third parties, and is strictly bounded by your pre-authorized allowance cap.
+            </p>
+          </div>
+          <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-4">
+            <h3 className="font-bold text-[#0A0B0D] mb-1">What if the Monday opening gap does not drop my HF below my threshold?</h3>
+            <p className="text-[#475569] leading-relaxed">
+              The automated keeper only fires if your simulated or live Health Factor drops below your configured threshold (e.g. 1.20). If the market opens flat or moves up, zero transactions are executed and zero gas is spent.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Footer */}
+      <section className="rounded-xl border-2 border-[#CBD5E1] bg-[#0052FF] p-6 text-white shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h3 className="text-base font-bold text-white">Explore the Live Terminal</h3>
+            <p className="text-xs text-[#BFDBFE] mt-0.5">
+              Navigate back to the active Market Radar or track prices across the 3 operational layers.
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-xs font-bold text-[#0052FF] hover:bg-[#F8FAFC] transition"
+            >
+              Market Radar
+            </Link>
+            <Link
+              href="/architecture"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/30 bg-white/10 px-4 py-2 text-xs font-bold text-white hover:bg-white/20 transition"
+            >
+              3-Layer Architecture <ArrowRight size={14} />
+            </Link>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

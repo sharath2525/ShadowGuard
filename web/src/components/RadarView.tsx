@@ -1195,7 +1195,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
       </section>
 
       {/* ── Bonus: 3-Layer Asymmetry Architecture & Live Market Matrix (Part 1 Explainer) ── */}
-      <LayerArchitectureView />
+      <LayerArchitectureView stocks={data.allBaseStocks} reserves={data.reserves} />
 
       {/* ── Mid Section: HF Histogram + Private Position Self-Check ──────── */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">

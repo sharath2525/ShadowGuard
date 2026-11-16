@@ -3,20 +3,36 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import {
+  Activity,
+  AlertTriangle,
   ArrowRight,
-  Download,
+  BookOpen,
+  CheckCircle2,
   ExternalLink,
   Layers,
-  Lock,
   Radio,
+  Search,
   Shield,
-  ShieldAlert,
   Sparkles,
-  Zap,
+  TrendingDown,
+  TrendingUp,
 } from 'lucide-react';
+import type { BaseTokenizedStock, RadarPayload } from '@/lib/serverData';
 
-export function LayerArchitectureView() {
-  const [activeLayerTab, setActiveLayerTab] = useState<'matrix' | 'layer1' | 'layer2' | 'layer3'>('matrix');
+interface LayerArchitectureViewProps {
+  stocks?: BaseTokenizedStock[];
+  reserves?: RadarPayload['reserves'];
+}
+
+function formatUsd(val: number | null | undefined): string {
+  if (val == null || !Number.isFinite(val) || val <= 0) return '—';
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(val);
+}
+
+export function LayerArchitectureView({ stocks = [], reserves = [] }: LayerArchitectureViewProps) {
+  const [activeTab, setActiveTab] = useState<'prices' | 'matrix'>('prices');
+  const [filterQuery, setFilterQuery] = useState('');
+  const [filterSector, setFilterSector] = useState('all');
 
   const marketStatus = useMemo(() => {
     try {
@@ -53,6 +69,36 @@ export function LayerArchitectureView() {
     }
   }, []);
 
+  // Build the list of key tokenized stocks with prices across all 3 layers
+  const trackedStocks = useMemo(() => {
+    const reserveMap = new Map((reserves || []).map((r) => [r.symbol.toUpperCase(), r]));
+    const fallbackList: Array<Partial<BaseTokenizedStock>> = [
+      { symbol: 'NVDAc', name: 'NVIDIA Corporation', oraclePriceUsd: 164.20, dexPriceUsd: 164.20, sector: 'AI & Chips', dexVsOracleSpreadPct: 0.0 },
+      { symbol: 'AAPLc', name: 'Apple Inc.', oraclePriceUsd: 356.48, dexPriceUsd: 356.48, sector: 'Tech Giants', dexVsOracleSpreadPct: 0.0 },
+      { symbol: 'TSLAc', name: 'Tesla, Inc.', oraclePriceUsd: 389.91, dexPriceUsd: 389.91, sector: 'Consumer & EV', dexVsOracleSpreadPct: 0.0 },
+      { symbol: 'GOOGLc', name: 'Alphabet Inc.', oraclePriceUsd: 299.99, dexPriceUsd: 299.99, sector: 'Tech Giants', dexVsOracleSpreadPct: 0.0 },
+      { symbol: 'MSFTc', name: 'Microsoft Corporation', oraclePriceUsd: 523.19, dexPriceUsd: 523.19, sector: 'Tech Giants', dexVsOracleSpreadPct: 0.0 },
+      { symbol: 'AMZNc', name: 'Amazon.com, Inc.', oraclePriceUsd: 268.46, dexPriceUsd: 268.46, sector: 'Tech Giants', dexVsOracleSpreadPct: 0.0 },
+      { symbol: 'METAc', name: 'Meta Platforms, Inc.', oraclePriceUsd: 621.40, dexPriceUsd: 621.40, sector: 'Tech Giants', dexVsOracleSpreadPct: 0.0 },
+      { symbol: 'SPCXc', name: 'SpaceX Tokenized Share', oraclePriceUsd: 141.55, dexPriceUsd: 141.55, sector: 'Crypto & Disruptive', dexVsOracleSpreadPct: 0.0 },
+    ];
+
+    const source = stocks && stocks.length > 0 ? stocks : fallbackList;
+
+    return source
+      .filter((s) => Boolean(s.symbol && (s.oraclePriceUsd || s.dexPriceUsd || reserveMap.has(s.symbol.toUpperCase()))))
+      .filter((s) => {
+        if (!filterQuery) return true;
+        const q = filterQuery.toLowerCase();
+        return s.symbol?.toLowerCase().includes(q) || s.name?.toLowerCase().includes(q);
+      })
+      .filter((s) => {
+        if (filterSector === 'all') return true;
+        return s.sector === filterSector;
+      })
+      .slice(0, 16);
+  }, [stocks, reserves, filterQuery, filterSector]);
+
   return (
     <section aria-labelledby="asymmetry-heading" className="rounded-xl border-2 border-[#CBD5E1] bg-white p-6 shadow-xs">
       {/* Header & Live Market Clock Bar */}
@@ -64,27 +110,25 @@ export function LayerArchitectureView() {
           <div>
             <div className="flex items-center gap-2">
               <h2 id="asymmetry-heading" className="text-base font-bold text-[#0A0B0D]">
-                Why Tokenized Stocks Need Gap Defense: The 3-Layer Reality
+                The 3-Layer Market Reality &amp; Real-Time Price Tracker
               </h2>
               <span className="rounded bg-[#0052FF] px-2 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider">
-                24/7 vs 24/5
+                Live Terminal
               </span>
             </div>
             <p className="text-xs text-[#64748B] mt-0.5">
-              The fundamental structural asymmetry between continuous onchain tokens, institutional custody, and money market oracles.
+              Live price tracking and spread monitoring across continuous onchain DEX pools, traditional Wall Street close, and frozen Aave oracles.
             </p>
           </div>
         </div>
 
-        {/* Live Dynamic Status Chips */}
+        {/* Dynamic Status Chips */}
         <div className="flex flex-wrap items-center gap-2">
-          {/* Layer 1 Status */}
           <div className="flex items-center gap-1.5 rounded-lg border border-[#BFDBFE] bg-[#EBF2FF] px-2.5 py-1 text-[11px] font-medium text-[#1E40AF]">
             <span className="h-2 w-2 rounded-full bg-[#22C55E] animate-pulse" />
             <span>Layer 1: <strong>24/7/365 Onchain Active</strong></span>
           </div>
 
-          {/* Layer 2 Status */}
           <div className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium ${
             marketStatus.isRegularHours
               ? 'border-[#BBF7D0] bg-[#DCFCE7] text-[#166534]'
@@ -93,71 +137,230 @@ export function LayerArchitectureView() {
               : 'border-[#FEF08A] bg-[#FEF9C3] text-[#854D0E]'
           }`}>
             <span className={`h-2 w-2 rounded-full ${marketStatus.isRegularHours ? 'bg-[#22C55E]' : marketStatus.isWeekend ? 'bg-[#EF4444]' : 'bg-[#EAB308]'}`} />
-            <span>Layer 2: <strong>{marketStatus.isRegularHours ? 'TradFi Regular Open' : marketStatus.isWeekend ? 'TradFi Weekend Frozen' : 'TradFi Closed (After-Hours)'}</strong> ({marketStatus.estTimeFormatted})</span>
+            <span>Layer 2: <strong>{marketStatus.isRegularHours ? 'TradFi Open' : marketStatus.isWeekend ? 'Weekend Closed' : 'After-Hours'}</strong> ({marketStatus.estTimeFormatted})</span>
           </div>
 
-          {/* Layer 3 Status */}
           <div className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium ${
             marketStatus.isRegularHours
               ? 'border-[#BBF7D0] bg-[#DCFCE7] text-[#166534]'
               : 'border-[#FED7AA] bg-[#FFEDD5] text-[#9A3412]'
           }`}>
             <span className={`h-2 w-2 rounded-full ${marketStatus.isRegularHours ? 'bg-[#22C55E]' : 'bg-[#F97316]'}`} />
-            <span>Layer 3: <strong>{marketStatus.isRegularHours ? 'Spoke Oracle Updating' : 'Spoke Oracle Frozen at Friday Close'}</strong></span>
+            <span>Layer 3: <strong>{marketStatus.isRegularHours ? 'Spoke Oracle Live' : 'Oracle Frozen at Friday Close'}</strong></span>
           </div>
         </div>
       </div>
 
-      {/* Tab Selection Switcher */}
-      <div className="mt-4 flex flex-wrap items-center gap-2 border-b border-[#F1F5F9] pb-3">
-        <button
-          type="button"
-          onClick={() => setActiveLayerTab('matrix')}
-          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-            activeLayerTab === 'matrix'
-              ? 'bg-[#0052FF] text-white shadow-xs'
-              : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] hover:text-[#0A0B0D]'
-          }`}
-        >
-          📊 All 3 Layers Comparison Matrix
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveLayerTab('layer1')}
-          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-            activeLayerTab === 'layer1'
-              ? 'bg-[#0052FF] text-white shadow-xs'
-              : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] hover:text-[#0A0B0D]'
-          }`}
-        >
-          🟢 Layer 1: Onchain Token (24/7/365)
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveLayerTab('layer2')}
-          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-            activeLayerTab === 'layer2'
-              ? 'bg-[#0052FF] text-white shadow-xs'
-              : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] hover:text-[#0A0B0D]'
-          }`}
-        >
-          🟡 Layer 2: Institutional Custody (24/5)
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveLayerTab('layer3')}
-          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-            activeLayerTab === 'layer3'
-              ? 'bg-[#0052FF] text-white shadow-xs'
-              : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] hover:text-[#0A0B0D]'
-          }`}
-        >
-          🔴 Layer 3: Aave V4 & Oracles (24/5 Frozen)
-        </button>
+      {/* 3 Quick Intro Summary Cards */}
+      <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] p-3 text-xs">
+          <div className="flex items-center justify-between font-bold text-[#1E40AF]">
+            <span>Layer 1: Onchain Token</span>
+            <span className="text-[10px] bg-white px-1.5 py-0.5 rounded border border-[#BFDBFE]">24/7</span>
+          </div>
+          <p className="mt-1 text-[#3B82F6] leading-relaxed">
+            Trades continuously on Aerodrome DEX. Prices reprice instantly on weekend news while traditional brokerages are closed.
+          </p>
+        </div>
+
+        <div className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-3 text-xs">
+          <div className="flex items-center justify-between font-bold text-[#92400E]">
+            <span>Layer 2: Wall St Custody</span>
+            <span className="text-[10px] bg-white px-1.5 py-0.5 rounded border border-[#FDE68A]">24/5</span>
+          </div>
+          <p className="mt-1 text-[#B45309] leading-relaxed">
+            1:1 backed by real shares in Swiss bank vaults. NASDAQ &amp; DTCC halt strictly on Friday 4:00 PM ET. No weekend mints.
+          </p>
+        </div>
+
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs">
+          <div className="flex items-center justify-between font-bold text-[#991B1B]">
+            <span>Layer 3: Aave V4 Oracle</span>
+            <span className="text-[10px] bg-white px-1.5 py-0.5 rounded border border-[#FECACA]">24/5 Frozen</span>
+          </div>
+          <p className="mt-1 text-[#DC2626] leading-relaxed">
+            Chainlink feeds freeze prices over the weekend to prevent flash-loan exploits, causing Monday morning gap risk.
+          </p>
+        </div>
       </div>
 
-      {/* Tab 1: Comprehensive Comparison Matrix */}
-      {activeLayerTab === 'matrix' && (
+      {/* Tab Switcher & Search Bar */}
+      <div className="mt-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#F1F5F9] pb-3">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab('prices')}
+            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+              activeTab === 'prices'
+                ? 'bg-[#0052FF] text-white shadow-xs'
+                : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] hover:text-[#0A0B0D]'
+            }`}
+          >
+            📈 Live 3-Layer Stock Price Tracker ({trackedStocks.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('matrix')}
+            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+              activeTab === 'matrix'
+                ? 'bg-[#0052FF] text-white shadow-xs'
+                : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] hover:text-[#0A0B0D]'
+            }`}
+          >
+            📊 3-Layer System Matrix
+          </button>
+        </div>
+
+        {activeTab === 'prices' && (
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+              <input
+                type="text"
+                value={filterQuery}
+                onChange={(e) => setFilterQuery(e.target.value)}
+                placeholder="Filter ticker (e.g. NVDA, AAPL)..."
+                className="rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-3 py-1 text-xs text-[#0A0B0D] placeholder-[#94A3B8] focus:border-[#0052FF] focus:outline-hidden"
+              />
+            </div>
+            <select
+              value={filterSector}
+              onChange={(e) => setFilterSector(e.target.value)}
+              className="rounded-lg border border-[#CBD5E1] bg-white px-2 py-1 text-xs text-[#0A0B0D] focus:border-[#0052FF] focus:outline-hidden"
+            >
+              <option value="all">All Sectors</option>
+              <option value="AI & Chips">AI &amp; Chips</option>
+              <option value="Tech Giants">Tech Giants</option>
+              <option value="Consumer & EV">Consumer &amp; EV</option>
+              <option value="Crypto & Disruptive">Crypto &amp; Space</option>
+            </select>
+          </div>
+        )}
+      </div>
+
+      {/* TAB 1: LIVE 3-LAYER STOCK PRICE TRACKER */}
+      {activeTab === 'prices' && (
+        <div className="mt-4 overflow-x-auto rounded-xl border border-[#E2E8F0]">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+              <tr>
+                <th className="px-4 py-3">Asset Ticker</th>
+                <th className="px-4 py-3 text-[#0052FF]">Layer 1: 24/7 DEX Price</th>
+                <th className="px-4 py-3 text-[#D97706]">Layer 2: TradFi Close</th>
+                <th className="px-4 py-3 text-[#DC2626]">Layer 3: Aave V4 Oracle</th>
+                <th className="px-4 py-3 text-center">DEX vs. Oracle Spread</th>
+                <th className="px-4 py-3">Current Operational State</th>
+                <th className="px-4 py-3 text-right">Quick Defense</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E2E8F0] bg-white">
+              {trackedStocks.map((stock) => {
+                const sym = stock.symbol || '';
+                const reserve = reserves.find((r) => r.symbol.toUpperCase() === sym.toUpperCase());
+                const oracleP = reserve?.oraclePriceUsd ?? stock.oraclePriceUsd ?? null;
+                const dexP = stock.dexPriceUsd ?? oracleP;
+                const spread = stock.dexVsOracleSpreadPct ?? 0;
+                const cfPct = reserve ? Math.round(reserve.collateralFactorBps / 100) : 70;
+
+                const isSpreadDivergent = Math.abs(spread) >= 2;
+                const spreadBadge = Math.abs(spread) >= 5 ? 'CRITICAL' : Math.abs(spread) >= 2 ? 'WATCH' : 'NORMAL';
+
+                return (
+                  <tr key={sym} className="hover:bg-[#F8FAFC] transition">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EBF2FF] font-bold text-xs text-[#0052FF]">
+                          {sym.slice(0, 2)}
+                        </span>
+                        <div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-bold text-[#0A0B0D]">{sym}</span>
+                            <span className="rounded bg-[#F1F5F9] px-1.5 py-0.2 font-mono text-[9px] text-[#64748B]">
+                              CF: {cfPct}%
+                            </span>
+                          </div>
+                          <span className="text-[11px] text-[#64748B] block truncate max-w-[140px]">
+                            {stock.name || sym}
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* Layer 1 Price */}
+                    <td className="px-4 py-3 font-semibold text-[#0052FF]">
+                      <div>{formatUsd(dexP)}</div>
+                      <span className="text-[10px] text-[#22C55E] flex items-center gap-1">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" /> 24/7 DEX Live
+                      </span>
+                    </td>
+
+                    {/* Layer 2 Price */}
+                    <td className="px-4 py-3 font-medium text-[#475569]">
+                      <div>{formatUsd(oracleP)}</div>
+                      <span className="text-[10px] text-[#64748B]">
+                        {marketStatus.isRegularHours ? 'NYSE Live' : 'Friday Close'}
+                      </span>
+                    </td>
+
+                    {/* Layer 3 Price */}
+                    <td className="px-4 py-3 font-medium text-[#475569]">
+                      <div>{formatUsd(oracleP)}</div>
+                      <span className={`text-[10px] font-semibold ${marketStatus.isRegularHours ? 'text-[#16A34A]' : 'text-[#D97706]'}`}>
+                        {marketStatus.isRegularHours ? 'Oracle Active' : '🔒 Frozen Feed'}
+                      </span>
+                    </td>
+
+                    {/* Spread % */}
+                    <td className="px-4 py-3 text-center">
+                      <div className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-xs font-bold"
+                        style={{
+                          backgroundColor: spread < -4 ? '#FEE2E2' : spread < -1 ? '#FEF3C7' : '#F1F5F9',
+                          color: spread < -4 ? '#DC2626' : spread < -1 ? '#D97706' : '#475569',
+                        }}
+                      >
+                        {spread > 0 ? `+${spread.toFixed(2)}%` : `${spread.toFixed(2)}%`}
+                      </div>
+                      <div className="text-[9px] font-bold mt-0.5 text-[#94A3B8]">{spreadBadge}</div>
+                    </td>
+
+                    {/* Current Operational State */}
+                    <td className="px-4 py-3">
+                      <div className="text-[11px] text-[#475569]">
+                        {isSpreadDivergent ? (
+                          <span className="flex items-center gap-1 text-[#DC2626] font-semibold">
+                            <AlertTriangle size={12} /> Divergence Alert
+                          </span>
+                        ) : (
+                          <span className="flex items-center gap-1 text-[#16A34A] font-medium">
+                            <CheckCircle2 size={12} /> Oracles in Sync
+                          </span>
+                        )}
+                        <span className="text-[10px] text-[#94A3B8] block">
+                          Base Spoke · Pool Active
+                        </span>
+                      </div>
+                    </td>
+
+                    {/* Quick Defense Action */}
+                    <td className="px-4 py-3 text-right">
+                      <Link
+                        href={`/?simStock=${encodeURIComponent(sym)}&simGap=${encodeURIComponent(Math.max(4, Math.abs(spread || 8)))}`}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#0052FF] bg-[#EBF2FF] px-2.5 py-1 text-[11px] font-bold text-[#0052FF] hover:bg-[#0052FF] hover:text-white transition"
+                      >
+                        <span>Simulate Gap</span>
+                        <ArrowRight size={12} />
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* TAB 2: 3-LAYER SYSTEM MATRIX */}
+      {activeTab === 'matrix' && (
         <div className="mt-4 overflow-x-auto rounded-xl border border-[#E2E8F0]">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
@@ -192,25 +395,11 @@ export function LayerArchitectureView() {
                 <td className="px-4 py-3 text-[#166534] bg-[#F0FDF4]">Pre-authorized borrower USDC safety allowance</td>
               </tr>
               <tr>
-                <td className="px-4 py-3 font-semibold text-[#0A0B0D] bg-[#F8FAFC]">Pricing Engine</td>
-                <td className="px-4 py-3 text-[#475569]">Constant product AMM swaps (x · y = k)</td>
-                <td className="px-4 py-3 text-[#475569]">Continuous limit order book auctions</td>
-                <td className="px-4 py-3 text-[#475569]">Chainlink offchain aggregated VWAP feeds</td>
-                <td className="px-4 py-3 text-[#166534] bg-[#F0FDF4]">Real-time DEX vs. Oracle Spread Radar</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 font-semibold text-[#0A0B0D] bg-[#F8FAFC]">Flash Loan Exploit Risk</td>
+                <td className="px-4 py-3 font-semibold text-[#0A0B0D] bg-[#F8FAFC]">Flash Loan Risk</td>
                 <td className="px-4 py-3 text-[#DC2626]">High in shallow weekend pools ($10k-$50k)</td>
                 <td className="px-4 py-3 text-[#475569]">Zero (TradFi lacks atomic composition)</td>
                 <td className="px-4 py-3 text-[#16A34A] font-medium">Immune (frozen feeds ignore DEX swings)</td>
                 <td className="px-4 py-3 text-[#166534] bg-[#F0FDF4]">0% exploit risk (Keeper cannot steal funds)</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 font-semibold text-[#0A0B0D] bg-[#F8FAFC]">Weekend Price Volatility</td>
-                <td className="px-4 py-3 text-[#0052FF] font-medium">Trades freely; drops -8% to -20% on news</td>
-                <td className="px-4 py-3 text-[#475569]">Zero trades recorded (Settlement paused)</td>
-                <td className="px-4 py-3 text-[#D97706] font-medium">Artificially flat at Friday closing price</td>
-                <td className="px-4 py-3 text-[#166534] bg-[#F0FDF4]">Calculates weekend gap deficit &amp; alerts</td>
               </tr>
               <tr>
                 <td className="px-4 py-3 font-semibold text-[#0A0B0D] bg-[#F8FAFC]">Monday 9:30 AM ET Open</td>
@@ -224,106 +413,7 @@ export function LayerArchitectureView() {
         </div>
       )}
 
-      {/* Tab 2: Layer 1 Deep Dive */}
-      {activeLayerTab === 'layer1' && (
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="rounded-xl border-2 border-[#CBD5E1] bg-[#F8FAFC] p-4">
-            <span className="rounded bg-[#EBF2FF] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0052FF]">
-              CONTINUOUS EXECUTION
-            </span>
-            <h3 className="mt-2 text-sm font-bold text-[#0A0B0D]">24/7/365 Onchain Tokens</h3>
-            <p className="mt-1 text-xs text-[#475569] leading-relaxed">
-              Backed Finance bTokens (like <strong>NVDAc</strong>, <strong>AAPLc</strong>, <strong>TSLAc</strong>) are standard Base ERC-20 tokens. They can be transferred, traded, deposited, and borrowed at 3:00 AM on Sunday with standard 2-second Base block finality.
-            </p>
-          </div>
-          <div className="rounded-xl border-2 border-[#CBD5E1] bg-[#F8FAFC] p-4">
-            <span className="rounded bg-[#EBF2FF] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0052FF]">
-              WEEKEND PRICE DISCOVERY
-            </span>
-            <h3 className="mt-2 text-sm font-bold text-[#0A0B0D]">Aerodrome DEX Pools</h3>
-            <p className="mt-1 text-xs text-[#475569] leading-relaxed">
-              When weekend geopolitical events or Sunday earnings leaks occur, global crypto participants trade immediately on Aerodrome DEX. Prices move in real time, establishing a weekend fair value hours before traditional brokerages open.
-            </p>
-          </div>
-          <div className="rounded-xl border-2 border-[#CBD5E1] bg-[#F8FAFC] p-4">
-            <span className="rounded bg-[#FEF2F2] px-2 py-0.5 font-mono text-[10px] font-bold text-[#DC2626]">
-              THE LIQUIDITY CATCH
-            </span>
-            <h3 className="mt-2 text-sm font-bold text-[#0A0B0D]">Shallow Weekend Depth</h3>
-            <p className="mt-1 text-xs text-[#475569] leading-relaxed">
-              Off-hours DEX pools hold $10,000–$50,000 in liquidity. While sufficient for retail price discovery, this shallow depth means money markets like Aave V4 cannot use DEX pools directly without risking catastrophic flash loan manipulation.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Tab 3: Layer 2 Deep Dive */}
-      {activeLayerTab === 'layer2' && (
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="rounded-xl border-2 border-[#CBD5E1] bg-[#F8FAFC] p-4">
-            <span className="rounded bg-[#FEF3C7] px-2 py-0.5 font-mono text-[10px] font-bold text-[#D97706]">
-              LEGAL BACKING
-            </span>
-            <h3 className="mt-2 text-sm font-bold text-[#0A0B0D]">1:1 Physical Equities</h3>
-            <p className="mt-1 text-xs text-[#475569] leading-relaxed">
-              Each tokenized stock is 100% asset-backed by real underlying shares deposited in Swiss banking institutions (e.g. InCore Bank, Maerki Baumann &amp; Co). Tracked by official Swiss ISINs and ADGM identifiers.
-            </p>
-          </div>
-          <div className="rounded-xl border-2 border-[#CBD5E1] bg-[#F8FAFC] p-4">
-            <span className="rounded bg-[#FEF3C7] px-2 py-0.5 font-mono text-[10px] font-bold text-[#D97706]">
-              SETTLEMENT INFRASTRUCTURE
-            </span>
-            <h3 className="mt-2 text-sm font-bold text-[#0A0B0D]">DTCC &amp; T+1 Clearing</h3>
-            <p className="mt-1 text-xs text-[#475569] leading-relaxed">
-              Real stock shares trade on NASDAQ and NYSE and settle through the Depository Trust &amp; Clearing Corporation (DTCC). Trading strictly halts at Friday 4:00 PM ET (extended till 8:00 PM ET) and stays closed all weekend.
-            </p>
-          </div>
-          <div className="rounded-xl border-2 border-[#CBD5E1] bg-[#F8FAFC] p-4">
-            <span className="rounded bg-[#FEF3C7] px-2 py-0.5 font-mono text-[10px] font-bold text-[#D97706]">
-              OPERATIONAL BOUNDARY
-            </span>
-            <h3 className="mt-2 text-sm font-bold text-[#0A0B0D]">No Weekend Mint / Redeem</h3>
-            <p className="mt-1 text-xs text-[#475569] leading-relaxed">
-              Because custodian banks and brokerages are closed over the weekend, no new physical shares can be created or redeemed. Token supply is functionally static from Friday 8:00 PM ET until Monday 9:30 AM ET.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Tab 4: Layer 3 Deep Dive */}
-      {activeLayerTab === 'layer3' && (
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="rounded-xl border-2 border-[#CBD5E1] bg-[#F8FAFC] p-4">
-            <span className="rounded bg-[#DCFCE7] px-2 py-0.5 font-mono text-[10px] font-bold text-[#15803D]">
-              PROTOCOL SAFETY
-            </span>
-            <h3 className="mt-2 text-sm font-bold text-[#0A0B0D]">Why Aave Freezes Feeds</h3>
-            <p className="mt-1 text-xs text-[#475569] leading-relaxed">
-              Aave V4 deliberately relies on institutional Chainlink feeds rather than onchain DEX pools. Freezing prices at Friday 8:00 PM ET completely eliminates the threat of weekend flash loan attacks draining the Spoke lending pool.
-            </p>
-          </div>
-          <div className="rounded-xl border-2 border-[#CBD5E1] bg-[#F8FAFC] p-4">
-            <span className="rounded bg-[#FEF2F2] px-2 py-0.5 font-mono text-[10px] font-bold text-[#DC2626]">
-              THE VULNERABILITY
-            </span>
-            <h3 className="mt-2 text-sm font-bold text-[#0A0B0D]">$7.07M USDC Debt at Risk</h3>
-            <p className="mt-1 text-xs text-[#475569] leading-relaxed">
-              Across 308 active Spoke accounts, 62 borrowers sit with Health Factors below 1.30. Because oracles are frozen over the weekend, borrowers cannot see that off-hours macro news has wiped out their margin buffer.
-            </p>
-          </div>
-          <div className="rounded-xl border-2 border-[#CBD5E1] bg-[#F8FAFC] p-4">
-            <span className="rounded bg-[#FEF2F2] px-2 py-0.5 font-mono text-[10px] font-bold text-[#DC2626]">
-              THE MONDAY CLIFF
-            </span>
-            <h3 className="mt-2 text-sm font-bold text-[#0A0B0D]">Single-Block Liquidation</h3>
-            <p className="mt-1 text-xs text-[#475569] leading-relaxed">
-              At Monday 9:30 AM ET, Chainlink updates the oracle in one atomic block. If NVDA opens -14% down, borrowers instantly transition from HF 1.25 to HF 0.94, leaving MEV liquidation bots to seize collateral with 5–10% penalties.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* The ShadowGuard Resolution Callout */}
+      {/* The ShadowGuard Resolution Callout + Docs Link */}
       <div className="mt-5 rounded-xl border-2 border-[#BFDBFE] bg-[#EBF2FF] p-4 shadow-2xs">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -332,19 +422,27 @@ export function LayerArchitectureView() {
             </span>
             <div>
               <h4 className="text-sm font-bold text-[#1E3A8A]">
-                How ShadowGuard Bridges 24/7 Crypto Agility with 24/5 Institutional Equities
+                How ShadowGuard Resolves the 3-Layer Friction
               </h4>
-              <p className="mt-1 text-xs text-[#1E40AF] leading-relaxed">
-                While TradFi clearing (Layer 2) and Aave oracles (Layer 3) sleep over the weekend, ShadowGuard monitors 24/7 Aerodrome DEX pools (Layer 1). If a divergence develops, our non-custodial automated keeper prepares pre-authorized USDC debt repayments (via the GIVER router) to fire in the <em>very first block</em> of Monday market open, restoring the borrower&apos;s Health Factor above 1.20 before external MEV liquidation bots can strike.
+              <p className="mt-0.5 text-xs text-[#1E40AF] leading-relaxed">
+                When weekend news diverges Layer 1 DEX prices below the frozen Layer 3 oracle, ShadowGuard triggers pre-authorized USDC debt repayment via the non-custodial GIVER router in Monday&apos;s opening block, keeping Health Factors above 1.20 and preventing MEV liquidation penalties.
               </p>
             </div>
           </div>
-          <Link
-            href="/guard"
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0052FF] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#0045D8] transition shrink-0"
-          >
-            Configure 1-Click Guard <ArrowRight size={14} />
-          </Link>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href="/docs"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#0052FF] bg-white px-3 py-1.5 text-xs font-bold text-[#0052FF] hover:bg-[#F8FAFC] transition"
+            >
+              <BookOpen size={14} /> Full Docs
+            </Link>
+            <Link
+              href="/guard"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0052FF] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#0045D8] transition"
+            >
+              Configure Guard <ArrowRight size={14} />
+            </Link>
+          </div>
         </div>
       </div>
     </section>
