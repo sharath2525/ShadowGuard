@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Activity, AlertTriangle, ArrowRight, CheckCircle2, RefreshCw, Search, ShieldAlert } from 'lucide-react';
 import { useAccount } from 'wagmi';
+import { isAddress } from 'viem';
 import type { RadarPayload } from '@/lib/serverData';
 
 interface PositionLookupResult {
@@ -41,6 +42,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
   const [mounted, setMounted] = useState(false);
   const [reserveSearch, setReserveSearch] = useState('');
   const [refreshing, setRefreshing] = useState(false);
+  const [refreshError, setRefreshError] = useState<string | null>(null);
   const [lastRefreshedAt, setLastRefreshedAt] = useState<Date | null>(null);
 
   const [lookupInput, setLookupInput] = useState('');
@@ -63,15 +65,17 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
   /** Fetch fresh radar telemetry from /api/radar */
   const fetchLatest = useCallback(async () => {
     setRefreshing(true);
+    setRefreshError(null);
     try {
       const res = await fetch('/api/radar', { cache: 'no-store' });
+      if (!res.ok) throw new Error('Refresh unavailable');
       if (res.ok) {
         const json = await res.json() as RadarPayload;
         setData(json);
         setLastRefreshedAt(new Date());
       }
     } catch {
-      // silent — keep showing stale data
+      setRefreshError('Refresh failed. The previous snapshot is still shown; its values may be out of date.');
     } finally {
       setRefreshing(false);
     }
@@ -79,8 +83,13 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
 
   async function runLookup(targetAddr: string) {
     const clean = targetAddr.trim();
-    if (!clean) return;
+    if (!isAddress(clean, { strict: false })) {
+      setLookupError('Enter a valid Base wallet address beginning with 0x.');
+      setLookupResult(null);
+      return;
+    }
     setLookupLoading(true);
+    setLookupResult(null);
     setLookupError(null);
     try {
       const res = await fetch(`/api/position/${encodeURIComponent(clean)}`);
@@ -140,7 +149,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
           <span
             style={{
               display: 'inline-block', width: 8, height: 8, borderRadius: '50%',
-              background: '#059669', animation: 'live-pulse 2s infinite',
+              background: data.source === 'gate1-baseline' ? '#B45309' : '#0052FF',
             }}
           />
           <p style={{ fontFamily: 'ui-monospace, monospace', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#0052FF', fontWeight: 600, margin: 0 }}>
@@ -156,11 +165,10 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
           <div>
             <h1 id="radar-heading" style={{ margin: 0, fontSize: 'clamp(1.4rem, 3vw, 1.85rem)', fontWeight: 700, letterSpacing: '-0.025em', color: '#0A0B0D' }}>
-              MAG7_SPOKE Risk &amp; Off-Hours Radar
+              Market Radar
             </h1>
             <p className="sg-muted" style={{ marginTop: 4, fontSize: '14px', maxWidth: '48rem', color: '#475569' }}>
-              Live Aave V4 Equities Hub reserve telemetry, Chainlink 24/5 oracle freshness, ERC-8056 corporate-action
-              multipliers, and anonymized borrower Health Factor exposure.
+              Reserve balances, oracle updates, and aggregate borrower exposure for the Aave V4 equities market.
             </p>
           </div>
 
@@ -169,6 +177,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
               type="button"
               onClick={() => void fetchLatest()}
               disabled={refreshing}
+              aria-label={refreshing ? 'Refreshing market data' : 'Refresh market data'}
               title="Refresh live telemetry from Base RPC"
               className="btn-secondary"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '40px' }}
@@ -188,6 +197,14 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
           </div>
         </div>
       </section>
+
+      <div className="data-provenance">
+        <Activity size={16} aria-hidden="true" className="shrink-0" />
+        <p><strong>{data.source === 'gate1-baseline' ? 'Historical baseline · live reserve data unavailable' : data.source === 'worker-cache' ? 'Worker snapshot' : 'RPC reserve snapshot'}</strong><br />
+          Recorded {data.updatedAt} · Block {data.lastIndexedBlock}. Borrower aggregates can come from an earlier indexer or research snapshot; refreshing reserves does not rescan borrowers.
+        </p>
+      </div>
+      {refreshError ? <div role="alert" className="notice notice--amber">{refreshError}</div> : null}
 
       {/* Top KPI Strip */}
       <section aria-label="Protocol telemetry summary" style={{ display: 'grid', gap: '16px', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
@@ -275,7 +292,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
               <div>
                 <h2 id="hist-heading" style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0A0B0D' }}>
-                  Anonymized Health Factor Distribution
+                  Borrower health factors
                 </h2>
                 <p className="sg-muted" style={{ marginTop: 4, fontSize: '13px', color: '#475569' }}>
                   Aggregated across {data.borrowerTelemetryAnonymized.activeBorrowers} active MAG7_SPOKE borrowers. Zero
@@ -315,13 +332,14 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                 </div>
               )}
             </div>
+            <details className="chart-summary"><summary>View distribution as a table</summary><div className="sg-table-wrap" role="region" aria-label="Borrower distribution" tabIndex={0}><table className="sg-table"><caption className="sr-only">Borrower health factor distribution</caption><thead><tr><th scope="col">Health factor</th><th scope="col">Borrowers</th></tr></thead><tbody>{chartData.map(row => <tr key={row.bucket}><th scope="row">{row.bucket}</th><td>{row.count}</td></tr>)}</tbody></table></div></details>
           </section>
 
           {/* Private Position Lookup */}
           <section aria-labelledby="lookup-heading" className="sg-card lg:col-span-5" style={{ padding: '22px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <h2 id="lookup-heading" style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0A0B0D' }}>
+                <h2 id="lookup-heading" tabIndex={-1} style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0A0B0D' }}>
                   Private Position Self-Check
                 </h2>
                 <span className="pill pill-blue" style={{ fontSize: '10px' }}>
@@ -344,6 +362,10 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                     onChange={(e) => setLookupInput(e.target.value)}
                     placeholder="0x…"
                     required
+                    autoComplete="off"
+                    spellCheck={false}
+                    aria-invalid={Boolean(lookupError)}
+                    aria-describedby={lookupError ? 'lookup-error' : undefined}
                     className="sg-input"
                     style={{ flex: 1, fontFamily: 'ui-monospace, monospace', fontSize: '13px', minHeight: '42px' }}
                   />
@@ -362,7 +384,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
 
             <div aria-live="polite">
               {lookupError ? (
-                <div role="alert" className="notice notice--red" style={{ fontSize: '12px' }}>
+                <div id="lookup-error" role="alert" className="notice notice--red" style={{ fontSize: '12px' }}>
                   {lookupError}
                 </div>
               ) : null}
@@ -491,9 +513,10 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                 type="text"
                 value={reserveSearch}
                 onChange={(e) => setReserveSearch(e.target.value)}
-                placeholder="Filter by ticker (NVDA, AAPL)..."
+                placeholder="Filter by ticker…"
+                aria-label="Filter reserves by ticker"
                 className="sg-input"
-                style={{ paddingLeft: '32px', height: '38px', fontFamily: 'ui-monospace, monospace', fontSize: '12px', width: '230px' }}
+                style={{ paddingLeft: '32px', height: '38px', fontFamily: 'ui-monospace, monospace', fontSize: '12px', width: 'min(230px, 100%)' }}
               />
             </div>
             {reserveSearch ? (
@@ -508,7 +531,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
           </div>
         </div>
 
-        <div className="sg-table-wrap">
+        <div className="sg-table-wrap" role="region" aria-label="Reserve data" tabIndex={0}>
           <table className="sg-table">
             <caption className="sr-only">
               Aave V4 MAG7_SPOKE reserve parameters, Chainlink feed prices and freshness, and ERC-8056 multipliers
@@ -526,6 +549,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
               </tr>
             </thead>
             <tbody>
+              {filteredReserves.length === 0 ? <tr><td colSpan={8}><div className="empty-state">No reserves match your search. Try another ticker or clear the filter.</div></td></tr> : null}
               {filteredReserves.map((r) => {
                 const multDisplay = r.uiMultiplier
                   ? (Number(r.uiMultiplier) / 1e18).toFixed(6)

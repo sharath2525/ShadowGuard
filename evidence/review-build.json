@@ -1,0 +1,13 @@
+{
+  "command": "node node_modules/next/dist/bin/next build (cwd: web)",
+  "timestamp": "2026-11-16T05:53:01.157Z",
+  "baseBlockNumber": null,
+  "blockStatus": "UNVERIFIED: no Base block obtained",
+  "status": "FAILED",
+  "exitCode": 1,
+  "rawOutput": {
+    "stdout": "   ▲ Next.js 15.5.29\n\n   Creating an optimized production build ...\n",
+    "stderr": "Failed to compile.\n\nError: EPERM: operation not permitted, mkdir 'D:\\BaseStock\\web\\.next\\server\\app\\api'\n\n\n> Build failed because of webpack errors\n",
+    "error": null
+  }
+}

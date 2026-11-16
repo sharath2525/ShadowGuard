@@ -1,0 +1,34 @@
+{
+  "command": "Local HTTP stylesheet and script inspection",
+  "timestamp": "2026-11-16T06:17:26.601Z",
+  "baseBlockNumber": null,
+  "rawOutput": {
+    "status": 200,
+    "styles": [
+      {
+        "url": "/_next/static/css/5fbffe9b3b9108cc.css",
+        "status": 400,
+        "type": "text/html; charset=utf-8",
+        "bytes": 2022,
+        "hasSystemFont": false
+      }
+    ],
+    "scripts": [
+      {
+        "url": "/_next/static/chunks/4bd1b696-409494caf8c83275.js",
+        "status": 400,
+        "type": "text/html; charset=utf-8"
+      },
+      {
+        "url": "/_next/static/chunks/255-d1a5c4d6b601e986.js",
+        "status": 400,
+        "type": "text/html; charset=utf-8"
+      },
+      {
+        "url": "/_next/static/chunks/main-app-3e8f3c9acf44f316.js",
+        "status": 400,
+        "type": "text/html; charset=utf-8"
+      }
+    ]
+  }
+}

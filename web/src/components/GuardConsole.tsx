@@ -102,8 +102,9 @@ export function GuardConsole({
 
   const loadSimulation = useCallback(async (addr: string) => {
     const clean = addr.trim();
-    if (!isAddress(clean, { strict: false })) return;
+    if (!isAddress(clean, { strict: false })) { setSimError('Enter a valid Base wallet address beginning with 0x.'); setSimData(null); return; }
     setSimLoading(true);
+    setSimData(null);
     setSimError(null);
     try {
       const res = await fetch(`/api/simulate/${encodeURIComponent(clean)}`);
@@ -295,7 +296,7 @@ export function GuardConsole({
       });
       const data = await res.json();
       if (res.ok) {
-        setAlertFeedback(`✅ Active: ${data.message}`);
+        setAlertFeedback('✅ Prototype preferences saved for this server session. Notification delivery is not connected.');
       } else {
         setAlertFeedback(`❌ Error: ${data.error || 'Failed to save alert webhook'}`);
       }
@@ -322,13 +323,13 @@ export function GuardConsole({
     const surplusEst = (repayAmount * 0.015).toFixed(2); // estimated surplus refund
 
     setFlashSimResult(
-      `⚡ Flash Auto-Unwind Simulation:\n` +
+      `UNVERIFIED illustrative calculation — fixed price and fee assumptions; no executable quote.\n` +
       `• Flash Borrow: ${repayAmount.toFixed(2)} USDC via Aerodrome pool (Fee: $${flashFee} USDC)\n` +
       `• Aave V4 Repay: ${repayAmount.toFixed(2)} USDC applied to debt via GIVER\n` +
       `• Freed Collateral Swap: ${collateralNeeded} AAPLc swapped for USDC\n` +
       `• Flash Repaid: ${repayAmount.toFixed(2)} + ${flashFee} USDC\n` +
       `• Net Surplus Refunded to Borrower: ~$${surplusEst} USDC\n` +
-      `• Result: Health Factor lifted above target with ZERO idle wallet USDC required!`
+      `• Target health factor, swap output, and execution are UNVERIFIED. This estimate cannot confirm protection.`
     );
   }
 
@@ -380,7 +381,7 @@ export function GuardConsole({
 
   async function copyDryRunMarkdown() {
     if (!simData?.markdownReport) return;
-    await navigator.clipboard.writeText(simData.markdownReport);
+    try { await navigator.clipboard.writeText(simData.markdownReport); } catch { setSimError('Could not copy the report. Clipboard access is unavailable.'); return; }
     setCopiedReport(true);
     setTimeout(() => setCopiedReport(false), 2000);
   }
@@ -403,28 +404,24 @@ export function GuardConsole({
       {/* Page Header */}
       <section aria-labelledby="guard-heading">
         <p style={{ margin: 0, fontFamily: 'ui-monospace, monospace', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#0052FF', fontWeight: 600 }}>
-          Geo-Gated Non-US Route (HTTP 451 Active) · Per-Call ERC-8021 Attribution
+          YOUR POSITION / YOUR LIMITS
         </p>
         <h1 id="guard-heading" style={{ margin: '6px 0 0', fontSize: 'clamp(1.4rem, 3vw, 1.85rem)', fontWeight: 700, letterSpacing: '-0.025em', color: '#0A0B0D' }}>
-          Configure, Simulate &amp; Execute Guardrail
+          Your guard console
         </h1>
         <p className="sg-muted" style={{ marginTop: 6, fontSize: '14px', maxWidth: '48rem', color: '#475569' }}>
-          100% non-custodial protection: USDC remains inside your own wallet until an off-hours close, Thanksgiving
-          holiday, or emergency Health Factor trigger becomes executable.
+          Inspect your position first, review the repayment preview, then configure permissions and limits. Repayment depends on available USDC, authorization, and an eligible trigger.
         </p>
       </section>
 
       {!guardAddress ? (
         <div role="alert" className="notice notice--amber">
-          <strong>Pre-Mainnet Audit Hold:</strong> <code>SHADOW_GUARD_ADDRESS</code> is not yet configured in <code>.env</code>. Automated
-          checks (<code>37/37</code> tests, <code>150k</code> invariant calls, <code>Slither</code> 0 High/Medium) passed cleanly; external
-          human Solidity sign-off gates Base Mainnet deployment. You can still inspect live Base positions below or
-          point <code>.env</code> at a local <code>base-anvil</code> fork deployment.
+          <div><strong>Guard not configured.</strong> Position inspection is available. Automated protection is not active; deployment and independent review remain unverified. Configuration requires a connected wallet and an available guard contract.</div>
         </div>
       ) : null}
 
       {/* Address Inspection & Coverage Honesty Card */}
-      <div style={{ display: 'grid', gap: '24px', gridTemplateColumns: '1fr' }} className="lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <section aria-labelledby="inspect-heading" className="sg-card lg:col-span-6" style={card}>
           <h2 id="inspect-heading" style={{ margin: '0 0 12px', fontSize: '16px', fontWeight: 700, color: '#0A0B0D' }}>
             Borrower Address &amp; Live Coverage Capacity
@@ -441,7 +438,10 @@ export function GuardConsole({
                 type="text"
                 value={targetAddress}
                 onChange={(e) => setTargetAddress(e.target.value)}
-                aria-describedby="guard-addr-hint"
+                aria-describedby={simError ? "guard-addr-hint guard-error" : "guard-addr-hint"}
+                aria-invalid={Boolean(simError)}
+                spellCheck={false}
+                autoComplete="off"
                 placeholder="0x…"
                 required
                 className="sg-input"
@@ -459,7 +459,7 @@ export function GuardConsole({
           </form>
 
           {simError ? (
-            <div role="alert" className="notice notice--red" style={{ marginBottom: '12px', fontSize: '12px' }}>
+            <div id="guard-error" role="alert" className="notice notice--red" style={{ marginBottom: '12px', fontSize: '12px' }}>
               {simError}
             </div>
           ) : null}
@@ -522,7 +522,7 @@ export function GuardConsole({
             {simData ? (
               <>
                 {/* Stats grid */}
-                <div className="sg-inset" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', padding: '14px', borderRadius: '8px', background: '#F8FAFC', marginBottom: '12px' }}>
+                <div className="sg-inset" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', padding: '14px', borderRadius: '8px', background: '#F8FAFC', marginBottom: '12px' }}>
                   {[
                     { label: 'Current HF', value: simData.spoke.healthFactor },
                     { label: 'Needed USDC', value: simData.preview ? `${Number(simData.preview.neededUsdc).toFixed(2)}` : '—' },
@@ -805,7 +805,7 @@ export function GuardConsole({
             style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', minHeight: '44px', fontSize: '13px' }}
           >
             <ShieldOff className="h-4 w-4" aria-hidden="true" />
-            <span>1-Click Full Revoke (3 Txs)</span>
+            <span>Revoke permissions (3 transactions)</span>
           </button>
         </div>
       </section>
@@ -816,12 +816,10 @@ export function GuardConsole({
           <div>
             <h2 id="flash-heading" style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0A0B0D', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Layers className="h-4 w-4" style={{ color: '#059669' }} aria-hidden="true" />
-              Self-Deleveraging Auto-Unwind (Zero Idle USDC Required)
+              Flash-unwind concept · illustrative estimate
             </h2>
             <p className="sg-muted" style={{ marginTop: 6, fontSize: '13px', maxWidth: '48rem', color: '#475569' }}>
-              If your wallet has $0 idle USDC, <code>ShadowGuardFlashRepay.sol</code> borrows USDC via Aerodrome flash-loan,
-              pays down Aave V4 debt, withdraws freed equity collateral, swaps it on Aerodrome, and repays the flash loan.
-              Any surplus USDC is refunded directly to your wallet with zero residual custody.
+              This prototype illustrates repaying debt by selling collateral through a flash-loan flow. It uses fixed price and fee assumptions, not a live swap quote or transaction simulation. Execution and resulting health factor are UNVERIFIED.
             </p>
           </div>
           <button
@@ -831,7 +829,7 @@ export function GuardConsole({
             style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexShrink: 0, minHeight: '44px', fontSize: '13px' }}
           >
             <Layers className="h-4 w-4" aria-hidden="true" />
-            <span>Simulate Flash Auto-Unwind</span>
+            <span>Preview illustrative estimate</span>
           </button>
         </div>
 
@@ -849,11 +847,10 @@ export function GuardConsole({
           <div className="lg:col-span-6" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <h2 id="alerts-heading" style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0A0B0D', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Bell className="h-4 w-4" style={{ color: '#D97706' }} aria-hidden="true" />
-              Real-Time Alert Bot (Telegram / Discord / Push Protocol)
+              Alert preferences · prototype
             </h2>
             <p className="sg-muted" style={{ margin: 0, fontSize: '13px', color: '#475569' }}>
-              Receive instant alerts before Friday market close if your Health Factor is near liquidation danger,
-              or get confirmed transaction receipts whenever ShadowGuard executes a defensive repayment.
+              Preview notification preferences. They are stored temporarily in server memory; message delivery is not connected. Do not rely on this prototype for risk alerts or enter a private webhook credential.
             </p>
 
             <form onSubmit={(e) => void handleSaveAlert(e)} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -940,7 +937,7 @@ export function GuardConsole({
           <div className="lg:col-span-6" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#0A0B0D', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Bot className="h-4 w-4" style={{ color: '#0052FF' }} aria-hidden="true" />
-              Decentralized Chainlink Automation Backup
+              Automation adapter · deployment unverified
             </h3>
             <p className="sg-muted" style={{ margin: 0, fontSize: '13px', color: '#475569' }}>
               Alongside the standalone Node keeper worker, <code>ShadowGuardAutomationAdapter.sol</code> exposes standard
@@ -950,8 +947,8 @@ export function GuardConsole({
             <div className="sg-inset" style={{ padding: '16px', borderRadius: '8px', background: '#F8FAFC', fontFamily: 'ui-monospace, monospace', fontSize: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {[
                 { label: 'Adapter Interface:', value: 'AutomationCompatibleInterface', color: '#059669' },
-                { label: 'Multi-Node Redundancy:', value: 'Active (Batch Limit: 10 Borrowers)', color: '#0052FF' },
-                { label: 'Secondary Standby Market:', value: 'Morpho Blue (62.5% LLTV Adapter Ready)', color: '#475569' },
+                { label: 'Multi-Node Redundancy:', value: 'Registration and uptime UNVERIFIED', color: '#0052FF' },
+                { label: 'Secondary Standby Market:', value: 'Morpho Blue adapter source available', color: '#475569' },
               ].map(({ label, value, color }) => (
                 <div key={label} style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
                   <span className="sg-muted" style={{ color: '#64748B' }}>{label}</span>

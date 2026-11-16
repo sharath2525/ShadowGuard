@@ -1,0 +1,13 @@
+{
+  "command": "node scripts/review-check.mjs network: eth_blockNumber via public Base RPC",
+  "timestamp": "2026-11-16T05:52:27.720Z",
+  "baseBlockNumber": null,
+  "blockStatus": "UNVERIFIED: no Base block obtained",
+  "status": "FAILED",
+  "exitCode": 1,
+  "rawOutput": {
+    "response": null,
+    "error": "TypeError: fetch failed",
+    "cause": "Error: getaddrinfo ENOTFOUND mainnet.base.org"
+  }
+}

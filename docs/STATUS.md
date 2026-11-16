@@ -16,3 +16,28 @@ All claims marked `VERIFIED` MUST have a machine-readable evidence file under `e
 | **C-10** | Aave MCP covers Base hub | **UNVERIFIED** | `evidence/mcp/aave-mcp-status.json` | 2026-11-14 |
 | **C-11** | Stock reserves quotable for repay-with-supply | **UNVERIFIED** | `evidence/mcp/repay-supply-quote.json` | 2026-11-14 |
 | **C-12** | MCP vs chain agreement (chain takes precedence) | **VERIFIED** | `evidence/gate1-summary.json` | 2026-11-14 |
+
+## Product review — 2026-11-16
+
+Earlier VERIFIED rows are historical claims with their original dates; they were not revalidated by this task. Their file references do not establish current chain state. No new row below claims VERIFIED.
+
+| ID | Claim | Status | Evidence file | Checked |
+|:---|:---|:---:|:---|:---:|
+| R-01 | Web TypeScript check completed | PASSED | evidence/review-web-types.json | 2026-11-16 |
+| R-02 | Worker TypeScript check completed; worker not executed | PASSED | evidence/review-worker-types.json | 2026-11-16 |
+| R-03 | Production build | FAILED | evidence/review-build.json | 2026-11-16 |
+| R-04 | Preview server and browser QA | FAILED | evidence/review-preview.json | 2026-11-16 |
+| R-05 | Direct Base block RPC read | FAILED | evidence/review-network.json | 2026-11-16 |
+| R-06 | Standalone rendering experiment, stopped | FAILED | evidence/review-render.json | 2026-11-16 |
+| R-07 | Editorial readiness score and track fit | UNVERIFIED | evidence/review-editorial-score.json | 2026-11-16 |
+| R-08 | Status-reference validator output | RECORDED | evidence/review-status.json | 2026-11-16 |
+
+Failures: Base RPC returned TypeError: fetch failed, cause Error: getaddrinfo ENOTFOUND mainnet.base.org. Build returned EPERM: operation not permitted, mkdir 'D:\BaseStock\web\.next\server\app\api'. Preview returned listen EACCES: permission denied 127.0.0.1:3000. Standalone rendering returned ReferenceError: React is not defined because its JSX compilation path differed from Next.js; the check was stopped and the temporary harness removed. None of these checks was retried or substituted with an alternative endpoint/port/build path.
+
+Initial repository discovery also returned rg missing-directory errors for web/app, web/components, and worker/src; actual paths are under web/src and worker/. The first patch submission was rejected before mutation with: apply_patch verification failed: invalid patch: multiple operations target D:\BaseStock\web\src\components\SiteHeader.tsx. The edit was subsequently expressed as separate valid file operations. These were tooling errors, not protocol checks.
+
+Local check evidence has baseBlockNumber: null and explicitly marks chain context UNVERIFIED. No block was invented. No signatures, transactions, package installations, borrower-list exports, hosted publication, or contest submission occurred.
+
+See PROJECT_STATUS.md, docs/PRODUCT_AUDIT.md, docs/HACKATHON_STRATEGY.md, and ROADMAP.md for delivered changes and remaining work. Production readiness and accessibility conformance remain UNVERIFIED.
+
+Final presentation edit validation initially FAILED with TS1002: Unterminated string literal in SpreadsView.tsx. Failure output is preserved in evidence/review-web-types-edit-failure.json. The table markup was repaired directly; the revised-source check is recorded separately in evidence/review-web-types.json.

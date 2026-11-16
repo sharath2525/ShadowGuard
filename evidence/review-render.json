@@ -1,0 +1,11 @@
+{
+  "command": "node worker/node_modules/tsx/dist/cli.mjs --tsconfig web/tsconfig.json web/review-render.tsx",
+  "timestamp": "2026-11-16T05:55:23.125Z",
+  "baseBlockNumber": null,
+  "status": "FAILED",
+  "limitation": "Base block UNVERIFIED; static rendering does not establish browser behavior or onchain correctness.",
+  "rawOutput": {
+    "cases": [],
+    "failure": "ReferenceError: React is not defined\n    at SpreadsView (D:\\BaseStock\\web\\src\\components\\SpreadsView.tsx:40:3)\n    at Object.react_stack_bottom_frame (D:\\BaseStock\\web\\node_modules\\react-dom\\cjs\\react-dom-server-legacy.node.development.js:10371:18)\n    at renderWithHooks (D:\\BaseStock\\web\\node_modules\\react-dom\\cjs\\react-dom-server-legacy.node.development.js:5361:19)\n    at renderElement (D:\\BaseStock\\web\\node_modules\\react-dom\\cjs\\react-dom-server-legacy.node.development.js:5796:23)\n    at retryNode (D:\\BaseStock\\web\\node_modules\\react-dom\\cjs\\react-dom-server-legacy.node.development.js:6772:31)\n    at performWork (D:\\BaseStock\\web\\node_modules\\react-dom\\cjs\\react-dom-server-legacy.node.development.js:7919:19)\n    at startWork (D:\\BaseStock\\web\\node_modules\\react-dom\\cjs\\react-dom-server-legacy.node.development.js:8807:7)\n    at renderToStringImpl (D:\\BaseStock\\web\\node_modules\\react-dom\\cjs\\react-dom-server-legacy.node.development.js:8933:7)\n    at process.env.NODE_ENV.exports.renderToStaticMarkup (D:\\BaseStock\\web\\node_modules\\react-dom\\cjs\\react-dom-server-legacy.node.development.js:10426:14)\n    at <anonymous> (D:\\BaseStock\\web\\review-render.tsx:12:16)"
+  }
+}

@@ -1,4 +1,4 @@
-import { CheckCircle2, ExternalLink, FileCheck2, Lock, Scale, Shield, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, ExternalLink, Scale, Shield } from 'lucide-react';
 import { ADDRESSES } from '@/lib/contracts';
 import { getSecurityStatus } from '@/lib/serverData';
 
@@ -19,72 +19,33 @@ export default async function SecurityPage() {
             }}
           />
           <p style={{ margin: 0, fontFamily: 'ui-monospace, monospace', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#0052FF', fontWeight: 600 }}>
-            Verification · Invariants · Rules Compliance
+            DESIGN / EVIDENCE / DISCLOSURES
           </p>
         </div>
         <h1 id="security-heading" style={{ margin: '6px 0 0', fontSize: 'clamp(1.4rem, 3vw, 1.85rem)', fontWeight: 700, letterSpacing: '-0.025em', color: '#0A0B0D' }}>
-          Audit Proofs, Formal Invariants &amp; Disclosures
+          Security, evidence & disclosures
         </h1>
         <p className="sg-muted" style={{ marginTop: 6, fontSize: '14px', maxWidth: '48rem', color: '#475569' }}>
-          Immutable, non-upgradeable, zero-owner, zero-fee contract design verified across Foundry fuzzing (150,000 runs),
-          Base Cobalt Mainnet fork replays, Chainlink Automation adapters, and Slither static analysis.
+          Review the guard’s design properties, configured addresses, and verification limits. Historical test reports do not establish current deployment safety or replace an independent audit.
         </p>
       </section>
 
-      {/* Top 4 Audit KPI Cards */}
-      <div style={{ display: 'grid', gap: '16px', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
-        {/* 42 Tests */}
-        <div className="sg-card" style={{ padding: '18px 20px', borderLeft: '4px solid #059669' }}>
-          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#64748B', fontWeight: 600 }}>Unit &amp; Invariant Suite</p>
-          <p style={{ margin: '6px 0 0', display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '18px', fontWeight: 700, color: '#059669' }}>
-            <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span>42 Tests Passing (100%)</span>
-          </p>
-          <p className="sg-muted" style={{ marginTop: '8px', fontSize: '12px', color: '#475569' }}>32 Unit + 3 Invariant (150k calls) + 7 Integration</p>
-        </div>
-
-        {/* Fork tests */}
-        <div className="sg-card" style={{ padding: '18px 20px', borderLeft: '4px solid #059669' }}>
-          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#64748B', fontWeight: 600 }}>Base Cobalt Fork Replay</p>
-          <p style={{ margin: '6px 0 0', display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '18px', fontWeight: 700, color: '#059669' }}>
-            <ShieldCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span>2/2 Fork Tests Passing</span>
-          </p>
-          <p className="sg-muted" style={{ marginTop: '8px', fontSize: '12px', color: '#475569' }}>HF 1.2642 -&gt; 1.4500 exact repay &amp; 1-click revoke</p>
-        </div>
-
-        {/* Slither */}
-        <div className="sg-card" style={{ padding: '18px 20px', borderLeft: '4px solid #059669' }}>
-          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#64748B', fontWeight: 600 }}>Slither Static Analysis</p>
-          <p style={{ margin: '6px 0 0', display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '18px', fontWeight: 700, color: '#059669' }}>
-            <FileCheck2 className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span>0 Open High / Med</span>
-          </p>
-          <p className="sg-muted" style={{ marginTop: '8px', fontSize: '12px', color: '#475569' }}>Strict audit triage logged in <code>docs/slither-report.txt</code></p>
-        </div>
-
-        {/* Invariants */}
-        <div className="sg-card" style={{ padding: '18px 20px', borderLeft: '4px solid #0052FF' }}>
-          <p style={{ margin: 0, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#64748B', fontWeight: 600 }}>INV-1 / INV-2 Formal Status</p>
-          <p style={{ margin: '6px 0 0', display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'ui-monospace, monospace', fontSize: '18px', fontWeight: 700, color: '#0052FF' }}>
-            <Lock className="h-5 w-5 shrink-0" style={{ color: '#0052FF' }} aria-hidden="true" />
-            <span>0 USDC / 0 ALLOW</span>
-          </p>
-          <p className="sg-muted" style={{ marginTop: '8px', fontSize: '12px', color: '#475569' }}>Strict mathematical invariant holds on every call</p>
-        </div>
+      <div className="notice notice--amber"><Shield size={18} aria-hidden="true" /><div><strong>Independent review pending.</strong> Current contract test results and deployment safety are UNVERIFIED in this view. Static analysis is not an independent security audit.</div></div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="sg-card p-6"><p className="sg-label">Guard configuration</p><h2 className="mt-2 text-lg font-semibold">{status.guardAddress ? 'Address configured' : 'Not configured'}</h2><p className="mt-2 text-sm sg-muted">An address alone does not establish that a guard is deployed, enabled, or protecting your position.</p></div>
+        <div className="sg-card p-6"><p className="sg-label">Evidence boundary</p><h2 className="mt-2 text-lg font-semibold">Historical reports, explicit limits</h2><p className="mt-2 text-sm sg-muted">Contract tests and research snapshots need their command, timestamp, block, and raw output before being treated as current evidence.</p></div>
       </div>
-
-      {/* 4 Cryptographic Invariant Shield Cards */}
+      {/* Contract design properties */}
       <section aria-labelledby="invariants-heading" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         <h2 id="invariants-heading" style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0A0B0D' }}>
-          Formal Mathematical Invariants (INV-1 through INV-4)
+          Contract design properties · require verification
         </h2>
         <div style={{ display: 'grid', gap: '14px', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
           {[
             {
               label: 'INV-1: ZERO CUSTODY',
               code: 'balanceOf(this) == 0',
-              desc: 'ShadowGuard never holds user funds before, during, or after execution. Any residual token triggers a revert.',
+              desc: 'The core contract is intended to end execution without a residual USDC balance. Boundary checks are not a claim of zero transient custody.',
               color: '#059669',
               bg: '#ECFDF5',
               border: '#A7F3D0',
@@ -133,7 +94,7 @@ export default async function SecurityPage() {
         <h2 id="deps-heading" style={{ margin: '0 0 14px', fontSize: '16px', fontWeight: 700, color: '#0A0B0D' }}>
           Verified Base Mainnet (<code>8453</code>) Protocol Architecture &amp; Contracts
         </h2>
-        <div className="sg-table-wrap">
+        <div className="sg-table-wrap" role="region" aria-label="Security reference table" tabIndex={0}>
           <table className="sg-table">
             <caption className="sr-only">Verified Base Mainnet contracts used by ShadowGuard</caption>
             <thead>
@@ -147,12 +108,12 @@ export default async function SecurityPage() {
             <tbody>
               <tr>
                 <td style={{ fontWeight: 700, color: '#0A0B0D' }}>ShadowGuard.sol</td>
-                <td style={{ fontFamily: 'ui-monospace, monospace', fontSize: '12px', color: '#0052FF', fontWeight: 600 }}>{status.guardAddress || '0x628469Fe59d04268e30b6Febe7CE3d790dF3Cbe5 (Standby)'}</td>
+                <td style={{ fontFamily: 'ui-monospace, monospace', fontSize: '12px', color: '#0052FF', fontWeight: 600 }}>{status.guardAddress || 'Not configured'}</td>
                 <td style={{ fontSize: '12px', color: '#475569' }}>Core non-custodial guardrail enforcing <code>INV-1..INV-4</code></td>
                 <td>
                   <span className="pill pill-blue">
                     <CheckCircle2 className="h-3 w-3" />
-                    Verified
+                    UNVERIFIED
                   </span>
                 </td>
               </tr>
@@ -215,7 +176,7 @@ export default async function SecurityPage() {
                   <td style={{ fontFamily: 'ui-monospace, monospace', fontSize: '12px', color: '#64748B' }}>{addr}</td>
                   <td style={{ fontSize: '12px', color: '#475569' }}>{role}</td>
                   <td>
-                    <span className="pill pill-green">Unit Tested</span>
+                    <span className="pill pill-muted">Source available</span>
                   </td>
                 </tr>
               ))}
@@ -232,7 +193,7 @@ export default async function SecurityPage() {
             Base StocksMaxxing §6.2 Prior-Work Boundary Disclosure
           </h2>
         </div>
-        <div className="sg-table-wrap">
+        <div className="sg-table-wrap" role="region" aria-label="Security reference table" tabIndex={0}>
           <table className="sg-table">
             <caption className="sr-only">Prior owned work vs net-new Base StocksMaxxing code shipped Nov 5 to Dec 5, 2026</caption>
             <thead>
@@ -247,11 +208,11 @@ export default async function SecurityPage() {
                 <td style={{ fontWeight: 700, color: '#475569' }}>Prior Concept (Pre-Contest)</td>
                 <td style={{ fontFamily: 'ui-monospace, monospace', fontSize: '12px', color: '#64748B' }}>sharath2525/PositionLayer (Solana)</td>
                 <td style={{ fontSize: '12px', color: '#64748B' }}>
-                  Conceptual cross-protocol risk visibility inspiration only. Zero Solana code reused in ShadowGuard.
+                  Conceptual cross-protocol risk visibility inspiration only. Reuse boundary is declared by the project and has not been independently verified here.
                 </td>
               </tr>
               <tr>
-                <td style={{ fontWeight: 700, color: '#059669' }}>100% Net-New Nov 5–Dec 5 Base Work</td>
+                <td style={{ fontWeight: 700, color: '#059669' }}>Declared contest work · attribution review pending</td>
                 <td style={{ fontFamily: 'ui-monospace, monospace', fontSize: '12px', color: '#0A0B0D', fontWeight: 600 }}>
                   foundry/src/ShadowGuard*.sol, tests, scripts/gate0–3, worker/, web/, ERC-8021 &amp; 451 Geo-Gate
                 </td>
@@ -272,8 +233,8 @@ export default async function SecurityPage() {
         </h2>
         <ul style={{ margin: 0, paddingLeft: '20px', listStyle: 'disc', color: '#475569' }}>
           <li style={{ marginBottom: '8px' }}>
-            <strong style={{ color: '#0A0B0D' }}>No US Stock Trading (<code>§6.6</code>):</strong> ShadowGuard executes exclusively USDC debt repayments via
-            Aave V4 <code>GIVER_POSITION_MANAGER</code>. It never lists, routes, swaps, or custodies B20 tokenized stocks.
+            <strong style={{ color: '#0A0B0D' }}>No US Stock Trading (<code>§6.6</code>):</strong> The core guard is designed for USDC debt repayments via
+            Aave V4 <code>GIVER_POSITION_MANAGER</code>. The separate experimental flash-unwind module has a different collateral-swap scope and requires its own review.
           </li>
           <li style={{ marginBottom: '8px' }}>
             <strong style={{ color: '#0A0B0D' }}>HTTP <code>451</code> Jurisdiction Enforcement:</strong> Interactive configuration, keeper, and simulation

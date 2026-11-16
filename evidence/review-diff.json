@@ -1,0 +1,13 @@
+{
+  "command": "git diff --check; git diff --name-only -- foundry worker web/src/app/api web/src/lib",
+  "timestamp": "2026-11-16T06:03:47.769Z",
+  "baseBlockNumber": null,
+  "status": "PASSED",
+  "rawOutput": {
+    "exitCode": 0,
+    "stdout": "",
+    "stderr": "",
+    "protectedSourceChanges": ""
+  },
+  "limitation": "Local source review only. Base block UNVERIFIED."
+}

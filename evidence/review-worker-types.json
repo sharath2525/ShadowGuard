@@ -1,0 +1,13 @@
+{
+  "command": "node node_modules/typescript/bin/tsc --noEmit (cwd: worker)",
+  "timestamp": "2026-11-16T05:52:35.030Z",
+  "baseBlockNumber": null,
+  "blockStatus": "UNVERIFIED: no Base block obtained",
+  "status": "PASSED",
+  "exitCode": 0,
+  "rawOutput": {
+    "stdout": "",
+    "stderr": "",
+    "error": null
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "command": "node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3000 (cwd: web)",
+  "timestamp": "2026-11-16T05:54:24.564Z",
+  "baseBlockNumber": null,
+  "status": "FAILED",
+  "rawOutput": "Failed to start server\nError: listen EACCES: permission denied 127.0.0.1:3000\ncode: 'EACCES', errno: -4092, syscall: 'listen', address: '127.0.0.1', port: 3000",
+  "limitation": "Base block UNVERIFIED. Server check stopped; browser QA not performed."
+}

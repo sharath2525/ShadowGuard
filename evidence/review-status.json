@@ -1,0 +1,13 @@
+{
+  "command": "node scripts/verify-status.mjs  (cwd: .)",
+  "timestamp": "2026-11-16T06:03:48.529Z",
+  "baseBlockNumber": null,
+  "blockStatus": "UNVERIFIED: no Base block obtained",
+  "status": "PASSED",
+  "exitCode": 0,
+  "rawOutput": {
+    "stdout": "OK: Claim [**C-01**] verified against evidence/gate1-summary.json\nOK: Claim [**C-02**] verified against evidence/gate1-summary.json\nOK: Claim [**C-03**] verified against evidence/gate1-summary.json\nOK: Claim [**C-04**] verified against evidence/gate1-summary.json\nOK: Claim [**C-05**] verified against evidence/gate1-summary.json\nOK: Claim [**C-06**] verified against evidence/gate1-summary.json\nOK: Claim [**C-07**] verified against evidence/gate0-gaps.json\nOK: Claim [**C-08**] verified against evidence/gate3-dex-liquidity.json\nOK: Claim [**C-12**] verified against evidence/gate1-summary.json\n\nVerification Summary: 9 VERIFIED claims checked, 0 missing files.\nStatus check PASSED cleanly.\n",
+    "stderr": "",
+    "error": null
+  }
+}
