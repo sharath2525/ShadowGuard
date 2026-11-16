@@ -9,6 +9,7 @@ import { base } from 'wagmi/chains';
 
 const NAV_LINKS = [
   { href: '/', label: 'Market Radar' },
+  { href: '/architecture', label: '3-Layer Architecture' },
   { href: '/guard', label: 'Guard Console' },
   { href: '/spreads', label: 'Gap Log' },
   { href: '/security', label: 'Security' },
