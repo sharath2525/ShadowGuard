@@ -65,12 +65,16 @@ export default function DocsPage() {
             <span>4. 3-Layer System Breakdown</span>
             <ArrowRight size={12} className="text-[#64748B]" />
           </a>
+          <a href="#feature-suite" className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-2.5 hover:border-[#0052FF] transition flex items-center justify-between text-[#0A0B0D]">
+            <span>5. Defensive Tooling Suite</span>
+            <ArrowRight size={12} className="text-[#64748B]" />
+          </a>
           <a href="#empirical-evidence" className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-2.5 hover:border-[#0052FF] transition flex items-center justify-between text-[#0A0B0D]">
-            <span>5. Empirical Onchain Evidence</span>
+            <span>6. Empirical Onchain Evidence</span>
             <ArrowRight size={12} className="text-[#64748B]" />
           </a>
           <a href="#faq" className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-2.5 hover:border-[#0052FF] transition flex items-center justify-between text-[#0A0B0D]">
-            <span>6. Frequently Asked Questions</span>
+            <span>7. Frequently Asked Questions</span>
             <ArrowRight size={12} className="text-[#64748B]" />
           </a>
         </div>
@@ -324,10 +328,87 @@ export default function DocsPage() {
         </div>
       </section>
 
-      {/* SECTION 5: Empirical Evidence */}
-      <section id="empirical-evidence" className="rounded-xl border-2 border-[#CBD5E1] bg-white p-6 shadow-xs space-y-4">
+      {/* SECTION 5: Defensive Tooling Suite */}
+      <section id="feature-suite" className="rounded-xl border-2 border-[#CBD5E1] bg-white p-6 shadow-xs space-y-4">
         <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#0052FF] font-bold text-xs">5</span>
+          <h2 className="text-base font-bold text-[#0A0B0D]">Defensive Tooling Suite &amp; Risk Simulators</h2>
+        </div>
+        <p className="text-xs text-[#475569] leading-relaxed">
+          ShadowGuard combines onchain telemetry, off-hours early-warning systems, and non-custodial execution primitives to protect tokenized stock borrowers across Base.
+        </p>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          {/* Tool 1 */}
+          <div className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-[#0A0B0D] flex items-center gap-1.5">
+                <Activity size={15} className="text-[#0052FF]" />
+                1. 24/7 vs. 24/5 Stock Price Terminal
+              </span>
+              <span className="text-[10px] font-bold bg-[#EBF2FF] text-[#0052FF] px-2 py-0.5 rounded">
+                /architecture
+              </span>
+            </div>
+            <p className="text-[#64748B] leading-relaxed">
+              Real-time exchange terminal comparing continuous Aerodrome AMM pool pricing (Layer 1) against Wall Street Friday close (Layer 2) and frozen Aave Spoke oracles (Layer 3). Displays live spread divergence percentages with visual alert badges.
+            </p>
+          </div>
+
+          {/* Tool 2 */}
+          <div className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-[#0A0B0D] flex items-center gap-1.5">
+                <ShieldAlert size={15} className="text-[#D97706]" />
+                2. Off-Hours Spread Radar (Early Warning)
+              </span>
+              <span className="text-[10px] font-bold bg-[#FEF3C7] text-[#92400E] px-2 py-0.5 rounded">
+                Radar View
+              </span>
+            </div>
+            <p className="text-[#64748B] leading-relaxed">
+              Detects weekend DEX sell-offs when Wall Street is closed. Flags dangerous deviations where weekend DEX prices dive &gt;5% below Friday&apos;s official close, giving borrowers hours of advance warning before the Monday 9:30 AM ET opening bell.
+            </p>
+          </div>
+
+          {/* Tool 3 */}
+          <div className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-[#0A0B0D] flex items-center gap-1.5">
+                <Layers size={15} className="text-[#059669]" />
+                3. Multi-Asset Portfolio Stress Tester
+              </span>
+              <span className="text-[10px] font-bold bg-[#DCFCE7] text-[#166534] px-2 py-0.5 rounded">
+                Interactive
+              </span>
+            </div>
+            <p className="text-[#64748B] leading-relaxed">
+              Enables borrowers to configure multi-collateral positions (e.g. 50 NVDAc + 20 TSLAc + $8,000 debt) and stress-test them against historical macro shocks: August 2024 Yen Carry Trade (-8.5%), January 2025 DeepSeek AI shock (-14.2%), and 1987 Black Monday (-22.6%).
+            </p>
+          </div>
+
+          {/* Tool 4 */}
+          <div className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-[#0A0B0D] flex items-center gap-1.5">
+                <Shield size={15} className="text-[#7C3AED]" />
+                4. 1-Click Shield Presets
+              </span>
+              <span className="text-[10px] font-bold bg-[#F3E8FF] text-[#6B21A8] px-2 py-0.5 rounded">
+                /guard
+              </span>
+            </div>
+            <p className="text-[#64748B] leading-relaxed">
+              Instant risk-profile configuration: Conservative Armor (triggers at HF &lt; 1.35), Standard Defense (triggers at HF &lt; 1.20), and Degenerate Edge (triggers at HF &lt; 1.08). Automatically computes exact allowance caps and defense buffers without manual arithmetic.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 6: Empirical Evidence */}
+      <section id="empirical-evidence" className="rounded-xl border-2 border-[#CBD5E1] bg-white p-6 shadow-xs space-y-4">
+        <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#0052FF] font-bold text-xs">6</span>
           <h2 className="text-base font-bold text-[#0A0B0D]">Empirical Onchain Evidence &amp; Verification Claims</h2>
         </div>
         <p className="text-xs text-[#475569] leading-relaxed">
@@ -386,10 +467,10 @@ export default function DocsPage() {
         </div>
       </section>
 
-      {/* SECTION 6: FAQ */}
+      {/* SECTION 7: FAQ */}
       <section id="faq" className="rounded-xl border-2 border-[#CBD5E1] bg-white p-6 shadow-xs space-y-4">
         <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#0052FF] font-bold text-xs">6</span>
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#0052FF] font-bold text-xs">7</span>
           <h2 className="text-base font-bold text-[#0A0B0D]">Frequently Asked Questions</h2>
         </div>
 
