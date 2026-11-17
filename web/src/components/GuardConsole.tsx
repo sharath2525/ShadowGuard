@@ -550,7 +550,7 @@ export function GuardConsole({
           </form>
 
           {simError ? (
-            <div id="guard-error" role="alert" className="mb-3 rounded-lg border border-[#B42318]/40 bg-[#B42318]/10 p-3 text-xs font-medium text-[#B42318]">
+            <div id="guard-error" role="alert" className="mb-3 rounded-lg border border-[#B42318]/40 bg-[#B42318]/10 p-3 text-xs font-medium text-[#B42318] break-words [overflow-wrap:anywhere]">
               {simError}
             </div>
           ) : null}
@@ -685,9 +685,9 @@ export function GuardConsole({
           <div className="rounded-xl border-2 border-[#0000FF]/40 bg-[#0000FF]/[0.06] p-3.5 text-xs font-medium text-[#111827]">{txStatus}</div>
         ) : null}
         {txError ? (
-          <div role="alert" className="flex items-center gap-2 rounded-xl border-2 border-[#B42318]/40 bg-[#B42318]/10 p-3.5 text-xs font-medium text-[#B42318]">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-[#B42318]" aria-hidden="true" />
-            <span>{txError}</span>
+          <div role="alert" className="flex items-start gap-2 rounded-xl border-2 border-[#B42318]/40 bg-[#B42318]/10 p-3.5 text-xs font-medium text-[#B42318] break-words [overflow-wrap:anywhere]">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B42318]" aria-hidden="true" />
+            <span className="min-w-0 flex-1">{txError}</span>
           </div>
         ) : null}
       </div>

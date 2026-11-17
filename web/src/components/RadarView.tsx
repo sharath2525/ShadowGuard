@@ -1940,7 +1940,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
             </form>
 
             {lookupError && (
-              <div className="mt-3 rounded-lg border border-[#B42318]/40 bg-[#B42318]/10 p-3 text-xs font-medium text-[#B42318]">
+              <div className="mt-3 rounded-lg border border-[#B42318]/40 bg-[#B42318]/10 p-3 text-xs font-medium text-[#B42318] break-words [overflow-wrap:anywhere]">
                 {lookupError}
               </div>
             )}
