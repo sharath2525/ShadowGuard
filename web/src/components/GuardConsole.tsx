@@ -3,17 +3,21 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   AlertTriangle,
+  ArrowRight,
   Bell,
   Bot,
+  Calculator,
   Check,
   CheckCircle2,
   ClipboardCopy,
+  Gauge,
   Layers,
   Play,
   Shield,
   ShieldAlert,
   ShieldOff,
   SlidersHorizontal,
+  TrendingUp,
   Zap,
 } from 'lucide-react';
 import { getAddress, isAddress, parseUnits, type Address } from 'viem';
@@ -119,6 +123,30 @@ export function GuardConsole({
   const [txStatus, setTxStatus] = useState<string | null>(null);
   const [txError, setTxError] = useState<string | null>(null);
   const [copiedReport, setCopiedReport] = useState(false);
+
+  // Capital Efficiency vs. Safety Optimizer state
+  const [optTargetHf, setOptTargetHf] = useState<number>(1.35);
+  const [optDebt, setOptDebt] = useState<number>(10000);
+
+  const optTriggerHf = Number((optTargetHf * 0.86).toFixed(2));
+  const optSurvivableDrop = Number(((1 - 1 / optTargetHf) * 100).toFixed(1));
+  const optBufferNeeded = Math.round(optDebt * (1 - optTriggerHf / optTargetHf));
+  const optCapitalEfficiency = Number(((1 - optBufferNeeded / optDebt) * 100).toFixed(1));
+
+  const getSafetyTier = (hf: number) => {
+    if (hf >= 1.45) return { label: 'Fortress Armor (DeepSeek Shock Proof)', color: '#0052FF', bg: '#EFF6FF', border: '#BFDBFE', text: '#0052FF' };
+    if (hf >= 1.30) return { label: 'Optimal Balanced (Standard Weekend)', color: '#059669', bg: '#ECFDF5', border: '#A7F3D0', text: '#059669' };
+    return { label: 'Aggressive Leverage (Narrow Safety Margin)', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A', text: '#D97706' };
+  };
+  const optTier = getSafetyTier(optTargetHf);
+
+  const applyOptimizerToConfig = () => {
+    setTargetHf(optTargetHf.toFixed(2));
+    setEmergencyHf(optTriggerHf.toFixed(2));
+    setAllowanceCapUsdc(optBufferNeeded.toString());
+    setMaxPerTx(optBufferNeeded.toString());
+    setTxStatus(`Applied Optimizer: Target HF ${optTargetHf.toFixed(2)}, Emergency Trigger HF ${optTriggerHf.toFixed(2)}, $${optBufferNeeded.toLocaleString()} USDC buffer to Steps 2 & 3 below.`);
+  };
 
   // Part 4 Enhancement States
   const [alertChannel, setAlertChannel] = useState<'telegram' | 'discord' | 'push_protocol'>('telegram');
@@ -792,6 +820,236 @@ export function GuardConsole({
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* ── Interactive Capital Efficiency vs. Safety Curve Optimizer ── */}
+        <div
+          style={{
+            marginBottom: '24px',
+            borderRadius: '12px',
+            border: '2px solid #E2E8F0',
+            background: '#FFFFFF',
+            padding: '20px',
+            boxShadow: '0 4px 12px rgba(10,11,13,0.03)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '16px' }}>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Calculator size={15} className="text-[#0052FF]" />
+                <span style={{ fontSize: '11px', fontFamily: 'ui-monospace, monospace', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#0052FF', fontWeight: 700 }}>
+                  QUANTITATIVE CALIBRATION · CAPITAL EFFICIENCY ENGINE
+                </span>
+              </div>
+              <h3 style={{ margin: '4px 0 0', fontSize: '15px', fontWeight: 700, color: '#0A0B0D' }}>
+                Interactive Capital Efficiency vs. Safety Curve Optimizer
+              </h3>
+            </div>
+            <span
+              style={{
+                fontSize: '11px',
+                fontWeight: 700,
+                padding: '4px 10px',
+                borderRadius: '99px',
+                background: optTier.bg,
+                color: optTier.text,
+                border: `1px solid ${optTier.border}`,
+              }}
+            >
+              {optTier.label}
+            </span>
+          </div>
+
+          <p style={{ margin: '0 0 16px', fontSize: '12px', color: '#475569', lineHeight: 1.5, maxWidth: '850px' }}>
+            Balance idle USDC liquidity drag against flash gap drawdown protection. Slide your Target Health Factor to solve for the exact pre-authorized USDC buffer needed and maximum survivable Monday morning price drop.
+          </p>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginBottom: '20px' }}>
+            {/* Control 1: Target HF Slider */}
+            <div style={{ background: '#F8FAFC', padding: '14px', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <label htmlFor="opt-target-hf-slider" style={{ fontSize: '12px', fontWeight: 700, color: '#0A0B0D' }}>
+                  Target Health Factor (HF)
+                </label>
+                <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '14px', fontWeight: 700, color: '#0052FF' }}>
+                  {optTargetHf.toFixed(2)} HF
+                </span>
+              </div>
+              <input
+                id="opt-target-hf-slider"
+                type="range"
+                min="1.15"
+                max="1.60"
+                step="0.01"
+                value={optTargetHf}
+                onChange={(e) => setOptTargetHf(parseFloat(e.target.value))}
+                style={{ width: '100%', cursor: 'pointer', accentColor: '#0052FF' }}
+              />
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: '#64748B', marginTop: '4px', fontFamily: 'ui-monospace, monospace' }}>
+                <span>1.15 (Aggressive)</span>
+                <span>1.35 (Standard)</span>
+                <span>1.60 (Fortress)</span>
+              </div>
+
+              {/* Quick Presets */}
+              <div style={{ display: 'flex', gap: '6px', marginTop: '10px' }}>
+                {[
+                  { label: 'Aggressive (1.20)', val: 1.20 },
+                  { label: 'Balanced (1.35)', val: 1.35 },
+                  { label: 'Fortress (1.50)', val: 1.50 },
+                ].map((p) => (
+                  <button
+                    key={p.val}
+                    type="button"
+                    onClick={() => setOptTargetHf(p.val)}
+                    style={{
+                      fontSize: '11px',
+                      padding: '4px 8px',
+                      borderRadius: '6px',
+                      border: optTargetHf === p.val ? '1px solid #0052FF' : '1px solid #CBD5E1',
+                      background: optTargetHf === p.val ? '#EFF6FF' : '#FFFFFF',
+                      color: optTargetHf === p.val ? '#0052FF' : '#475569',
+                      fontWeight: optTargetHf === p.val ? 700 : 500,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Control 2: Position Debt */}
+            <div style={{ background: '#F8FAFC', padding: '14px', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <label htmlFor="opt-debt-input" style={{ fontSize: '12px', fontWeight: 700, color: '#0A0B0D' }}>
+                  Position USDC Debt
+                </label>
+                <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '14px', fontWeight: 700, color: '#0A0B0D' }}>
+                  ${optDebt.toLocaleString()}
+                </span>
+              </div>
+              <input
+                id="opt-debt-input"
+                type="number"
+                min="500"
+                step="500"
+                value={optDebt}
+                onChange={(e) => setOptDebt(Math.max(100, parseInt(e.target.value) || 0))}
+                className="sg-input"
+                style={{ width: '100%', fontFamily: 'ui-monospace, monospace', fontSize: '13px', minHeight: '36px', marginBottom: '8px' }}
+              />
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                {[5000, 10000, 25000, 50000].map((amt) => (
+                  <button
+                    key={amt}
+                    type="button"
+                    onClick={() => setOptDebt(amt)}
+                    style={{
+                      fontSize: '11px',
+                      padding: '3px 8px',
+                      borderRadius: '6px',
+                      border: optDebt === amt ? '1px solid #0052FF' : '1px solid #CBD5E1',
+                      background: optDebt === amt ? '#EFF6FF' : '#FFFFFF',
+                      color: optDebt === amt ? '#0052FF' : '#475569',
+                      fontWeight: optDebt === amt ? 700 : 500,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    ${(amt / 1000).toFixed(0)}k
+                  </button>
+                ))}
+                {simData?.spoke?.usdcDebt && Number(simData.spoke.usdcDebt) > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setOptDebt(Math.round(Number(simData.spoke.usdcDebt)))}
+                    style={{
+                      fontSize: '11px',
+                      padding: '3px 8px',
+                      borderRadius: '6px',
+                      border: '1px solid #059669',
+                      background: '#ECFDF5',
+                      color: '#059669',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Use My Debt (${Math.round(Number(simData.spoke.usdcDebt)).toLocaleString()})
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Dynamic Metrics Display */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '16px' }}>
+            {/* Stat 1: Max Flash Crash Absorbed */}
+            <div style={{ background: '#FFFFFF', padding: '14px', borderRadius: '10px', border: '1px solid #CBD5E1' }}>
+              <span style={{ fontSize: '10px', fontFamily: 'ui-monospace, monospace', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#64748B', display: 'block', marginBottom: '4px' }}>
+                SURVIVABLE FLASH CRASH
+              </span>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', marginBottom: '4px' }}>
+                <span style={{ fontSize: '20px', fontWeight: 800, color: '#059669', fontFamily: 'ui-monospace, monospace' }}>
+                  -{optSurvivableDrop}%
+                </span>
+                <span style={{ fontSize: '11px', color: '#64748B' }}>drop</span>
+              </div>
+              <p style={{ margin: 0, fontSize: '11px', color: '#64748B', lineHeight: 1.3 }}>
+                Survives sudden Monday opening gap down before liquidation threshold (1.00 HF).
+              </p>
+            </div>
+
+            {/* Stat 2: Required Buffer */}
+            <div style={{ background: '#FFFFFF', padding: '14px', borderRadius: '10px', border: '1px solid #CBD5E1' }}>
+              <span style={{ fontSize: '10px', fontFamily: 'ui-monospace, monospace', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#64748B', display: 'block', marginBottom: '4px' }}>
+                REQUIRED PRE-AUTHORIZED BUFFER
+              </span>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', marginBottom: '4px' }}>
+                <span style={{ fontSize: '20px', fontWeight: 800, color: '#0052FF', fontFamily: 'ui-monospace, monospace' }}>
+                  ${optBufferNeeded.toLocaleString()}
+                </span>
+                <span style={{ fontSize: '11px', color: '#64748B' }}>USDC ({((optBufferNeeded / optDebt) * 100).toFixed(1)}%)</span>
+              </div>
+              <p style={{ margin: 0, fontSize: '11px', color: '#64748B', lineHeight: 1.3 }}>
+                Auto-repaid in Block 1 by GIVER if HF falls to trigger ({optTriggerHf.toFixed(2)} HF).
+              </p>
+            </div>
+
+            {/* Stat 3: Capital Efficiency */}
+            <div style={{ background: '#FFFFFF', padding: '14px', borderRadius: '10px', border: '1px solid #CBD5E1' }}>
+              <span style={{ fontSize: '10px', fontFamily: 'ui-monospace, monospace', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#64748B', display: 'block', marginBottom: '4px' }}>
+                ACTIVE CAPITAL EFFICIENCY
+              </span>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', marginBottom: '4px' }}>
+                <span style={{ fontSize: '20px', fontWeight: 800, color: '#0A0B0D', fontFamily: 'ui-monospace, monospace' }}>
+                  {optCapitalEfficiency}%
+                </span>
+                <span style={{ fontSize: '11px', color: '#059669', fontWeight: 600 }}>leveraged</span>
+              </div>
+              <p style={{ margin: 0, fontSize: '11px', color: '#64748B', lineHeight: 1.3 }}>
+                Percentage of your capital actively working in yield vs. idle USDC insurance.
+              </p>
+            </div>
+          </div>
+
+          {/* Action Button: Apply to Config */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', background: '#F0F5FF', padding: '12px 16px', borderRadius: '8px', border: '1px solid #BFDBFE' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <CheckCircle2 size={16} className="text-[#0052FF]" />
+              <span style={{ fontSize: '12px', color: '#1E3A8A', fontWeight: 600 }}>
+                Ready to calibrate: Target HF {optTargetHf.toFixed(2)} · Trigger HF {optTriggerHf.toFixed(2)} · ${optBufferNeeded.toLocaleString()} USDC cap
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={applyOptimizerToConfig}
+              className="btn-primary"
+              style={{ fontSize: '12px', display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '36px', padding: '0 16px' }}
+            >
+              <span>Apply to Configuration (Steps 2 &amp; 3)</span>
+              <ArrowRight size={14} />
+            </button>
           </div>
         </div>
 

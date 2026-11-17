@@ -1820,18 +1820,37 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                     </span>
                   </div>
                   <div className="rounded bg-white p-2 border border-[#E2E8F0]">
-                    <span className="block text-[10px] text-[#64748B]">Wallet USDC</span>
+                    <span className="block text-[10px] text-[#64748B]">Wallet Idle USDC</span>
                     <span className="font-mono font-bold text-[#0A0B0D]">
                       {Number(lookupResult.wallet.usdcBalance).toFixed(2)} USDC
                     </span>
                   </div>
                 </div>
 
+                {/* Immediate 1-Click Rescue for At-Risk Positions */}
+                {isHfFinite && hfVal < 1.30 && Number(lookupResult.spoke.usdcDebt) > 0 ? (
+                  <div className="mt-3 rounded-lg border border-[#FCA5A5] bg-[#FEF2F2] p-2.5 text-xs text-[#991B1B]">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold flex items-center gap-1 text-[11px]">
+                        <ShieldAlert size={13} className="text-[#DC2626]" />
+                        Weekend Liquidation Risk: HIGH
+                      </span>
+                      <span className="font-mono font-extrabold text-[11px] text-[#DC2626]">
+                        {formatUsd(Math.max(50, Math.round(Number(lookupResult.spoke.usdcDebt) * (1 - hfVal / 1.35))))} needed
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[10px] text-[#B91C1C] leading-snug">
+                      Position vulnerable to a -{( (1 - 1/hfVal) * 100 ).toFixed(1)}% Monday opening drop.
+                    </p>
+                  </div>
+                ) : null}
+
                 <Link
                   href="/guard"
                   className="btn-primary mt-3 flex w-full items-center justify-center gap-1.5 text-xs font-semibold"
                 >
-                  <span>Shield This Position</span>
+                  <Shield size={13} />
+                  <span>Configure 1-Click Defense Shield</span>
                   <ArrowRight size={13} />
                 </Link>
               </div>
