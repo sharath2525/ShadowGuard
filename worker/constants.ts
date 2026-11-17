@@ -58,6 +58,14 @@ export const B20_ABI = parseAbi([
   'function effectiveAt() view returns (uint256)',
 ]);
 
+export const ERC20_ABI = parseAbi([
+  'function name() view returns (string)',
+  'function symbol() view returns (string)',
+  'function decimals() view returns (uint8)',
+  'function totalSupply() view returns (uint256)',
+  'function balanceOf(address account) view returns (uint256)',
+]);
+
 export const SHADOW_GUARD_ABI = parseAbi([
   'event GuardConfigured(address indexed borrower, bool enabled, uint24 cooldownSec, uint32 windowStartSec, uint32 windowEndSec, uint40 holidayStart, uint40 holidayEnd, uint96 maxPerTx, uint96 targetHfAtClose, uint96 emergencyTriggerHf)',
   'event GuardDisabled(address indexed borrower)',

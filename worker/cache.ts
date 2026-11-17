@@ -6,10 +6,34 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 export const ROOT_DIR = resolve(__dirname, '..');
 export const CACHE_DIR = resolve(ROOT_DIR, '.cache');
+export const DATA_DIR = resolve(ROOT_DIR, 'data');
 export const INDEXER_CACHE_PATH = resolve(CACHE_DIR, 'indexer.json');
 export const PRIVATE_CANDIDATES_PATH = resolve(CACHE_DIR, 'candidates-private.json');
 export const SPREADS_CACHE_PATH = resolve(CACHE_DIR, 'spreads.json');
 export const KEEPER_CACHE_PATH = resolve(CACHE_DIR, 'keeper-state.json');
+export const CATALOG_CACHE_PATH = resolve(CACHE_DIR, 'b20-catalog.json');
+export const CATALOG_DATA_PATH = resolve(DATA_DIR, 'coinbase-catalog-all.json');
+
+export interface StockTokenItem {
+  contract_address: string;
+  symbol: string;
+  name: string;
+  decimals: number;
+  icon_url?: string;
+  isin?: string;
+  multiplier?: number;
+  description?: string;
+  adgm_isin?: string;
+  total_supply?: number | string;
+  discoveredAt?: string;
+  source?: 'coinbase-api' | 'onchain-registry' | 'spoke-reserve';
+}
+
+export interface StockCatalogSnapshot {
+  count: number;
+  fetchedAt: string;
+  tokens: StockTokenItem[];
+}
 
 export interface ReserveSnapshot {
   reserveId: number;
@@ -59,6 +83,8 @@ export interface IndexerSnapshot {
       gt_1_50: number;
     };
   };
+  catalogCount?: number;
+  lastCatalogSyncAt?: string;
 }
 
 export interface SpreadRow {

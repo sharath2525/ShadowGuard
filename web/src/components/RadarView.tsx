@@ -550,14 +550,20 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
 
         {/* KPI 4 */}
         <div className="stat-card stat-card--green">
-          <div className="stat-card__label">Base Tokenized Universe</div>
+          <div className="stat-card__label flex items-center justify-between">
+            <span>Base Tokenized Universe</span>
+            <span className="inline-flex items-center gap-1 rounded bg-[#EBF5FF] px-2 py-0.5 text-[10px] font-semibold text-[#0052FF]">
+              <RefreshCw size={10} className="animate-[spin_10s_linear_infinite]" />
+              60m Auto-Sync
+            </span>
+          </div>
           <div className="stat-card__value flex items-center gap-2 text-[#059669]">
             <span>{data.allBaseStocks?.filter((s) => s.isMinted).length || 72} Minted</span>
             <span className="text-sm font-normal text-[#64748B]">({data.allBaseStocks?.length || 358} total)</span>
           </div>
           <div className="stat-card__sub text-[#059669] flex items-center gap-1">
             <Check size={13} className="text-[#059669]" />
-            <span>Backed B20 contracts deployed on Base</span>
+            <span>Autonomous sync: new mints auto-indexed</span>
           </div>
         </div>
       </section>
@@ -1300,6 +1306,10 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                 </h2>
                 <span className="pill pill-blue text-[11px] font-bold">
                   {displayedStocks.length} Assets
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0052FF]/30 bg-[#EBF5FF] px-2.5 py-0.5 text-[10px] font-bold text-[#0052FF]">
+                  <RefreshCw size={10} className="animate-[spin_10s_linear_infinite]" />
+                  <span>Auto-Discovery: Active (60m Sync)</span>
                 </span>
               </div>
               <p className="text-xs text-[#475569] mt-0.5">

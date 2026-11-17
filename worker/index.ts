@@ -16,6 +16,8 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   atomicWriteJson,
+  CATALOG_CACHE_PATH,
+  CATALOG_DATA_PATH,
   INDEXER_CACHE_PATH,
   KEEPER_CACHE_PATH,
   loadEnvMap,
@@ -30,11 +32,14 @@ import {
   type SpreadRow,
   type SpreadSnapshotEntry,
   type SpreadsCache,
+  type StockCatalogSnapshot,
+  type StockTokenItem,
 } from './cache.js';
 import {
   ADDRESSES,
   B20_ABI,
   EQUITY_FEEDS,
+  ERC20_ABI,
   FEED_ABI,
   MAG7_SPOKE_DEPLOY_BLOCK,
   ORACLE_ABI,
@@ -194,6 +199,161 @@ async function seedCandidatesIfMissing(): Promise<CandidatesCache | null> {
     }
   }
   return null;
+}
+
+async function fetchCoinbaseCatalog(): Promise<StockTokenItem[] | null> {
+  try {
+    const items: StockTokenItem[] = [];
+    let pageToken = '';
+    let pageCount = 0;
+    const maxPages = 10;
+
+    do {
+      pageCount++;
+      const url = `https://api.coinbase.com/v1/tokenized-stocks?page_size=500${pageToken ? `&page_token=${encodeURIComponent(pageToken)}` : ''}`;
+      const res = await fetch(url, {
+        headers: { Accept: 'application/json', 'User-Agent': 'ShadowGuard-Worker/1.0' },
+        signal: AbortSignal.timeout(12_000),
+      });
+      if (!res.ok) {
+        console.warn(`[catalog-fetch] Coinbase API returned HTTP ${res.status}`);
+        return null;
+      }
+      const data = (await res.json()) as {
+        tokens?: StockTokenItem[];
+        tokenized_stocks?: StockTokenItem[];
+        items?: StockTokenItem[];
+        data?: StockTokenItem[];
+        next_page_token?: string;
+      };
+      const list = data.tokens || data.tokenized_stocks || data.items || data.data || [];
+      items.push(...list);
+      pageToken = data.next_page_token || '';
+    } while (pageToken && pageCount < maxPages);
+
+    return items;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn(`[catalog-fetch] Coinbase API unreachable: ${msg}`);
+    return null;
+  }
+}
+
+export async function syncStockCatalog(
+  client: BasePublicClient,
+  envMap: Record<string, string>
+): Promise<{ totalCount: number; newlyDiscovered: number }> {
+  console.log('[catalog-sync] Polling for newly minted tokenized stocks on Base (60m background sync)...');
+
+  const existingCatalog =
+    (await readJsonOrNull<StockCatalogSnapshot>(CATALOG_CACHE_PATH)) ||
+    (await readJsonOrNull<StockCatalogSnapshot>(CATALOG_DATA_PATH));
+
+  const tokenMap = new Map<string, StockTokenItem>();
+  if (existingCatalog?.tokens) {
+    for (const t of existingCatalog.tokens) {
+      if (t.contract_address) {
+        tokenMap.set(t.contract_address.toLowerCase(), t);
+      }
+    }
+  }
+
+  const initialCount = tokenMap.size;
+  let newlyDiscovered = 0;
+
+  // 1. Fetch fresh mints from Coinbase Tokenized Stocks Catalog API
+  const fetchedTokens = await fetchCoinbaseCatalog();
+  if (fetchedTokens && fetchedTokens.length > 0) {
+    for (const t of fetchedTokens) {
+      const addr = (t.contract_address || (t as any).address || '').toLowerCase();
+      if (!addr) continue;
+      if (!tokenMap.has(addr)) {
+        newlyDiscovered++;
+        tokenMap.set(addr, {
+          ...t,
+          contract_address: t.contract_address || (t as any).address,
+          discoveredAt: new Date().toISOString(),
+          source: 'coinbase-api',
+        });
+      } else {
+        const existing = tokenMap.get(addr)!;
+        if (t.total_supply != null && t.total_supply !== existing.total_supply) {
+          existing.total_supply = t.total_supply;
+        }
+        if (t.multiplier != null) existing.multiplier = t.multiplier;
+      }
+    }
+  }
+
+  // 2. Autonomous Onchain Discovery: Query Aave V4 Spoke reserves to find newly listed stock collateral
+  try {
+    const reserveCount = await client.readContract({
+      address: ADDRESSES.MAG7_SPOKE,
+      abi: SPOKE_ABI,
+      functionName: 'getReserveCount',
+    });
+
+    for (let i = 0n; i < reserveCount; i++) {
+      if (i === USDC_RESERVE_ID) continue;
+      const res = await client.readContract({
+        address: ADDRESSES.MAG7_SPOKE,
+        abi: SPOKE_ABI,
+        functionName: 'getReserve',
+        args: [i],
+      }).catch(() => null);
+
+      if (!res || !res.underlying) continue;
+      const underlyingAddr = res.underlying.toLowerCase();
+
+      if (!tokenMap.has(underlyingAddr)) {
+        const [sym, name, dec, supply] = await Promise.all([
+          client.readContract({ address: res.underlying, abi: ERC20_ABI, functionName: 'symbol' }).catch(() => `RES-${i}`),
+          client.readContract({ address: res.underlying, abi: ERC20_ABI, functionName: 'name' }).catch(() => `Aave V4 Reserve ${i}`),
+          client.readContract({ address: res.underlying, abi: ERC20_ABI, functionName: 'decimals' }).catch(() => res.decimals),
+          client.readContract({ address: res.underlying, abi: ERC20_ABI, functionName: 'totalSupply' }).catch(() => 0n),
+        ]);
+
+        newlyDiscovered++;
+        tokenMap.set(underlyingAddr, {
+          contract_address: res.underlying,
+          symbol: sym,
+          name: name,
+          decimals: Number(dec),
+          total_supply: supply ? formatUnits(supply, Number(dec)) : '0',
+          multiplier: 1,
+          discoveredAt: new Date().toISOString(),
+          source: 'spoke-reserve',
+        });
+        console.log(`[catalog-sync] Auto-discovered newly listed Aave reserve token: ${sym} (${res.underlying})`);
+      }
+    }
+  } catch (err) {
+    console.warn('[catalog-sync] Onchain reserve scan notice:', err);
+  }
+
+  const allTokens = Array.from(tokenMap.values());
+  const finalCount = allTokens.length;
+
+  const snapshot: StockCatalogSnapshot = {
+    count: finalCount,
+    fetchedAt: new Date().toISOString(),
+    tokens: allTokens,
+  };
+
+  await atomicWriteJson(CATALOG_CACHE_PATH, snapshot);
+  if (newlyDiscovered > 0 || !existingCatalog) {
+    await atomicWriteJson(CATALOG_DATA_PATH, snapshot).catch(() => {});
+  }
+
+  if (newlyDiscovered > 0) {
+    console.log(
+      `[catalog-sync] SUCCESS: Discovered +${newlyDiscovered} new stock token(s)! Universe grew from ${initialCount} to ${finalCount}.`
+    );
+  } else {
+    console.log(`[catalog-sync] Universe steady at ${finalCount} tokenized stocks (0 newly minted).`);
+  }
+
+  return { totalCount: finalCount, newlyDiscovered };
 }
 
 export async function syncIndexer(client: BasePublicClient) {
@@ -390,6 +550,10 @@ export async function syncIndexer(client: BasePublicClient) {
 
   hfs.sort((a, b) => a - b);
 
+  const catalog =
+    (await readJsonOrNull<StockCatalogSnapshot>(CATALOG_CACHE_PATH)) ||
+    (await readJsonOrNull<StockCatalogSnapshot>(CATALOG_DATA_PATH));
+
   const snapshot: IndexerSnapshot = {
     updatedAt: new Date().toISOString(),
     chainId: 8453,
@@ -400,6 +564,8 @@ export async function syncIndexer(client: BasePublicClient) {
     isTakerActive: Boolean(isTakerActive),
     usdcReserveId: Number(USDC_RESERVE_ID),
     reserves,
+    catalogCount: catalog?.count,
+    lastCatalogSyncAt: catalog?.fetchedAt,
     borrowerTelemetryAnonymized: {
       activeBorrowers,
       singleUsdcBorrowCount,
@@ -661,8 +827,16 @@ async function main() {
   const publicClient = createBasePublicClient(rpcUrl);
 
   const once = process.argv.includes('--once');
-  console.log(`=== ShadowGuard Worker Starting (mode=${once ? 'once' : 'daemon'}) ===`);
+  const catalogOnly = process.argv.includes('--catalog-sync');
+  console.log(`=== ShadowGuard Worker Starting (mode=${catalogOnly ? 'catalog-sync' : once ? 'once' : 'daemon'}) ===`);
 
+  if (catalogOnly) {
+    await syncStockCatalog(publicClient, envMap);
+    return;
+  }
+
+  // Initial startup sync across catalog, indexer, spreads, and keeper
+  await syncStockCatalog(publicClient, envMap);
   await syncIndexer(publicClient);
   await collectSpreadSnapshot(publicClient);
   await runKeeperTick(publicClient, envMap);
@@ -671,7 +845,9 @@ async function main() {
 
   const keeperIntervalMs = Number(getEnv(envMap, 'POLL_INTERVAL_MS') || 60_000);
   const spreadIntervalMs = Number(getEnv(envMap, 'SPREAD_INTERVAL_MS') || 3_600_000);
+  const catalogIntervalMs = Number(getEnv(envMap, 'CATALOG_SYNC_INTERVAL_MS') || 3_600_000); // 60 minutes automated discovery
 
+  // 1-minute keeper and debt telemetry loop
   setInterval(() => {
     void (async () => {
       try {
@@ -683,6 +859,7 @@ async function main() {
     })();
   }, keeperIntervalMs);
 
+  // 60-minute 24/7 vs 24/5 spread snapshot loop
   setInterval(() => {
     void (async () => {
       try {
@@ -692,6 +869,17 @@ async function main() {
       }
     })();
   }, spreadIntervalMs);
+
+  // 60-minute automated token mint discovery loop (Coinbase API + onchain Aave V4 Spoke)
+  setInterval(() => {
+    void (async () => {
+      try {
+        await syncStockCatalog(publicClient, envMap);
+      } catch (err) {
+        console.error('[catalog sync error]', err);
+      }
+    })();
+  }, catalogIntervalMs);
 }
 
 void main();

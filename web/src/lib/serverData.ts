@@ -121,6 +121,13 @@ export interface RadarPayload {
     effectiveAt: number | null;
   }>;
   allBaseStocks: BaseTokenizedStock[];
+  catalogSyncTelemetry?: {
+    lastSyncAt: string | null;
+    totalCatalogCount: number;
+    mintedOnchainCount: number;
+    syncIntervalMinutes: number;
+    autoSyncActive: boolean;
+  };
   borrowerTelemetryAnonymized: {
     activeBorrowers: number;
     singleUsdcBorrowCount: number;
@@ -207,21 +214,39 @@ export async function getRadarData(): Promise<RadarPayload> {
       }>;
     }>(resolve(DATA_DIR, 'gate3-dex-b20.json'));
 
-    const catalogAll = await readJsonSafe<{
-      count: number;
-      tokens: Array<{
-        contract_address?: string;
-        address?: string;
-        symbol: string;
-        name: string;
-        decimals: number;
-        icon_url?: string;
-        isin?: string;
-        adgm_isin?: string;
-        total_supply?: number | string;
-        multiplier?: number;
-      }>;
-    }>(resolve(DATA_DIR, 'coinbase-catalog-all.json'));
+    const catalogAll =
+      (await readJsonSafe<{
+        count: number;
+        fetchedAt?: string;
+        tokens: Array<{
+          contract_address?: string;
+          address?: string;
+          symbol: string;
+          name: string;
+          decimals: number;
+          icon_url?: string;
+          isin?: string;
+          adgm_isin?: string;
+          total_supply?: number | string;
+          multiplier?: number;
+        }>;
+      }>(resolve(CACHE_DIR, 'b20-catalog.json'))) ||
+      (await readJsonSafe<{
+        count: number;
+        fetchedAt?: string;
+        tokens: Array<{
+          contract_address?: string;
+          address?: string;
+          symbol: string;
+          name: string;
+          decimals: number;
+          icon_url?: string;
+          isin?: string;
+          adgm_isin?: string;
+          total_supply?: number | string;
+          multiplier?: number;
+        }>;
+      }>(resolve(DATA_DIR, 'coinbase-catalog-all.json')));
 
     const resolveStockSector = (sym: string, name: string): BaseTokenizedStock['sector'] => {
       const s = sym.toUpperCase();
@@ -376,6 +401,15 @@ export async function getRadarData(): Promise<RadarPayload> {
           hfHistogram: { lt_1_05: 0, b_1_05_1_15: 0, b_1_15_1_30: 0, b_1_30_1_50: 0, gt_1_50: 0 },
         };
 
+      const stocks = buildAllBaseStocks(reserves);
+      const catalogTelemetry: RadarPayload['catalogSyncTelemetry'] = {
+        lastSyncAt: catalogAll?.fetchedAt || cached?.updatedAt || new Date().toISOString(),
+        totalCatalogCount: stocks.length,
+        mintedOnchainCount: stocks.filter((s) => s.isMinted).length,
+        syncIntervalMinutes: 60,
+        autoSyncActive: true,
+      };
+
       const payload: RadarPayload = {
         source: 'live-rpc',
         updatedAt: new Date().toISOString(),
@@ -387,7 +421,8 @@ export async function getRadarData(): Promise<RadarPayload> {
         isTakerActive: Boolean(isTakerActive),
         usdcReserveId: Number(USDC_RESERVE_ID),
         reserves,
-        allBaseStocks: buildAllBaseStocks(reserves),
+        allBaseStocks: stocks,
+        catalogSyncTelemetry: catalogTelemetry,
         borrowerTelemetryAnonymized: telemetry,
       };
 
@@ -395,10 +430,18 @@ export async function getRadarData(): Promise<RadarPayload> {
       return payload;
     } catch {
       if (cached) {
+        const cachedStocks = (cached as any).allBaseStocks || buildAllBaseStocks((cached as any).reserves || []);
         const payload: RadarPayload = {
           source: 'worker-cache',
           ...cached,
-          allBaseStocks: (cached as any).allBaseStocks || buildAllBaseStocks((cached as any).reserves || []),
+          allBaseStocks: cachedStocks,
+          catalogSyncTelemetry: {
+            lastSyncAt: (cached as any).lastCatalogSyncAt || cached.updatedAt,
+            totalCatalogCount: (cached as any).catalogCount || cachedStocks.length,
+            mintedOnchainCount: cachedStocks.filter((s: BaseTokenizedStock) => s.isMinted).length,
+            syncIntervalMinutes: 60,
+            autoSyncActive: true,
+          },
         };
         inMemoryRadarCache = { data: payload, cachedAt: Date.now() };
         return payload;
@@ -419,6 +462,7 @@ export async function getRadarData(): Promise<RadarPayload> {
             effectiveAt: b20?.effectiveAt ?? null,
           };
         });
+        const baselineStocks = buildAllBaseStocks(baselineReserves as any);
         const payload: RadarPayload = {
           source: 'gate1-baseline',
           updatedAt: gate1.generatedAt,
@@ -430,7 +474,14 @@ export async function getRadarData(): Promise<RadarPayload> {
           isTakerActive: gate1.isTakerActive,
           usdcReserveId: gate1.usdcReserveId,
           reserves: baselineReserves,
-          allBaseStocks: buildAllBaseStocks(baselineReserves as any),
+          allBaseStocks: baselineStocks,
+          catalogSyncTelemetry: {
+            lastSyncAt: catalogAll?.fetchedAt || gate1.generatedAt,
+            totalCatalogCount: baselineStocks.length,
+            mintedOnchainCount: baselineStocks.filter((s) => s.isMinted).length,
+            syncIntervalMinutes: 60,
+            autoSyncActive: true,
+          },
           borrowerTelemetryAnonymized: gate1.borrowerTelemetryAnonymized,
         };
         inMemoryRadarCache = { data: payload, cachedAt: Date.now() };
