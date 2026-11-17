@@ -117,16 +117,16 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
       const isClosed = isWeekend || (!isRegularHours && !isPreMarket && !isAfterHours);
 
       let sessionName = 'Regular Trading (NYSE / NASDAQ)';
-      let sessionBadgeColor = 'border-[#BBF7D0] bg-[#DCFCE7] text-[#166534]';
+      let sessionBadgeColor = 'border-emerald-200/60 bg-emerald-50 text-emerald-800';
       if (isWeekend) {
         sessionName = 'Weekend Market Closed';
-        sessionBadgeColor = 'border-[#FED7AA] bg-[#FFEDD5] text-[#9A3412]';
+        sessionBadgeColor = 'border-amber-200/60 bg-amber-50 text-amber-800';
       } else if (isPreMarket) {
         sessionName = 'Pre-Market Trading';
-        sessionBadgeColor = 'border-[#FEF08A] bg-[#FEF9C3] text-[#854D0E]';
+        sessionBadgeColor = 'border-amber-200/60 bg-amber-50 text-amber-800';
       } else if (isAfterHours) {
         sessionName = 'After-Hours Trading';
-        sessionBadgeColor = 'border-[#E2E8F0] bg-[#F1F5F9] text-[#475569]';
+        sessionBadgeColor = 'border-neutral-200/80 bg-neutral-100 text-neutral-700';
       }
 
       // Calculate countdown to next Monday 9:30 AM ET
@@ -160,7 +160,7 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
         isWeekend: true,
         isClosed: true,
         sessionName: 'Weekend Market Closed',
-        sessionBadgeColor: 'border-[#FED7AA] bg-[#FFEDD5] text-[#9A3412]',
+        sessionBadgeColor: 'border-amber-200/60 bg-amber-50 text-amber-800',
         countdownText: 'Weekend Session',
         estTimeFormatted: 'Weekend',
       };
@@ -169,72 +169,72 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
 
   return (
     <div className="space-y-5">
-      {/* Live Market Clock & Layer Status Bar (Zero Emojis, Pure SVG Badges) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[#CBD5E1] bg-white p-4 shadow-2xs">
-        <div className="flex items-center gap-2 flex-wrap">
+      {/* Live Market Clock & Layer Status Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200/80 bg-white p-4.5 shadow-2xs transition-all hover:border-neutral-300">
+        <div className="flex items-center gap-2.5 flex-wrap">
           <span className="flex h-2.5 w-2.5 rounded-full bg-[#0052FF] animate-pulse" />
-          <span className="text-xs font-bold text-[#0A0B0D] uppercase tracking-wider font-mono">
+          <span className="text-xs font-bold text-neutral-900 uppercase tracking-wider font-mono">
             LIVE 24/7 VS 24/5 TELEMETRY
           </span>
-          <span className="text-xs text-[#64748B]">· {marketStatus.estTimeFormatted}</span>
-          <span className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${marketStatus.sessionBadgeColor}`}>
+          <span className="text-xs text-neutral-500">· {marketStatus.estTimeFormatted}</span>
+          <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${marketStatus.sessionBadgeColor}`}>
             {marketStatus.sessionName}
           </span>
-          <span className="rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0052FF]">
+          <span className="rounded-full border border-blue-200/60 bg-blue-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#0052FF]">
             {marketStatus.countdownText}
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Layer 1 Status */}
-          <div className="flex items-center gap-1.5 rounded-md border border-[#BFDBFE] bg-[#EBF2FF] px-2.5 py-1 text-[11px] font-medium text-[#1E40AF]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
+          <div className="flex items-center gap-1.5 rounded-full border border-blue-200/60 bg-blue-50 px-3 py-1 text-[11px] font-medium text-blue-900">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             <span>Layer 1 (Aerodrome DEX): <strong>24/7/365 Live</strong></span>
           </div>
 
           {/* Layer 2 Status */}
-          <div className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium ${marketStatus.sessionBadgeColor}`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${marketStatus.isRegularHours ? 'bg-[#16A34A]' : 'bg-[#EA580C]'}`} />
+          <div className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium ${marketStatus.sessionBadgeColor}`}>
+            <span className={`h-1.5 w-1.5 rounded-full ${marketStatus.isRegularHours ? 'bg-emerald-500' : 'bg-amber-500'}`} />
             <span>Layer 2 (Wall St): <strong>{marketStatus.isRegularHours ? 'Open' : 'Market Closed'}</strong></span>
           </div>
 
           {/* Layer 3 Status */}
-          <div className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium ${
+          <div className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium ${
             marketStatus.isRegularHours
-              ? 'border-[#BBF7D0] bg-[#DCFCE7] text-[#166534]'
-              : 'border-[#FED7AA] bg-[#FFEDD5] text-[#9A3412]'
+              ? 'border-emerald-200/60 bg-emerald-50 text-emerald-800'
+              : 'border-amber-200/60 bg-amber-50 text-amber-800'
           }`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${marketStatus.isRegularHours ? 'bg-[#16A34A]' : 'bg-[#EA580C]'}`} />
+            <span className={`h-1.5 w-1.5 rounded-full ${marketStatus.isRegularHours ? 'bg-emerald-500' : 'bg-amber-500'}`} />
             <span>Layer 3 (Chainlink Oracle): <strong>{marketStatus.isRegularHours ? 'Live Feeds' : 'Frozen at Close'}</strong></span>
           </div>
         </div>
       </div>
 
-      {/* Protocol Architecture Note: Chainlink Heartbeat & Deviation Threshold */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs text-[#475569]">
+      {/* Protocol Architecture Note */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-xl border border-neutral-200/70 bg-neutral-50/70 px-4 py-2.5 text-xs text-neutral-600">
         <div className="flex items-center gap-2">
-          <span className="rounded bg-[#EFF6FF] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0052FF]">
+          <span className="rounded-md border border-blue-200/60 bg-blue-50 px-2 py-0.5 font-mono text-[10px] font-bold text-[#0052FF]">
             ORACLE MECHANICS
           </span>
           <span className="text-[11px]">
             Aave V4 Spoke references Chainlink push feeds on Base. Heartbeat: <strong>24 Hours</strong> · Deviation Threshold: <strong>0.50%</strong>.
           </span>
         </div>
-        <span className="font-mono text-[10px] text-[#64748B]">
+        <span className="font-mono text-[11px] text-neutral-500">
           Feeds unfreeze and snap on Monday 9:30:00 AM ET opening bell.
         </span>
       </div>
 
       {/* Filter and View Controls */}
-      <div className="rounded-xl border-2 border-[#CBD5E1] bg-white p-4 shadow-2xs space-y-3">
+      <div className="rounded-2xl border border-neutral-200/80 bg-white p-4.5 shadow-2xs space-y-3.5 transition-all hover:border-neutral-300">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           {/* Scope Filter Tabs */}
-          <div className="flex items-center gap-1 rounded-lg bg-[#F1F5F9] p-1 text-xs">
+          <div className="flex items-center gap-1 rounded-xl border border-neutral-200/80 bg-neutral-100/70 p-1 text-xs">
             <button
               type="button"
               onClick={() => { setFilterMode('minted'); setCurrentPage(1); }}
-              className={`rounded-md px-3 py-1 font-bold transition ${
-                filterMode === 'minted' ? 'bg-[#0052FF] text-white shadow-2xs' : 'text-[#475569] hover:text-[#0A0B0D]'
+              className={`rounded-lg px-3 py-1.5 font-semibold transition-all ${
+                filterMode === 'minted' ? 'bg-white text-neutral-900 shadow-2xs' : 'text-neutral-500 hover:text-neutral-900'
               }`}
             >
               Minted on Base (72)
@@ -242,8 +242,8 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
             <button
               type="button"
               onClick={() => { setFilterMode('aave'); setCurrentPage(1); }}
-              className={`rounded-md px-3 py-1 font-bold transition ${
-                filterMode === 'aave' ? 'bg-[#0052FF] text-white shadow-2xs' : 'text-[#475569] hover:text-[#0A0B0D]'
+              className={`rounded-lg px-3 py-1.5 font-semibold transition-all ${
+                filterMode === 'aave' ? 'bg-white text-neutral-900 shadow-2xs' : 'text-neutral-500 hover:text-neutral-900'
               }`}
             >
               Aave V4 Collateral (8)
@@ -251,8 +251,8 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
             <button
               type="button"
               onClick={() => { setFilterMode('all'); setCurrentPage(1); }}
-              className={`rounded-md px-3 py-1 font-bold transition ${
-                filterMode === 'all' ? 'bg-[#0052FF] text-white shadow-2xs' : 'text-[#475569] hover:text-[#0A0B0D]'
+              className={`rounded-lg px-3 py-1.5 font-semibold transition-all ${
+                filterMode === 'all' ? 'bg-white text-neutral-900 shadow-2xs' : 'text-neutral-500 hover:text-neutral-900'
               }`}
             >
               All Equities (358)
@@ -260,41 +260,41 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
           </div>
 
           {/* View Mode Toggle */}
-          <div className="flex items-center gap-2">
-            <div className="flex items-center rounded-lg border border-[#CBD5E1] bg-white p-0.5">
+          <div className="flex items-center gap-2.5">
+            <div className="flex items-center rounded-xl border border-neutral-200/80 bg-neutral-100/70 p-0.5">
               <button
                 type="button"
                 onClick={() => setLayoutView('table')}
-                className={`rounded p-1 text-xs transition ${layoutView === 'table' ? 'bg-[#0052FF] text-white' : 'text-[#64748B] hover:text-[#0A0B0D]'}`}
+                className={`rounded-lg p-1.5 text-xs transition-all ${layoutView === 'table' ? 'bg-white text-neutral-900 shadow-2xs' : 'text-neutral-400 hover:text-neutral-700'}`}
                 title="Table view"
               >
-                <List size={16} />
+                <List size={15} />
               </button>
               <button
                 type="button"
                 onClick={() => setLayoutView('grid')}
-                className={`rounded p-1 text-xs transition ${layoutView === 'grid' ? 'bg-[#0052FF] text-white' : 'text-[#64748B] hover:text-[#0A0B0D]'}`}
+                className={`rounded-lg p-1.5 text-xs transition-all ${layoutView === 'grid' ? 'bg-white text-neutral-900 shadow-2xs' : 'text-neutral-400 hover:text-neutral-700'}`}
                 title="Grid view"
               >
-                <LayoutGrid size={16} />
+                <LayoutGrid size={15} />
               </button>
             </div>
-            <span className="text-xs font-semibold text-[#64748B]">
-              Showing {filteredStocks.length} assets
+            <span className="text-xs font-medium text-neutral-500">
+              Showing <span className="font-semibold text-neutral-900">{filteredStocks.length}</span> assets
             </span>
           </div>
         </div>
 
         {/* Search & Sector Filters */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-1 border-t border-[#F1F5F9]">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-2 border-t border-neutral-100">
           <div className="relative flex-1">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
               placeholder="Search ticker, company name, or Base contract (NVDA, TSLA, AAPL)..."
-              className="w-full rounded-lg border border-[#CBD5E1] bg-white pl-9 pr-3 py-1.5 text-xs text-[#0A0B0D] placeholder-[#94A3B8] focus:border-[#0052FF] focus:outline-hidden"
+              className="w-full rounded-xl border border-neutral-200/90 bg-white py-2 pl-9 pr-3 text-xs text-neutral-900 placeholder-neutral-400 shadow-2xs transition-colors focus:border-[#0052FF] focus:outline-none"
             />
           </div>
 
@@ -304,10 +304,10 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
                 key={sec}
                 type="button"
                 onClick={() => { setSelectedSector(sec); setCurrentPage(1); }}
-                className={`whitespace-nowrap rounded-md px-2.5 py-1 font-medium transition ${
+                className={`whitespace-nowrap rounded-full px-3 py-1 font-medium transition-all ${
                   selectedSector === sec
-                    ? 'bg-[#EBF2FF] text-[#0052FF] font-bold border border-[#BFDBFE]'
-                    : 'bg-[#F8FAFC] text-[#64748B] border border-[#E2E8F0] hover:text-[#0A0B0D]'
+                    ? 'border border-neutral-900 bg-neutral-900 text-white shadow-2xs'
+                    : 'border border-neutral-200/80 bg-white text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50'
                 }`}
               >
                 {sec === 'all' ? 'All Sectors' : sec}
@@ -319,165 +319,169 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
 
       {/* TABLE VIEW */}
       {layoutView === 'table' ? (
-        <div className="overflow-x-auto rounded-xl border-2 border-[#CBD5E1] bg-white shadow-xs">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#F8FAFC] border-b-2 border-[#CBD5E1] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-              <tr>
-                <th className="px-4 py-3">Stock Asset</th>
-                <th className="px-4 py-3">Base Contract</th>
-                <th className="px-4 py-3 text-[#0052FF]">Layer 1: 24/7 DEX Price</th>
-                <th className="px-4 py-3 text-[#D97706]">Layer 2: TradFi Close</th>
-                <th className="px-4 py-3 text-[#DC2626]">Layer 3: Aave V4 Oracle</th>
-                <th className="px-4 py-3 text-center">DEX vs. Oracle Spread</th>
-                <th className="px-4 py-3">Supply &amp; CF</th>
-                <th className="px-4 py-3 text-right">Defense Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E2E8F0] bg-white">
-              {currentStocks.length === 0 ? (
+        <div className="overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-2xs">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-neutral-200/80 bg-neutral-50/70 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-xs text-[#64748B]">
-                    No tokenized stocks match your filter query.
-                  </td>
+                  <th className="px-4 py-3">Stock Asset</th>
+                  <th className="px-4 py-3">Base Contract</th>
+                  <th className="px-4 py-3 text-[#0052FF]">Layer 1: 24/7 DEX Price</th>
+                  <th className="px-4 py-3 text-amber-700">Layer 2: TradFi Close</th>
+                  <th className="px-4 py-3 text-rose-700">Layer 3: Aave V4 Oracle</th>
+                  <th className="px-4 py-3 text-center">DEX vs. Oracle Spread</th>
+                  <th className="px-4 py-3">Supply &amp; CF</th>
+                  <th className="px-4 py-3 text-right">Defense Action</th>
                 </tr>
-              ) : (
-                currentStocks.map((stock) => {
-                  const sym = stock.symbol;
-                  const res = reserveMap.get(sym.toUpperCase());
-                  const oracleP = res?.oraclePriceUsd ?? stock.oraclePriceUsd ?? null;
-                  const dexP = stock.dexPriceUsd ?? oracleP;
-                  const spread = stock.dexVsOracleSpreadPct ?? 0;
-                  const cfPct = res ? Math.round(res.collateralFactorBps / 100) : 70;
-                  const isCopied = copiedAddress === stock.contractAddress;
+              </thead>
+              <tbody className="divide-y divide-neutral-100 bg-white">
+                {currentStocks.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="px-4 py-12 text-center text-xs text-neutral-400">
+                      No tokenized stocks match your filter query.
+                    </td>
+                  </tr>
+                ) : (
+                  currentStocks.map((stock) => {
+                    const sym = stock.symbol;
+                    const res = reserveMap.get(sym.toUpperCase());
+                    const oracleP = res?.oraclePriceUsd ?? stock.oraclePriceUsd ?? null;
+                    const dexP = stock.dexPriceUsd ?? oracleP;
+                    const spread = stock.dexVsOracleSpreadPct ?? 0;
+                    const cfPct = res ? Math.round(res.collateralFactorBps / 100) : 70;
+                    const isCopied = copiedAddress === stock.contractAddress;
 
-                  return (
-                    <tr key={stock.contractAddress || sym} className="hover:bg-[#F8FAFC] transition">
-                      {/* Asset with Genuine Stock Logo */}
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          {stock.iconUrl ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={stock.iconUrl}
-                              alt=""
-                              className="h-8 w-8 shrink-0 rounded-full border border-[#E2E8F0] bg-white object-contain p-0.5 shadow-2xs"
-                            />
-                          ) : (
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EBF2FF] font-mono text-xs font-bold text-[#0052FF] border border-[#BFDBFE]">
-                              {sym.slice(0, 2)}
-                            </span>
-                          )}
-                          <div>
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-bold text-[#0A0B0D] text-sm">{sym}</span>
-                              {stock.isAaveReserve && (
-                                <span className="rounded bg-[#DCFCE7] px-1.5 py-0.2 font-mono text-[9px] font-bold text-[#166534] border border-[#BBF7D0]">
-                                  Aave Spoke
+                    return (
+                      <tr key={stock.contractAddress || sym} className="transition-colors hover:bg-neutral-50/60">
+                        {/* Asset with Genuine Stock Logo */}
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            {stock.iconUrl ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={stock.iconUrl}
+                                alt=""
+                                className="h-8 w-8 shrink-0 rounded-full border border-neutral-200/80 bg-white object-contain p-0.5 shadow-2xs"
+                              />
+                            ) : (
+                              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-blue-200/60 bg-blue-50 font-mono text-xs font-bold text-[#0052FF]">
+                                {sym.slice(0, 2)}
+                              </span>
+                            )}
+                            <div>
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-bold text-sm text-neutral-900">{sym}</span>
+                                {stock.isAaveReserve && (
+                                  <span className="rounded-full border border-emerald-200/60 bg-emerald-50 px-2 py-0.2 font-mono text-[9px] font-semibold text-emerald-700">
+                                    Aave Spoke
+                                  </span>
+                                )}
+                                <span className="rounded-md border border-neutral-200/60 bg-neutral-50 px-1.5 py-0.2 font-mono text-[9px] text-neutral-500">
+                                  {stock.sector}
                                 </span>
-                              )}
-                              <span className="rounded bg-[#F1F5F9] px-1.5 py-0.2 font-mono text-[9px] text-[#64748B]">
-                                {stock.sector}
+                              </div>
+                              <span className="block max-w-[160px] truncate text-[11px] text-neutral-500" title={stock.name}>
+                                {stock.name}
                               </span>
                             </div>
-                            <span className="text-[11px] text-[#64748B] block truncate max-w-[160px]" title={stock.name}>
-                              {stock.name}
-                            </span>
                           </div>
-                        </div>
-                      </td>
+                        </td>
 
-                      {/* Contract Address with Copy Button */}
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-1.5 font-mono text-xs text-[#475569]">
-                          <span>
-                            {stock.contractAddress
-                              ? `${stock.contractAddress.slice(0, 6)}…${stock.contractAddress.slice(-4)}`
-                              : '—'}
-                          </span>
-                          {stock.contractAddress && (
-                            <button
-                              type="button"
-                              onClick={() => handleCopy(stock.contractAddress)}
-                              className="rounded p-1 text-[#64748B] hover:bg-[#E2E8F0] hover:text-[#0A0B0D] transition"
-                              title="Copy contract address"
-                            >
-                              {isCopied ? <Check size={12} className="text-[#16A34A]" /> : <Copy size={12} />}
-                            </button>
-                          )}
-                        </div>
-                      </td>
+                        {/* Contract Address with Copy Button */}
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-1.5 font-mono text-xs text-neutral-500">
+                            <span>
+                              {stock.contractAddress
+                                ? `${stock.contractAddress.slice(0, 6)}…${stock.contractAddress.slice(-4)}`
+                                : '—'}
+                            </span>
+                            {stock.contractAddress && (
+                              <button
+                                type="button"
+                                onClick={() => handleCopy(stock.contractAddress)}
+                                className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 transition-colors"
+                                title="Copy contract address"
+                              >
+                                {isCopied ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
+                              </button>
+                            )}
+                          </div>
+                        </td>
 
-                      {/* Layer 1: 24/7 DEX */}
-                      <td className="px-4 py-3">
-                        <div className="font-bold text-sm text-[#0052FF]">{formatUsd(dexP)}</div>
-                        <div className="flex items-center gap-1 text-[10px] text-[#16A34A]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
-                          <span>24/7 DEX Live</span>
-                        </div>
-                      </td>
+                        {/* Layer 1: 24/7 DEX */}
+                        <td className="px-4 py-3">
+                          <div className="font-mono text-sm font-bold text-[#0052FF] tabular-nums">{formatUsd(dexP)}</div>
+                          <div className="flex items-center gap-1 text-[10px] text-emerald-700">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                            <span>24/7 DEX Live</span>
+                          </div>
+                        </td>
 
-                      {/* Layer 2: Wall St Close */}
-                      <td className="px-4 py-3">
-                        <div className="font-medium text-sm text-[#0A0B0D]">{formatUsd(oracleP)}</div>
-                        <div className="text-[10px] text-[#64748B]">
-                          {marketStatus.isRegularHours ? 'NYSE Open' : 'Friday Settlement'}
-                        </div>
-                      </td>
+                        {/* Layer 2: Wall St Close */}
+                        <td className="px-4 py-3">
+                          <div className="font-mono text-sm font-semibold text-neutral-900 tabular-nums">{formatUsd(oracleP)}</div>
+                          <div className="text-[10px] text-neutral-500">
+                            {marketStatus.isRegularHours ? 'NYSE Open' : 'Friday Settlement'}
+                          </div>
+                        </td>
 
-                      {/* Layer 3: Aave V4 Oracle */}
-                      <td className="px-4 py-3">
-                        <div className="font-medium text-sm text-[#0A0B0D]">{formatUsd(oracleP)}</div>
-                        <div className={`text-[10px] font-semibold flex items-center gap-1 ${marketStatus.isRegularHours ? 'text-[#16A34A]' : 'text-[#D97706]'}`}>
-                          {!marketStatus.isRegularHours && <Lock size={10} />}
-                          <span>{marketStatus.isRegularHours ? 'Live Updating' : 'Frozen Feed'}</span>
-                        </div>
-                      </td>
+                        {/* Layer 3: Aave V4 Oracle */}
+                        <td className="px-4 py-3">
+                          <div className="font-mono text-sm font-semibold text-neutral-900 tabular-nums">{formatUsd(oracleP)}</div>
+                          <div className={`text-[10px] font-semibold flex items-center gap-1 ${marketStatus.isRegularHours ? 'text-emerald-700' : 'text-amber-700'}`}>
+                            {!marketStatus.isRegularHours && <Lock size={10} />}
+                            <span>{marketStatus.isRegularHours ? 'Live Updating' : 'Frozen Feed'}</span>
+                          </div>
+                        </td>
 
-                      {/* Spread */}
-                      <td className="px-4 py-3 text-center">
-                        <div
-                          className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-xs font-bold"
-                          style={{
-                            backgroundColor: spread < -4 ? '#FEE2E2' : spread < -1 ? '#FEF3C7' : '#F1F5F9',
-                            color: spread < -4 ? '#DC2626' : spread < -1 ? '#D97706' : '#475569',
-                          }}
-                        >
-                          {spread > 0 ? `+${spread.toFixed(2)}%` : `${spread.toFixed(2)}%`}
-                        </div>
-                        <div className="text-[9px] font-semibold mt-0.5 text-[#94A3B8]">
-                          {Math.abs(spread) >= 5 ? 'CRITICAL DIVERGENCE' : Math.abs(spread) >= 2 ? 'WATCH' : 'IN SYNC'}
-                        </div>
-                      </td>
+                        {/* Spread */}
+                        <td className="px-4 py-3 text-center">
+                          <div
+                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums ${
+                              spread < -4
+                                ? 'border border-rose-200/80 bg-rose-50 text-rose-700'
+                                : spread < -1
+                                ? 'border border-amber-200/80 bg-amber-50 text-amber-700'
+                                : 'border border-neutral-200/70 bg-neutral-100 text-neutral-600'
+                            }`}
+                          >
+                            {spread > 0 ? `+${spread.toFixed(2)}%` : `${spread.toFixed(2)}%`}
+                          </div>
+                          <div className="mt-0.5 text-[9px] font-medium text-neutral-400">
+                            {Math.abs(spread) >= 5 ? 'CRITICAL DIVERGENCE' : Math.abs(spread) >= 2 ? 'WATCH' : 'IN SYNC'}
+                          </div>
+                        </td>
 
-                      {/* Supply & CF */}
-                      <td className="px-4 py-3">
-                        <div className="text-xs font-semibold text-[#0A0B0D]">
-                          {stock.totalSupply ? `${formatSupply(stock.totalSupply)} shares` : 'Catalog'}
-                        </div>
-                        <div className="text-[10px] text-[#64748B]">
-                          Max LTV: <strong>{cfPct}%</strong>
-                        </div>
-                      </td>
+                        {/* Supply & CF */}
+                        <td className="px-4 py-3">
+                          <div className="font-mono text-xs font-semibold text-neutral-900 tabular-nums">
+                            {stock.totalSupply ? `${formatSupply(stock.totalSupply)} shares` : 'Catalog'}
+                          </div>
+                          <div className="text-[10px] text-neutral-500">
+                            Max LTV: <strong className="text-neutral-700">{cfPct}%</strong>
+                          </div>
+                        </td>
 
-                      {/* Defense CTA */}
-                      <td className="px-4 py-3 text-right">
-                        <Link
-                          href={`/?simStock=${encodeURIComponent(sym)}&simGap=${encodeURIComponent(Math.max(4, Math.abs(spread || 8)))}`}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#0052FF] bg-[#EBF2FF] px-2.5 py-1.5 text-xs font-bold text-[#0052FF] hover:bg-[#0052FF] hover:text-white transition"
-                        >
-                          <span>Simulate Gap</span>
-                          <ArrowRight size={12} />
-                        </Link>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+                        {/* Defense CTA */}
+                        <td className="px-4 py-3 text-right">
+                          <Link
+                            href={`/?simStock=${encodeURIComponent(sym)}&simGap=${encodeURIComponent(Math.max(4, Math.abs(spread || 8)))}`}
+                            className="inline-flex items-center gap-1 rounded-xl border border-neutral-200/80 bg-white px-2.5 py-1 text-xs font-medium text-[#0052FF] shadow-2xs transition-all hover:border-blue-200 hover:bg-blue-50/60"
+                          >
+                            <span>Simulate Gap</span>
+                            <ArrowRight size={12} />
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       ) : (
-        /* GRID VIEW (Stock Boxes with Real Logos & Thick Borders) */
+        /* GRID VIEW (GetLayers Style Micro-Bento) */
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {currentStocks.map((stock) => {
             const sym = stock.symbol;
@@ -491,45 +495,47 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
             return (
               <div
                 key={stock.contractAddress || sym}
-                className="group relative flex flex-col justify-between rounded-xl border-2 border-[#CBD5E1] bg-white p-4 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-[#0052FF] hover:shadow-md"
+                className="group relative flex flex-col justify-between rounded-2xl border border-neutral-200/80 bg-white p-4.5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-neutral-300 hover:shadow-xs"
               >
                 <div>
                   {/* Top row: Logo + Ticker + Badge */}
-                  <div className="flex items-start justify-between gap-2 border-b border-[#F1F5F9] pb-3 mb-3">
+                  <div className="flex items-start justify-between gap-2 border-b border-neutral-100 pb-3 mb-3">
                     <div className="flex items-center gap-2.5 min-w-0">
                       {stock.iconUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={stock.iconUrl}
                           alt=""
-                          className="h-9 w-9 shrink-0 rounded-full border border-[#E2E8F0] bg-white object-contain p-0.5 shadow-2xs"
+                          className="h-9 w-9 shrink-0 rounded-full border border-neutral-200/80 bg-neutral-50 object-contain p-0.5 shadow-2xs"
                         />
                       ) : (
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EBF2FF] font-mono text-xs font-bold text-[#0052FF] border border-[#BFDBFE]">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-blue-200/60 bg-blue-50 font-mono text-xs font-bold text-[#0052FF]">
                           {sym.slice(0, 2)}
                         </span>
                       )}
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-base text-[#0A0B0D]">{sym}</span>
+                          <span className="font-bold text-base text-neutral-900">{sym}</span>
                           {stock.isAaveReserve && (
-                            <span className="rounded bg-[#DCFCE7] px-1.5 py-0.2 font-mono text-[9px] font-bold text-[#166534] border border-[#BBF7D0]">
+                            <span className="rounded-full border border-emerald-200/60 bg-emerald-50 px-2 py-0.2 font-mono text-[9px] font-semibold text-emerald-700">
                               Aave Spoke
                             </span>
                           )}
                         </div>
-                        <p className="truncate text-xs text-[#64748B] max-w-[130px]" title={stock.name}>
+                        <p className="max-w-[130px] truncate text-xs text-neutral-500" title={stock.name}>
                           {stock.name}
                         </p>
                       </div>
                     </div>
 
                     <div
-                      className="rounded-md px-2 py-0.5 font-mono text-xs font-bold text-right shrink-0"
-                      style={{
-                        backgroundColor: spread < -4 ? '#FEE2E2' : spread < -1 ? '#FEF3C7' : '#F1F5F9',
-                        color: spread < -4 ? '#DC2626' : spread < -1 ? '#D97706' : '#475569',
-                      }}
+                      className={`rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold text-right shrink-0 tabular-nums ${
+                        spread < -4
+                          ? 'border border-rose-200/80 bg-rose-50 text-rose-700'
+                          : spread < -1
+                          ? 'border border-amber-200/80 bg-amber-50 text-amber-700'
+                          : 'border border-neutral-200/70 bg-neutral-100 text-neutral-600'
+                      }`}
                     >
                       {spread > 0 ? `+${spread.toFixed(2)}%` : `${spread.toFixed(2)}%`}
                     </div>
@@ -537,10 +543,10 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
 
                   {/* Contract Address Row with Copy */}
                   <div className="flex items-center justify-between text-[11px] mb-3">
-                    <span className="rounded bg-[#F8FAFC] px-2 py-0.5 font-medium text-[#475569] border border-[#E2E8F0]">
+                    <span className="rounded-md border border-neutral-200/60 bg-neutral-50 px-2 py-0.5 font-medium text-neutral-600">
                       {stock.sector}
                     </span>
-                    <div className="flex items-center gap-1 font-mono text-[#64748B]">
+                    <div className="flex items-center gap-1 font-mono text-neutral-500">
                       <span>
                         {stock.contractAddress
                           ? `${stock.contractAddress.slice(0, 6)}…${stock.contractAddress.slice(-4)}`
@@ -550,10 +556,10 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
                         <button
                           type="button"
                           onClick={() => handleCopy(stock.contractAddress)}
-                          className="rounded p-0.5 text-[#64748B] hover:text-[#0A0B0D]"
+                          className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 transition-colors"
                           title="Copy address"
                         >
-                          {isCopied ? <Check size={12} className="text-[#16A34A]" /> : <Copy size={12} />}
+                          {isCopied ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
                         </button>
                       )}
                     </div>
@@ -561,31 +567,31 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
 
                   {/* 3 Layer Price Rows */}
                   <div className="space-y-1.5 text-xs">
-                    <div className="flex items-center justify-between rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] px-2.5 py-1.5">
-                      <span className="text-[11px] font-medium text-[#1E40AF]">Layer 1 (24/7 DEX)</span>
-                      <span className="font-bold text-sm text-[#0052FF]">{formatUsd(dexP)}</span>
+                    <div className="flex items-center justify-between rounded-xl border border-blue-200/70 bg-blue-50/50 px-3 py-1.5">
+                      <span className="text-[11px] font-medium text-[#0052FF]">Layer 1 (24/7 DEX)</span>
+                      <span className="font-mono font-bold text-sm text-[#0052FF] tabular-nums">{formatUsd(dexP)}</span>
                     </div>
 
-                    <div className="flex items-center justify-between rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-1.5">
-                      <span className="text-[11px] font-medium text-[#64748B]">Layer 2 (Wall St Close)</span>
-                      <span className="font-bold text-sm text-[#0A0B0D]">{formatUsd(oracleP)}</span>
+                    <div className="flex items-center justify-between rounded-xl border border-neutral-200/70 bg-neutral-50/70 px-3 py-1.5">
+                      <span className="text-[11px] font-medium text-neutral-500">Layer 2 (Wall St Close)</span>
+                      <span className="font-mono font-semibold text-sm text-neutral-900 tabular-nums">{formatUsd(oracleP)}</span>
                     </div>
 
-                    <div className="flex items-center justify-between rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-1.5">
-                      <span className="text-[11px] font-medium text-[#64748B]">Layer 3 (Aave Oracle)</span>
-                      <span className="font-bold text-sm text-[#0A0B0D]">{formatUsd(oracleP)}</span>
+                    <div className="flex items-center justify-between rounded-xl border border-neutral-200/70 bg-neutral-50/70 px-3 py-1.5">
+                      <span className="text-[11px] font-medium text-neutral-500">Layer 3 (Aave Oracle)</span>
+                      <span className="font-mono font-semibold text-sm text-neutral-900 tabular-nums">{formatUsd(oracleP)}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Bottom Row */}
-                <div className="mt-4 pt-3 border-t border-[#F1F5F9] flex items-center justify-between">
-                  <span className="text-[11px] text-[#64748B]">
-                    Max LTV: <strong>{cfPct}%</strong>
+                <div className="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-between">
+                  <span className="text-[11px] text-neutral-500">
+                    Max LTV: <strong className="text-neutral-700">{cfPct}%</strong>
                   </span>
                   <Link
                     href={`/?simStock=${encodeURIComponent(sym)}&simGap=${encodeURIComponent(Math.max(4, Math.abs(spread || 8)))}`}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#0052FF] bg-[#EBF2FF] px-2.5 py-1 text-xs font-bold text-[#0052FF] hover:bg-[#0052FF] hover:text-white transition"
+                    className="inline-flex items-center gap-1 rounded-xl border border-neutral-200/80 bg-white px-2.5 py-1 text-xs font-medium text-[#0052FF] shadow-2xs transition-all hover:border-blue-200 hover:bg-blue-50/60"
                   >
                     <span>Simulate Gap</span>
                     <ArrowRight size={12} />
@@ -599,9 +605,9 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
 
       {/* Pagination Controls */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between rounded-xl border-2 border-[#CBD5E1] bg-white p-3 shadow-2xs">
-          <span className="text-xs text-[#64748B]">
-            Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong> ({filteredStocks.length} stocks total)
+        <div className="flex items-center justify-between rounded-2xl border border-neutral-200/80 bg-white p-3.5 shadow-2xs">
+          <span className="text-xs text-neutral-500">
+            Page <strong className="text-neutral-900">{currentPage}</strong> of <strong className="text-neutral-900">{totalPages}</strong> ({filteredStocks.length} stocks total)
           </span>
 
           <div className="flex items-center gap-2">
@@ -609,7 +615,7 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
               type="button"
               disabled={currentPage <= 1}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1 text-xs font-bold text-[#0A0B0D] hover:bg-[#E2E8F0] disabled:opacity-40 transition"
+              className="inline-flex items-center gap-1 rounded-xl border border-neutral-200/80 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 shadow-2xs transition-all hover:border-neutral-300 hover:bg-neutral-50 disabled:opacity-40"
             >
               <ChevronLeft size={14} /> Previous
             </button>
@@ -617,7 +623,7 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
               type="button"
               disabled={currentPage >= totalPages}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1 text-xs font-bold text-[#0A0B0D] hover:bg-[#E2E8F0] disabled:opacity-40 transition"
+              className="inline-flex items-center gap-1 rounded-xl border border-neutral-200/80 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 shadow-2xs transition-all hover:border-neutral-300 hover:bg-neutral-50 disabled:opacity-40"
             >
               Next <ChevronRight size={14} />
             </button>
