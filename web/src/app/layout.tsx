@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
             {children}
           </main>
-          <footer className="mt-auto border-t border-[#D9E0E8] bg-white">
+          <footer className="mt-auto border-t-2 border-[#C4CDD8] bg-white">
             <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 {/* Left: Disclaimer */}

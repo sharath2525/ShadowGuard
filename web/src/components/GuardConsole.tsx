@@ -137,9 +137,9 @@ export function GuardConsole({
   const optCapitalEfficiency = Number(((1 - optBufferNeeded / optDebt) * 100).toFixed(1));
 
   const getSafetyTier = (hf: number) => {
-    if (hf >= 1.45) return { label: 'Fortress Armor (DeepSeek Shock Proof)', color: '#0052FF', bg: '#EFF6FF', border: '#BFDBFE', text: '#0052FF' };
-    if (hf >= 1.30) return { label: 'Optimal Balanced (Standard Weekend)', color: '#059669', bg: '#ECFDF5', border: '#A7F3D0', text: '#059669' };
-    return { label: 'Aggressive Leverage (Narrow Safety Margin)', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A', text: '#D97706' };
+    if (hf >= 1.45) return { label: 'Fortress Armor (DeepSeek Shock Proof)', color: '#0000FF', bg: 'rgba(0, 0, 255, 0.08)', border: 'rgba(0, 0, 255, 0.30)', text: '#0000FF' };
+    if (hf >= 1.30) return { label: 'Optimal Balanced (Standard Weekend)', color: '#15803D', bg: 'rgba(21, 128, 61, 0.08)', border: 'rgba(21, 128, 61, 0.30)', text: '#15803D' };
+    return { label: 'Aggressive Leverage (Narrow Safety Margin)', color: '#B45309', bg: 'rgba(180, 83, 9, 0.08)', border: 'rgba(180, 83, 9, 0.30)', text: '#B45309' };
   };
   const optTier = getSafetyTier(optTargetHf);
 
@@ -484,45 +484,45 @@ export function GuardConsole({
   const dataSuffixPreview = getBuilderDataSuffix();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-12">
       {/* Page Header */}
-      <section aria-labelledby="guard-heading">
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0052FF]">
-          YOUR POSITION / YOUR LIMITS
+      <section aria-labelledby="guard-heading" className="border-b border-[#D9E0E8] pb-4">
+        <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#0000FF]">
+          YOUR POSITION · YOUR LIMITS
         </p>
-        <h1 id="guard-heading" className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-neutral-900">
+        <h1 id="guard-heading" className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-[#111827]">
           Your guard console
         </h1>
-        <p className="mt-1.5 max-w-2xl text-sm text-neutral-500">
+        <p className="mt-1.5 max-w-2xl text-xs text-[#667085] leading-relaxed">
           Inspect your position first, review the repayment preview, then configure permissions and limits. Repayment depends on available USDC, authorization, and an eligible trigger.
         </p>
       </section>
 
       {!guardAddress ? (
-        <div role="alert" className="flex items-center gap-2.5 rounded-xl border border-amber-200/80 bg-amber-50/70 p-3.5 text-xs text-amber-800">
-          <AlertTriangle size={16} className="shrink-0 text-amber-600" />
+        <div role="alert" className="flex items-center gap-2.5 rounded-xl border-2 border-[#B45309]/40 bg-[#B45309]/10 p-4 text-xs text-[#B45309]">
+          <AlertTriangle size={16} className="shrink-0 text-[#B45309]" />
           <div><strong>Guard not configured.</strong> Position inspection is available. Automated protection is not active; deployment and independent review remain unverified. Configuration requires a connected wallet and an available guard contract.</div>
         </div>
       ) : null}
 
       {/* Address Inspection & Coverage Honesty Card */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section aria-labelledby="inspect-heading" className="rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-2xs transition-all hover:border-neutral-300 lg:col-span-6">
-          <h2 id="inspect-heading" className="mb-3 text-base font-bold text-neutral-900">
+        <section aria-labelledby="inspect-heading" className="rounded-xl border-2 border-[#C4CDD8] bg-white p-6 shadow-xs lg:col-span-6">
+          <h2 id="inspect-heading" className="mb-3 border-b border-[#D9E0E8] pb-2.5 text-base font-bold text-[#111827]">
             Borrower Address &amp; Live Coverage Capacity
           </h2>
 
           <form onSubmit={handleInspectSubmit} className="mb-4">
-            <label htmlFor="guard-target-addr" className="mb-1 block text-xs font-semibold text-neutral-700">Borrower Wallet Address</label>
-            <span id="guard-addr-hint" className="mb-2 block text-[11px] text-neutral-500">
+            <label htmlFor="guard-target-addr" className="mb-1 block text-xs font-semibold text-[#111827]">Borrower Wallet Address</label>
+            <span id="guard-addr-hint" className="mb-2 block text-[11px] text-[#667085]">
               Defaults to connected wallet. Anyone can also preview or permissionlessly run an enabled guard.
             </span>
             {simBasename && (
               <div className="mb-2 flex items-center gap-1.5">
-                <span className="rounded-lg border border-blue-200/60 bg-blue-50 px-2 py-0.5 font-mono text-[11px] font-bold text-[#0052FF]">
+                <span className="rounded-md border border-[#0000FF]/30 bg-[#0000FF]/10 px-2 py-0.5 font-mono text-[11px] font-bold text-[#0000FF]">
                   {simBasename}
                 </span>
-                <span className="text-[11px] text-neutral-500">Verified via Base L2Resolver</span>
+                <span className="text-[11px] text-[#667085]">Verified via Base L2Resolver</span>
               </div>
             )}
             <div className="flex gap-2">
@@ -537,12 +537,12 @@ export function GuardConsole({
                 autoComplete="off"
                 placeholder="0x… or name.base.eth"
                 required
-                className="flex-1 rounded-xl border border-neutral-200/90 bg-white px-3.5 py-2 font-mono text-xs text-neutral-900 shadow-2xs transition-colors focus:border-[#0052FF] focus:outline-none"
+                className="flex-1 rounded-lg border border-[#C4CDD8] bg-white px-3.5 py-2 font-mono text-xs text-[#111827] transition-all duration-150 hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
               />
               <button
                 type="submit"
                 disabled={simLoading}
-                className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#0052FF] px-4 py-2 text-xs font-semibold text-white shadow-2xs transition-all hover:bg-[#0045D8] disabled:opacity-50"
+                className="inline-flex shrink-0 items-center justify-center rounded-lg border-2 border-[#0000FF] bg-[#0000FF] px-4 py-2 text-xs font-semibold text-white transition-all duration-150 hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_12px_rgba(0,0,255,0.22)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none"
               >
                 {simLoading ? 'Loading…' : 'Load'}
               </button>
@@ -550,7 +550,7 @@ export function GuardConsole({
           </form>
 
           {simError ? (
-            <div id="guard-error" role="alert" className="mb-3 rounded-xl border border-rose-200/80 bg-rose-50/70 p-3 text-xs text-rose-800">
+            <div id="guard-error" role="alert" className="mb-3 rounded-lg border border-[#B42318]/40 bg-[#B42318]/10 p-3 text-xs font-medium text-[#B42318]">
               {simError}
             </div>
           ) : null}
@@ -559,51 +559,51 @@ export function GuardConsole({
           <div
             role="region"
             aria-label="Coverage Capacity Honesty Card"
-            className="rounded-xl border border-neutral-200/70 bg-neutral-50/70 p-4 shadow-2xs"
+            className="rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-4"
           >
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#667085]">
                 Coverage Capacity = min(Wallet USDC, Allowance, maxPerTx)
               </span>
-              <span className="font-mono text-sm font-bold text-neutral-900 tabular-nums">
+              <span className="font-mono text-sm font-bold text-[#111827] tabular-nums">
                 {effectiveCoverage != null ? `${effectiveCoverage.toFixed(2)} USDC` : '—'}
               </span>
             </div>
 
             {walletUsdc === 0 ? (
-              <div role="alert" className="flex items-start gap-2 rounded-xl border border-rose-200/80 bg-rose-50/70 p-3 text-xs text-rose-800">
-                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+              <div role="alert" className="flex items-start gap-2 rounded-lg border border-[#B42318]/40 bg-[#B42318]/10 p-3 text-xs text-[#B42318]">
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#B42318]" aria-hidden="true" />
                 <span>
-                  <strong className="text-rose-900">0.00 USDC in Wallet:</strong> ShadowGuard never custodies funds. Keep idle USDC +
-                  Guard allowance above <code className="rounded bg-rose-100 px-1 py-0.5 text-rose-900">10 USDC</code> in your wallet for repayments to execute.
+                  <strong className="font-semibold">0.00 USDC in Wallet:</strong> ShadowGuard never custodies funds. Keep idle USDC +
+                  Guard allowance above <code className="rounded bg-white px-1 py-0.5 font-mono text-[#B42318] border border-[#B42318]/30">10 USDC</code> in your wallet for repayments to execute.
                 </span>
               </div>
             ) : (
-              <p className="m-0 text-xs text-neutral-600">
-                Wallet USDC: <span className="font-mono font-semibold text-neutral-900 tabular-nums">{walletUsdc?.toFixed(2) ?? '—'}</span>
+              <p className="m-0 text-xs text-[#667085]">
+                Wallet USDC: <span className="font-mono font-semibold text-[#111827] tabular-nums">{walletUsdc?.toFixed(2) ?? '—'}</span>
                 {' '}· Guard Allowance:{' '}
-                <span className="font-mono font-semibold text-neutral-900 tabular-nums">{allowanceUsdc?.toFixed(2) ?? '—'}</span>
+                <span className="font-mono font-semibold text-[#111827] tabular-nums">{allowanceUsdc?.toFixed(2) ?? '—'}</span>
                 {' '}· Debt:{' '}
-                <span className="font-mono font-semibold text-neutral-900 tabular-nums">{simData ? Number(simData.spoke.usdcDebt).toFixed(2) : '—'} USDC</span>
+                <span className="font-mono font-semibold text-[#111827] tabular-nums">{simData ? Number(simData.spoke.usdcDebt).toFixed(2) : '—'} USDC</span>
               </p>
             )}
           </div>
         </section>
 
         {/* Decision Explainer + Dry Run Report */}
-        <section aria-labelledby="explainer-heading" className="flex flex-col justify-between rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-2xs transition-all hover:border-neutral-300 lg:col-span-6">
+        <section aria-labelledby="explainer-heading" className="flex flex-col justify-between rounded-xl border-2 border-[#C4CDD8] bg-white p-6 shadow-xs lg:col-span-6">
           <div>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 id="explainer-heading" className="m-0 text-base font-bold text-neutral-900">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#D9E0E8] pb-2.5">
+              <h2 id="explainer-heading" className="m-0 text-base font-bold text-[#111827]">
                 Decision Explainer &amp; Dry-Run Report
               </h2>
               <button
                 type="button"
                 disabled={!simData}
                 onClick={() => void copyDryRunMarkdown()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-700 shadow-2xs transition-all hover:border-neutral-300 hover:bg-neutral-50 disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#C4CDD8] bg-white px-3 py-1.5 text-xs font-semibold text-[#111827] transition-all duration-150 hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04] active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none"
               >
-                {copiedReport ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
+                {copiedReport ? <Check className="h-3.5 w-3.5 text-[#15803D]" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
                 <span>{copiedReport ? 'Copied Markdown' : 'Copy Dry-Run Report'}</span>
               </button>
             </div>
@@ -612,34 +612,34 @@ export function GuardConsole({
               {simData ? (
                 <>
                   {/* Stats grid */}
-                  <div className="mb-3 grid grid-cols-3 gap-2.5 rounded-xl border border-neutral-200/70 bg-neutral-50/70 p-3">
+                  <div className="mb-3 grid grid-cols-3 gap-2.5 rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-3">
                     {[
                       { label: 'Current HF', value: simData.spoke.healthFactor },
                       { label: 'Needed USDC', value: simData.preview ? `${Number(simData.preview.neededUsdc).toFixed(2)}` : '—' },
                       { label: 'Executable Now', value: simData.preview ? `${Number(simData.preview.executableUsdc).toFixed(2)}` : '—' },
                     ].map(({ label, value }) => (
-                      <div key={label} className="rounded-lg border border-neutral-200/80 bg-white p-2.5 shadow-2xs">
-                        <span className="block text-[10px] font-medium uppercase tracking-wider text-neutral-500">{label}</span>
-                        <span className="font-mono text-sm font-bold text-neutral-900 tabular-nums">{value}</span>
+                      <div key={label} className="rounded-lg border border-[#D9E0E8] bg-white p-2.5">
+                        <span className="block text-[10px] font-medium uppercase tracking-wider text-[#667085]">{label}</span>
+                        <span className="font-mono text-sm font-bold text-[#111827] tabular-nums">{value}</span>
                       </div>
                     ))}
                   </div>
 
                   {/* Historical Gap Backtest Badge */}
                   {Number(simData.spoke.usdcDebt) > 0 && Number(simData.spoke.healthFactor) > 0 && (
-                    <div className="mb-3 rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-3 text-xs text-emerald-800">
+                    <div className="mb-3 rounded-lg border border-[#15803D]/40 bg-[#15803D]/10 p-3 text-xs text-[#15803D]">
                       <div className="mb-1 flex flex-wrap items-center justify-between gap-1">
-                        <strong className="flex items-center gap-1.5 text-emerald-900">
-                          <ShieldCheck size={14} className="text-emerald-600" />
+                        <strong className="flex items-center gap-1.5 text-[#15803D]">
+                          <ShieldCheck size={14} className="text-[#15803D]" />
                           <span>Historical Crash Backtest (DeepSeek -16.8% Shock)</span>
                         </strong>
-                        <span className="rounded-full border border-emerald-200/60 bg-white px-2 py-0.2 font-mono text-[10px] font-bold text-emerald-700">
+                        <span className="rounded-md border border-[#15803D]/30 bg-white px-2 py-0.2 font-mono text-[10px] font-bold text-[#15803D]">
                           Max Tolerable Gap: -{((1 - 1 / Number(simData.spoke.healthFactor)) * 100).toFixed(1)}%
                         </span>
                       </div>
-                      <p className="m-0 text-[11px] leading-relaxed text-emerald-700">
+                      <p className="m-0 text-[11px] leading-relaxed text-[#15803D]">
                         {Number(simData.spoke.healthFactor) >= 1.25 ? (
-                          <>At your current HF of <strong className="font-semibold text-emerald-900">{simData.spoke.healthFactor}</strong>, you absorb typical weekend dips. ShadowGuard pre-authorization ensures GIVER rescues your loan if a -16.8% gap strikes.</>
+                          <>At your current HF of <strong className="font-semibold">{simData.spoke.healthFactor}</strong>, you absorb typical weekend dips. ShadowGuard pre-authorization ensures GIVER rescues your loan if a -16.8% gap strikes.</>
                         ) : (
                           <>Your position is at narrow margin (HF {simData.spoke.healthFactor}). An opening drop over -{((1 - 1 / Number(simData.spoke.healthFactor)) * 100).toFixed(1)}% triggers immediate liquidation. GIVER pre-authorization is strongly recommended.</>
                         )}
@@ -649,29 +649,29 @@ export function GuardConsole({
 
                   {simData.preview ? (
                     <div
-                      className={`rounded-xl border p-3 text-xs ${
+                      className={`rounded-lg border p-3 text-xs ${
                         simData.preview.executable
-                          ? 'border-emerald-200/80 bg-emerald-50/70 text-emerald-900'
-                          : 'border-blue-200/80 bg-blue-50/70 text-blue-900'
+                          ? 'border-[#15803D]/40 bg-[#15803D]/10 text-[#15803D]'
+                          : 'border-[#0000FF]/30 bg-[#0000FF]/[0.06] text-[#111827]'
                       }`}
                     >
-                      <p className="mb-1 font-mono font-bold">
+                      <p className="mb-1 font-mono font-bold text-[#0000FF]">
                         previewRepay() &rarr; {simData.preview.executable ? 'WILL FIRE' : 'WILL NOT FIRE'} [
                         {simData.preview.reasonCode}: {simData.preview.reasonName}]
                       </p>
-                      <p className="m-0 text-neutral-600">{simData.preview.reasonSummary}</p>
+                      <p className="m-0 text-[#667085]">{simData.preview.reasonSummary}</p>
                     </div>
                   ) : (
-                    <p className="text-xs text-neutral-600">
+                    <p className="text-xs text-[#667085]">
                       Single-USDC debt check:{' '}
-                      <strong className="text-neutral-900">{simData.spoke.isSingleUsdcDebt ? 'Eligible (borrowCount == 1)' : 'Not active single-USDC debt'}</strong>
-                      {' '}· GIVER Auth: <strong className="text-neutral-900">{simData.spoke.isGiverAuthorized ? 'YES' : 'NO'}</strong>
+                      <strong className="text-[#111827]">{simData.spoke.isSingleUsdcDebt ? 'Eligible (borrowCount == 1)' : 'Not active single-USDC debt'}</strong>
+                      {' '}· GIVER Auth: <strong className="text-[#111827]">{simData.spoke.isGiverAuthorized ? 'YES' : 'NO'}</strong>
                     </p>
                   )}
                 </>
               ) : (
-                <p className="rounded-xl border border-dashed border-neutral-200 bg-neutral-50/50 p-6 text-center text-xs text-neutral-500">
-                  Enter or connect a wallet address to inspect live <code className="rounded bg-neutral-200/60 px-1 py-0.5">MAG7_SPOKE</code> state and deterministic <code className="rounded bg-neutral-200/60 px-1 py-0.5">previewRepay()</code> evaluation.
+                <p className="rounded-lg border border-dashed border-[#C4CDD8] bg-[#F8FAFC] p-6 text-center text-xs text-[#667085]">
+                  Enter or connect a wallet address to inspect live <code className="rounded bg-white border border-[#D9E0E8] px-1 py-0.5 text-[#111827]">MAG7_SPOKE</code> state and deterministic <code className="rounded bg-white border border-[#D9E0E8] px-1 py-0.5 text-[#111827]">previewRepay()</code> evaluation.
                 </p>
               )}
             </div>
@@ -682,44 +682,44 @@ export function GuardConsole({
       {/* Tx Feedback Live Region */}
       <div aria-live="polite" className="flex flex-col gap-2">
         {txStatus ? (
-          <div className="rounded-xl border border-blue-200/80 bg-blue-50/70 p-3 text-xs font-medium text-blue-900 shadow-2xs">{txStatus}</div>
+          <div className="rounded-xl border-2 border-[#0000FF]/40 bg-[#0000FF]/[0.06] p-3.5 text-xs font-medium text-[#111827]">{txStatus}</div>
         ) : null}
         {txError ? (
-          <div role="alert" className="flex items-center gap-2 rounded-xl border border-rose-200/80 bg-rose-50/70 p-3 text-xs text-rose-800 shadow-2xs">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+          <div role="alert" className="flex items-center gap-2 rounded-xl border-2 border-[#B42318]/40 bg-[#B42318]/10 p-3.5 text-xs font-medium text-[#B42318]">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-[#B42318]" aria-hidden="true" />
             <span>{txError}</span>
           </div>
         ) : null}
       </div>
 
       {/* 3-Step Guided Setup */}
-      <section aria-labelledby="setup-heading" className="rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-2xs transition-all hover:border-neutral-300">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+      <section aria-labelledby="setup-heading" className="rounded-xl border-2 border-[#C4CDD8] bg-white p-6 shadow-xs">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[#D9E0E8] pb-3.5">
           <div>
-            <h2 id="setup-heading" className="flex items-center gap-2 text-base font-bold text-neutral-900">
-              <SlidersHorizontal className="h-4 w-4 text-[#0052FF]" aria-hidden="true" />
+            <h2 id="setup-heading" className="flex items-center gap-2 text-base font-bold text-[#111827]">
+              <SlidersHorizontal className="h-4 w-4 text-[#0000FF]" aria-hidden="true" />
               <span>3-Step Non-Custodial Guard Onboarding</span>
             </h2>
-            <p className="mt-1 text-xs text-neutral-500">
-              Every write transaction attaches per-call <code className="rounded bg-neutral-100 px-1 py-0.5">ox/erc8021</code> <code className="rounded bg-neutral-100 px-1 py-0.5">dataSuffix</code> (
+            <p className="mt-1 text-xs text-[#667085]">
+              Every write transaction attaches per-call <code className="rounded bg-[#F8FAFC] border border-[#D9E0E8] px-1 py-0.5 text-[#111827]">ox/erc8021</code> <code className="rounded bg-[#F8FAFC] border border-[#D9E0E8] px-1 py-0.5 text-[#111827]">dataSuffix</code> (
               {builderCode ? `Code: ${builderCode}` : 'Set NEXT_PUBLIC_BASE_BUILDER_CODE in .env'} ·{' '}
-              <span className="font-mono text-neutral-700">{dataSuffixPreview ? `${dataSuffixPreview.slice(0, 18)}…` : 'no suffix'}</span>).
+              <span className="font-mono text-[#111827]">{dataSuffixPreview ? `${dataSuffixPreview.slice(0, 18)}…` : 'no suffix'}</span>).
             </p>
           </div>
         </div>
 
         {/* 1-Click Atomic Onboarding Banner */}
-        <div className="mb-6 rounded-2xl border border-blue-200/80 bg-gradient-to-br from-blue-50/60 via-white to-blue-50/30 p-5 shadow-2xs">
+        <div className="mb-6 rounded-xl border-2 border-[#0000FF]/40 bg-[#0000FF]/[0.03] p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200/80 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0052FF] shadow-2xs">
-                <Zap className="h-3.5 w-3.5 text-amber-500" />
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-[#0000FF]/30 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0000FF]">
+                <Zap className="h-3.5 w-3.5 text-[#B45309]" />
                 <span>ERC-5792 / Smart Wallet Acceleration</span>
               </span>
-              <h3 className="mt-2 text-sm font-bold text-neutral-900">
+              <h3 className="mt-2 text-sm font-bold text-[#111827]">
                 1-Click Atomic Onboarding (All 3 Steps in 1 Signature)
               </h3>
-              <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-neutral-600">
+              <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-[#667085]">
                 For Coinbase Smart Wallet, Safe, or ERC-4337 accounts. Bundles GIVER authorization, USDC allowance,
                 and onchain configuration into a single atomic user signature with ERC-8021 attribution.
               </p>
@@ -728,7 +728,7 @@ export function GuardConsole({
               <button
                 type="button"
                 onClick={() => setShowBatchInspector(!showBatchInspector)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200/80 bg-white px-3 py-2 text-xs font-semibold text-neutral-700 shadow-2xs transition-all hover:bg-neutral-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#C4CDD8] bg-white px-3 py-2 text-xs font-semibold text-[#111827] transition-all duration-150 hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04] active:scale-[0.98]"
               >
                 {showBatchInspector ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                 <span>{showBatchInspector ? 'Hide Batch Payload' : 'Inspect ERC-5792 Payload'}</span>
@@ -737,7 +737,7 @@ export function GuardConsole({
                 type="button"
                 disabled={!isConnected || !guardAddress || isWriting}
                 onClick={() => void handleAtomicSmartWalletOnboarding()}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#0052FF] px-4 py-2 text-xs font-semibold text-white shadow-2xs transition-all hover:bg-[#0045D8] disabled:opacity-50"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-[#0000FF] bg-[#0000FF] px-4 py-2 text-xs font-semibold text-white transition-all duration-150 hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_12px_rgba(0,0,255,0.22)] active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none"
               >
                 <Zap className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
                 <span>1-Click Atomic Onboarding</span>
@@ -747,10 +747,10 @@ export function GuardConsole({
 
           {/* Collapsible ERC-5792 Batch Payload Inspector */}
           {showBatchInspector && (
-            <div className="mt-4 rounded-xl border border-neutral-800 bg-[#0A0D14] p-4 font-mono text-[11px] text-[#E2E8F0] shadow-2xs">
+            <div className="mt-4 rounded-lg border border-neutral-800 bg-[#0A0D14] p-4 font-mono text-[11px] text-[#E2E8F0]">
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-1.5 border-b border-neutral-800 pb-2">
                 <span className="font-bold text-emerald-400">EIP-5792: wallet_sendCalls (Base Mainnet 8453)</span>
-                <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300 border border-emerald-500/30">
+                <span className="rounded-md bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300 border border-emerald-500/30">
                   Paymaster Sponsored (0 ETH User Gas)
                 </span>
               </div>
@@ -793,14 +793,14 @@ export function GuardConsole({
         <div className="mb-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-1.5">
             <div>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#0052FF]">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#0000FF]">
                 1-CLICK DEFENSE PRESETS
               </span>
-              <h3 className="text-sm font-bold text-neutral-900">
+              <h3 className="text-sm font-bold text-[#111827]">
                 Select Your Risk Shield Profile
               </h3>
             </div>
-            <span className="text-xs text-neutral-500">
+            <span className="text-xs text-[#667085]">
               Auto-calibrates triggers, buffer limits &amp; target health
             </span>
           </div>
@@ -809,38 +809,38 @@ export function GuardConsole({
             {/* 1. Conservative Armor */}
             <div
               onClick={() => applyPreset('conservative')}
-              className={`cursor-pointer rounded-2xl border p-4.5 transition-all ${
+              className={`group cursor-pointer rounded-xl border-2 p-4.5 transition-all duration-150 hover:-translate-y-0.5 ${
                 selectedPreset === 'conservative'
-                  ? 'border-[#0052FF] bg-blue-50/40 shadow-xs'
-                  : 'border-neutral-200/80 bg-white hover:border-neutral-300 hover:bg-neutral-50/50'
+                  ? 'border-[#0000FF] bg-[#0000FF]/[0.05] shadow-[0_6px_16px_rgba(0,0,255,0.10)]'
+                  : 'border-[#C4CDD8] bg-white hover:border-[#0000FF] hover:shadow-[0_6px_16px_rgba(0,0,255,0.08)]'
               }`}
             >
               <div className="mb-2 flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-xs font-bold text-neutral-900">
-                  <Shield size={15} className="text-[#0052FF]" />
+                <span className="flex items-center gap-1.5 text-xs font-bold text-[#111827] group-hover:text-[#0000FF] transition-colors">
+                  <Shield size={15} className="text-[#0000FF]" />
                   <span>Conservative Armor</span>
                 </span>
                 {selectedPreset === 'conservative' && (
-                  <span className="rounded-full bg-[#0052FF] px-2 py-0.5 text-[9px] font-bold text-white">
+                  <span className="rounded-md bg-[#0000FF] px-2 py-0.5 text-[9px] font-bold text-white">
                     ACTIVE
                   </span>
                 )}
               </div>
-              <p className="mb-3 text-xs leading-relaxed text-neutral-500">
+              <p className="mb-3 text-xs leading-relaxed text-[#667085]">
                 Zero weekend liquidation risk. Fires early to return position to rock-solid HF 1.50.
               </p>
-              <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-neutral-200/70 bg-white p-2 text-[11px] shadow-2xs">
+              <div className="grid grid-cols-3 gap-1.5 rounded-lg border border-[#D9E0E8] bg-white p-2 text-[11px]">
                 <div>
-                  <span className="block text-[9px] font-medium text-neutral-400">TRIGGER</span>
-                  <span className="font-mono font-bold text-rose-600">HF &lt; 1.30</span>
+                  <span className="block text-[9px] font-medium text-[#667085]">TRIGGER</span>
+                  <span className="font-mono font-bold text-[#B42318]">HF &lt; 1.30</span>
                 </div>
                 <div>
-                  <span className="block text-[9px] font-medium text-neutral-400">TARGET</span>
-                  <span className="font-mono font-bold text-emerald-700">HF 1.50</span>
+                  <span className="block text-[9px] font-medium text-[#667085]">TARGET</span>
+                  <span className="font-mono font-bold text-[#15803D]">HF 1.50</span>
                 </div>
                 <div>
-                  <span className="block text-[9px] font-medium text-neutral-400">BUFFER</span>
-                  <span className="font-mono font-bold text-neutral-900">$1,500</span>
+                  <span className="block text-[9px] font-medium text-[#667085]">BUFFER</span>
+                  <span className="font-mono font-bold text-[#111827]">$1,500</span>
                 </div>
               </div>
             </div>
@@ -848,40 +848,40 @@ export function GuardConsole({
             {/* 2. Standard Defense */}
             <div
               onClick={() => applyPreset('standard')}
-              className={`cursor-pointer rounded-2xl border p-4.5 transition-all ${
+              className={`group cursor-pointer rounded-xl border-2 p-4.5 transition-all duration-150 hover:-translate-y-0.5 ${
                 selectedPreset === 'standard'
-                  ? 'border-[#0052FF] bg-blue-50/40 shadow-xs'
-                  : 'border-neutral-200/80 bg-white hover:border-neutral-300 hover:bg-neutral-50/50'
+                  ? 'border-[#0000FF] bg-[#0000FF]/[0.05] shadow-[0_6px_16px_rgba(0,0,255,0.10)]'
+                  : 'border-[#C4CDD8] bg-white hover:border-[#0000FF] hover:shadow-[0_6px_16px_rgba(0,0,255,0.08)]'
               }`}
             >
               <div className="mb-2 flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-xs font-bold text-neutral-900">
-                  <Zap size={15} className="text-amber-600" />
+                <span className="flex items-center gap-1.5 text-xs font-bold text-[#111827] group-hover:text-[#0000FF] transition-colors">
+                  <Zap size={15} className="text-[#B45309]" />
                   <span>Standard Defense</span>
                 </span>
-                <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${
+                <span className={`rounded-md px-2 py-0.5 text-[9px] font-bold ${
                   selectedPreset === 'standard'
-                    ? 'bg-[#0052FF] text-white'
-                    : 'border border-emerald-200/60 bg-emerald-50 text-emerald-700'
+                    ? 'bg-[#0000FF] text-white'
+                    : 'border border-[#15803D]/30 bg-[#15803D]/10 text-[#15803D]'
                 }`}>
                   {selectedPreset === 'standard' ? 'ACTIVE' : 'RECOMMENDED'}
                 </span>
               </div>
-              <p className="mb-3 text-xs leading-relaxed text-neutral-500">
+              <p className="mb-3 text-xs leading-relaxed text-[#667085]">
                 Optimal capital efficiency. Defends against normal -8% to -12% Monday open gaps.
               </p>
-              <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-neutral-200/70 bg-white p-2 text-[11px] shadow-2xs">
+              <div className="grid grid-cols-3 gap-1.5 rounded-lg border border-[#D9E0E8] bg-white p-2 text-[11px]">
                 <div>
-                  <span className="block text-[9px] font-medium text-neutral-400">TRIGGER</span>
-                  <span className="font-mono font-bold text-amber-600">HF &lt; 1.20</span>
+                  <span className="block text-[9px] font-medium text-[#667085]">TRIGGER</span>
+                  <span className="font-mono font-bold text-[#B45309]">HF &lt; 1.20</span>
                 </div>
                 <div>
-                  <span className="block text-[9px] font-medium text-neutral-400">TARGET</span>
-                  <span className="font-mono font-bold text-emerald-700">HF 1.35</span>
+                  <span className="block text-[9px] font-medium text-[#667085]">TARGET</span>
+                  <span className="font-mono font-bold text-[#15803D]">HF 1.35</span>
                 </div>
                 <div>
-                  <span className="block text-[9px] font-medium text-neutral-400">BUFFER</span>
-                  <span className="font-mono font-bold text-neutral-900">$1,000</span>
+                  <span className="block text-[9px] font-medium text-[#667085]">BUFFER</span>
+                  <span className="font-mono font-bold text-[#111827]">$1,000</span>
                 </div>
               </div>
             </div>
@@ -889,38 +889,38 @@ export function GuardConsole({
             {/* 3. Degen Parachute */}
             <div
               onClick={() => applyPreset('degen')}
-              className={`cursor-pointer rounded-2xl border p-4.5 transition-all ${
+              className={`group cursor-pointer rounded-xl border-2 p-4.5 transition-all duration-150 hover:-translate-y-0.5 ${
                 selectedPreset === 'degen'
-                  ? 'border-[#0052FF] bg-blue-50/40 shadow-xs'
-                  : 'border-neutral-200/80 bg-white hover:border-neutral-300 hover:bg-neutral-50/50'
+                  ? 'border-[#0000FF] bg-[#0000FF]/[0.05] shadow-[0_6px_16px_rgba(0,0,255,0.10)]'
+                  : 'border-[#C4CDD8] bg-white hover:border-[#0000FF] hover:shadow-[0_6px_16px_rgba(0,0,255,0.08)]'
               }`}
             >
               <div className="mb-2 flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-xs font-bold text-neutral-900">
-                  <ShieldAlert size={15} className="text-rose-600" />
+                <span className="flex items-center gap-1.5 text-xs font-bold text-[#111827] group-hover:text-[#0000FF] transition-colors">
+                  <ShieldAlert size={15} className="text-[#B42318]" />
                   <span>Degen Parachute</span>
                 </span>
                 {selectedPreset === 'degen' && (
-                  <span className="rounded-full bg-[#0052FF] px-2 py-0.5 text-[9px] font-bold text-white">
+                  <span className="rounded-md bg-[#0000FF] px-2 py-0.5 text-[9px] font-bold text-white">
                     ACTIVE
                   </span>
                 )}
               </div>
-              <p className="mb-3 text-xs leading-relaxed text-neutral-500">
+              <p className="mb-3 text-xs leading-relaxed text-[#667085]">
                 Maximum capital leverage. Only triggers right before liquidation bonus penalty hits.
               </p>
-              <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-neutral-200/70 bg-white p-2 text-[11px] shadow-2xs">
+              <div className="grid grid-cols-3 gap-1.5 rounded-lg border border-[#D9E0E8] bg-white p-2 text-[11px]">
                 <div>
-                  <span className="block text-[9px] font-medium text-neutral-400">TRIGGER</span>
-                  <span className="font-mono font-bold text-rose-600">HF &lt; 1.08</span>
+                  <span className="block text-[9px] font-medium text-[#667085]">TRIGGER</span>
+                  <span className="font-mono font-bold text-[#B42318]">HF &lt; 1.08</span>
                 </div>
                 <div>
-                  <span className="block text-[9px] font-medium text-neutral-400">TARGET</span>
-                  <span className="font-mono font-bold text-emerald-700">HF 1.15</span>
+                  <span className="block text-[9px] font-medium text-[#667085]">TARGET</span>
+                  <span className="font-mono font-bold text-[#15803D]">HF 1.15</span>
                 </div>
                 <div>
-                  <span className="block text-[9px] font-medium text-neutral-400">BUFFER</span>
-                  <span className="font-mono font-bold text-neutral-900">$500</span>
+                  <span className="block text-[9px] font-medium text-[#667085]">BUFFER</span>
+                  <span className="font-mono font-bold text-[#111827]">$500</span>
                 </div>
               </div>
             </div>
@@ -928,21 +928,21 @@ export function GuardConsole({
         </div>
 
         {/* ── Interactive Capital Efficiency vs. Safety Curve Optimizer ── */}
-        <div className="mb-6 rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-2xs transition-all hover:border-neutral-300">
-          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-6 rounded-xl border-2 border-[#C4CDD8] bg-white p-5 shadow-xs">
+          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#D9E0E8] pb-3">
             <div>
               <div className="flex items-center gap-1.5">
-                <Calculator size={14} className="text-[#0052FF]" />
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#0052FF]">
+                <Calculator size={14} className="text-[#0000FF]" />
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#0000FF]">
                   QUANTITATIVE CALIBRATION · CAPITAL EFFICIENCY ENGINE
                 </span>
               </div>
-              <h3 className="mt-1 text-sm font-bold text-neutral-900">
+              <h3 className="mt-1 text-sm font-bold text-[#111827]">
                 Interactive Capital Efficiency vs. Safety Curve Optimizer
               </h3>
             </div>
             <span
-              className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
+              className="rounded-md px-2.5 py-0.5 text-[10px] font-semibold"
               style={{
                 backgroundColor: optTier.bg,
                 color: optTier.text,
@@ -953,18 +953,18 @@ export function GuardConsole({
             </span>
           </div>
 
-          <p className="mb-4 max-w-3xl text-xs leading-relaxed text-neutral-500">
+          <p className="mb-4 max-w-3xl text-xs leading-relaxed text-[#667085]">
             Balance idle USDC liquidity drag against flash gap drawdown protection. Slide your Target Health Factor to solve for the exact pre-authorized USDC buffer needed and maximum survivable Monday morning price drop.
           </p>
 
           <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {/* Control 1: Target HF Slider */}
-            <div className="rounded-xl border border-neutral-200/70 bg-neutral-50/70 p-4">
+            <div className="rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-4">
               <div className="mb-2 flex items-center justify-between">
-                <label htmlFor="opt-target-hf-slider" className="text-xs font-semibold text-neutral-900">
+                <label htmlFor="opt-target-hf-slider" className="text-xs font-semibold text-[#111827]">
                   Target Health Factor (HF)
                 </label>
-                <span className="font-mono text-sm font-bold text-[#0052FF] tabular-nums">
+                <span className="font-mono text-sm font-bold text-[#0000FF] tabular-nums">
                   {optTargetHf.toFixed(2)} HF
                 </span>
               </div>
@@ -976,16 +976,16 @@ export function GuardConsole({
                 step="0.01"
                 value={optTargetHf}
                 onChange={(e) => setOptTargetHf(parseFloat(e.target.value))}
-                className="w-full cursor-pointer accent-[#0052FF]"
+                className="w-full cursor-pointer accent-[#0000FF]"
               />
-              <div className="mt-1 flex justify-between font-mono text-[10px] text-neutral-400">
+              <div className="mt-1 flex justify-between font-mono text-[10px] text-[#667085]">
                 <span>1.15 (Aggressive)</span>
                 <span>1.35 (Standard)</span>
                 <span>1.60 (Fortress)</span>
               </div>
 
               {/* Quick Presets */}
-              <div className="mt-2.5 flex gap-1.5">
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {[
                   { label: 'Aggressive (1.20)', val: 1.20 },
                   { label: 'Balanced (1.35)', val: 1.35 },
@@ -995,10 +995,10 @@ export function GuardConsole({
                     key={p.val}
                     type="button"
                     onClick={() => setOptTargetHf(p.val)}
-                    className={`rounded-lg px-2 py-1 text-[11px] font-medium transition-all ${
+                    className={`rounded-md px-2.5 py-1 text-[11px] transition-all duration-150 active:scale-[0.98] ${
                       optTargetHf === p.val
-                        ? 'border border-[#0052FF] bg-blue-50 text-[#0052FF] font-semibold'
-                        : 'border border-neutral-200/80 bg-white text-neutral-600 hover:bg-neutral-50'
+                        ? 'border-2 border-[#0000FF] bg-[#0000FF] text-white font-semibold shadow-xs'
+                        : 'border border-[#C4CDD8] bg-white font-medium text-[#667085] hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04]'
                     }`}
                   >
                     {p.label}
@@ -1008,12 +1008,12 @@ export function GuardConsole({
             </div>
 
             {/* Control 2: Position Debt */}
-            <div className="rounded-xl border border-neutral-200/70 bg-neutral-50/70 p-4">
+            <div className="rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-4">
               <div className="mb-2 flex items-center justify-between">
-                <label htmlFor="opt-debt-input" className="text-xs font-semibold text-neutral-900">
+                <label htmlFor="opt-debt-input" className="text-xs font-semibold text-[#111827]">
                   Position USDC Debt
                 </label>
-                <span className="font-mono text-sm font-bold text-neutral-900 tabular-nums">
+                <span className="font-mono text-sm font-bold text-[#111827] tabular-nums">
                   ${optDebt.toLocaleString()}
                 </span>
               </div>
@@ -1024,7 +1024,7 @@ export function GuardConsole({
                 step="500"
                 value={optDebt}
                 onChange={(e) => setOptDebt(Math.max(100, parseInt(e.target.value) || 0))}
-                className="mb-2 w-full rounded-xl border border-neutral-200/90 bg-white px-3 py-1.5 font-mono text-xs text-neutral-900 shadow-2xs focus:border-[#0052FF] focus:outline-none"
+                className="mb-2.5 w-full rounded-lg border border-[#C4CDD8] bg-white px-3 py-1.5 font-mono text-xs text-[#111827] transition-all hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
               />
               <div className="flex flex-wrap gap-1.5">
                 {[5000, 10000, 25000, 50000].map((amt) => (
@@ -1032,10 +1032,10 @@ export function GuardConsole({
                     key={amt}
                     type="button"
                     onClick={() => setOptDebt(amt)}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition-all ${
+                    className={`rounded-md px-2.5 py-1 text-[11px] transition-all duration-150 active:scale-[0.98] ${
                       optDebt === amt
-                        ? 'border border-[#0052FF] bg-blue-50 text-[#0052FF] font-semibold'
-                        : 'border border-neutral-200/80 bg-white text-neutral-600 hover:bg-neutral-50'
+                        ? 'border-2 border-[#0000FF] bg-[#0000FF] text-white font-semibold shadow-xs'
+                        : 'border border-[#C4CDD8] bg-white font-medium text-[#667085] hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04]'
                     }`}
                   >
                     ${(amt / 1000).toFixed(0)}k
@@ -1045,7 +1045,7 @@ export function GuardConsole({
                   <button
                     type="button"
                     onClick={() => setOptDebt(Math.round(Number(simData.spoke.usdcDebt)))}
-                    className="rounded-lg border border-emerald-200/80 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800"
+                    className="rounded-md border border-[#15803D]/40 bg-[#15803D]/10 px-2.5 py-1 text-[11px] font-bold text-[#15803D] hover:bg-[#15803D] hover:text-white transition-all"
                   >
                     Use My Debt (${Math.round(Number(simData.spoke.usdcDebt)).toLocaleString()})
                   </button>
@@ -1057,66 +1057,66 @@ export function GuardConsole({
           {/* Dynamic Metrics Display */}
           <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             {/* Stat 1: Max Flash Crash Absorbed */}
-            <div className="rounded-xl border border-neutral-200/80 bg-white p-3.5 shadow-2xs">
-              <span className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
+            <div className="rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-3.5">
+              <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#667085]">
                 SURVIVABLE FLASH CRASH
               </span>
               <div className="mt-1 flex items-baseline gap-1">
-                <span className="font-mono text-xl font-bold text-emerald-700 tabular-nums">
+                <span className="font-mono text-xl font-bold text-[#15803D] tabular-nums">
                   -{optSurvivableDrop}%
                 </span>
-                <span className="text-[11px] text-neutral-500">drop</span>
+                <span className="text-[11px] text-[#667085]">drop</span>
               </div>
-              <p className="mt-1 text-[10px] leading-snug text-neutral-500">
+              <p className="mt-1 text-[10px] leading-snug text-[#667085]">
                 Survives sudden Monday opening gap down before liquidation threshold (1.00 HF).
               </p>
             </div>
 
             {/* Stat 2: Required Buffer */}
-            <div className="rounded-xl border border-neutral-200/80 bg-white p-3.5 shadow-2xs">
-              <span className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
+            <div className="rounded-lg border border-[#0000FF]/30 bg-[#0000FF]/[0.04] p-3.5">
+              <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#0000FF]">
                 REQUIRED PRE-AUTHORIZED BUFFER
               </span>
               <div className="mt-1 flex items-baseline gap-1">
-                <span className="font-mono text-xl font-bold text-[#0052FF] tabular-nums">
+                <span className="font-mono text-xl font-bold text-[#0000FF] tabular-nums">
                   ${optBufferNeeded.toLocaleString()}
                 </span>
-                <span className="text-[11px] text-neutral-500">USDC ({((optBufferNeeded / optDebt) * 100).toFixed(1)}%)</span>
+                <span className="text-[11px] text-[#667085]">USDC ({((optBufferNeeded / optDebt) * 100).toFixed(1)}%)</span>
               </div>
-              <p className="mt-1 text-[10px] leading-snug text-neutral-500">
+              <p className="mt-1 text-[10px] leading-snug text-[#667085]">
                 Auto-repaid in Block 1 by GIVER if HF falls to trigger ({optTriggerHf.toFixed(2)} HF).
               </p>
             </div>
 
             {/* Stat 3: Capital Efficiency */}
-            <div className="rounded-xl border border-neutral-200/80 bg-white p-3.5 shadow-2xs">
-              <span className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
+            <div className="rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-3.5">
+              <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#667085]">
                 ACTIVE CAPITAL EFFICIENCY
               </span>
               <div className="mt-1 flex items-baseline gap-1">
-                <span className="font-mono text-xl font-bold text-neutral-900 tabular-nums">
+                <span className="font-mono text-xl font-bold text-[#111827] tabular-nums">
                   {optCapitalEfficiency}%
                 </span>
-                <span className="text-[11px] font-semibold text-emerald-700">leveraged</span>
+                <span className="text-[11px] font-semibold text-[#15803D]">leveraged</span>
               </div>
-              <p className="mt-1 text-[10px] leading-snug text-neutral-500">
+              <p className="mt-1 text-[10px] leading-snug text-[#667085]">
                 Percentage of your capital actively working in yield vs. idle USDC insurance.
               </p>
             </div>
           </div>
 
           {/* Action Button: Apply to Config */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200/70 bg-blue-50/60 p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#0000FF]/30 bg-[#0000FF]/[0.05] p-3.5">
             <div className="flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-[#0052FF]" />
-              <span className="text-xs font-semibold text-blue-950">
+              <CheckCircle2 size={16} className="text-[#0000FF]" />
+              <span className="text-xs font-semibold text-[#111827]">
                 Ready to calibrate: Target HF {optTargetHf.toFixed(2)} · Trigger HF {optTriggerHf.toFixed(2)} · ${optBufferNeeded.toLocaleString()} USDC cap
               </span>
             </div>
             <button
               type="button"
               onClick={applyOptimizerToConfig}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0052FF] px-4 py-2 text-xs font-semibold text-white shadow-2xs transition-all hover:bg-[#0045D8]"
+              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#0000FF] bg-[#0000FF] px-4 py-2 text-xs font-semibold text-white transition-all duration-150 hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_12px_rgba(0,0,255,0.22)] active:scale-[0.98]"
             >
               <span>Apply to Configuration (Steps 2 &amp; 3)</span>
               <ArrowRight size={13} />
@@ -1128,8 +1128,8 @@ export function GuardConsole({
           {/* Step 1 + Step 2 */}
           <div className="flex flex-col gap-4 lg:col-span-5">
             {/* Step 1 */}
-            <div className="rounded-xl border border-neutral-200/70 bg-neutral-50/70 p-4.5">
-              <h3 className="mb-2 flex items-center gap-2 text-xs font-bold text-neutral-900">
+            <div className="rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-4.5">
+              <h3 className="mb-2 flex items-center gap-2 text-xs font-bold text-[#111827]">
                 <span
                   className={`step-badge ${simData?.spoke.isGiverAuthorized ? 'step-badge--done' : 'step-badge--active'}`}
                 >
@@ -1137,15 +1137,15 @@ export function GuardConsole({
                 </span>
                 <span>Authorize Governance GIVER Manager</span>
               </h3>
-              <p className="mb-3 text-xs leading-relaxed text-neutral-500">
-                Grants Aave V4 <code className="rounded bg-neutral-200/60 px-1 py-0.5">GIVER_POSITION_MANAGER</code> (<code className="rounded bg-neutral-200/60 px-1 py-0.5">0x9E81…5F08</code>) permission to accept repayments on your behalf.
+              <p className="mb-3 text-xs leading-relaxed text-[#667085]">
+                Grants Aave V4 <code className="rounded bg-white border border-[#D9E0E8] px-1 py-0.5 text-[#111827]">GIVER_POSITION_MANAGER</code> (<code className="rounded bg-white border border-[#D9E0E8] px-1 py-0.5 text-[#111827]">0x9E81…5F08</code>) permission to accept repayments on your behalf.
                 GIVER cannot borrow or withdraw collateral.
               </p>
               <button
                 type="button"
                 disabled={!isConnected || isWriting}
                 onClick={() => void handleStep1AuthorizeGiver()}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0052FF] py-2.5 text-xs font-semibold text-white shadow-2xs transition-all hover:bg-[#0045D8] disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-2 border-[#0000FF] bg-[#0000FF] py-2.5 text-xs font-semibold text-white transition-all duration-150 hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_12px_rgba(0,0,255,0.22)] active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none"
               >
                 {simData?.spoke.isGiverAuthorized ? (
                   <>
@@ -1159,13 +1159,13 @@ export function GuardConsole({
             </div>
 
             {/* Step 2 */}
-            <form onSubmit={(e) => void handleStep2ApproveUsdc(e)} className="rounded-xl border border-neutral-200/70 bg-neutral-50/70 p-4.5">
-              <h3 className="mb-2 flex items-center gap-2 text-xs font-bold text-neutral-900">
+            <form onSubmit={(e) => void handleStep2ApproveUsdc(e)} className="rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-4.5">
+              <h3 className="mb-2 flex items-center gap-2 text-xs font-bold text-[#111827]">
                 <span className="step-badge step-badge--todo">2</span>
                 <span>Bounded USDC Allowance Cap</span>
               </h3>
-              <label htmlFor="usdc-allowance-input" className="mb-1 block text-xs font-semibold text-neutral-700">Max USDC Allowance Granted to ShadowGuard</label>
-              <span id="allowance-hint" className="mb-2 block text-[11px] text-neutral-500">Never approves unlimited max uint256. Minimum single repay is 10 USDC.</span>
+              <label htmlFor="usdc-allowance-input" className="mb-1 block text-xs font-semibold text-[#111827]">Max USDC Allowance Granted to ShadowGuard</label>
+              <span id="allowance-hint" className="mb-2 block text-[11px] text-[#667085]">Never approves unlimited max uint256. Minimum single repay is 10 USDC.</span>
               <input
                 id="usdc-allowance-input"
                 type="number"
@@ -1175,12 +1175,12 @@ export function GuardConsole({
                 aria-describedby="allowance-hint"
                 value={allowanceCapUsdc}
                 onChange={(e) => setAllowanceCapUsdc(e.target.value)}
-                className="mb-3 w-full rounded-xl border border-neutral-200/90 bg-white px-3.5 py-2 font-mono text-xs text-neutral-900 shadow-2xs focus:border-[#0052FF] focus:outline-none"
+                className="mb-3 w-full rounded-lg border border-[#C4CDD8] bg-white px-3.5 py-2 font-mono text-xs text-[#111827] transition-all hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
               />
               <button
                 type="submit"
                 disabled={!isConnected || !guardAddress || isWriting}
-                className="inline-flex w-full items-center justify-center rounded-xl bg-[#0052FF] py-2.5 text-xs font-semibold text-white shadow-2xs transition-all hover:bg-[#0045D8] disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center rounded-lg border-2 border-[#0000FF] bg-[#0000FF] py-2.5 text-xs font-semibold text-white transition-all duration-150 hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_12px_rgba(0,0,255,0.22)] active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none"
               >
                 2. Approve {allowanceCapUsdc || '0'} USDC
               </button>
@@ -1188,9 +1188,9 @@ export function GuardConsole({
           </div>
 
           {/* Step 3: setConfig */}
-          <form onSubmit={(e) => void handleStep3SaveConfig(e)} className="flex flex-col gap-3.5 rounded-xl border border-neutral-200/70 bg-neutral-50/70 p-4.5 lg:col-span-7">
+          <form onSubmit={(e) => void handleStep3SaveConfig(e)} className="flex flex-col gap-3.5 rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-4.5 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="m-0 flex items-center gap-2 text-xs font-bold text-neutral-900">
+              <h3 className="m-0 flex items-center gap-2 text-xs font-bold text-[#111827]">
                 <span className="step-badge step-badge--todo">3</span>
                 <span>Schedule, Bounds &amp; Emergency Trigger</span>
               </h3>
@@ -1198,14 +1198,14 @@ export function GuardConsole({
                 <button
                   type="button"
                   onClick={applyWeekendPreset}
-                  className="rounded-lg border border-neutral-200/80 bg-white px-2.5 py-1 text-[11px] font-medium text-neutral-700 shadow-2xs hover:bg-neutral-50"
+                  className="rounded-md border border-[#C4CDD8] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#111827] transition-all duration-150 hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04] active:scale-[0.98]"
                 >
                   Weekend Preset
                 </button>
                 <button
                   type="button"
                   onClick={applyThanksgivingPreset}
-                  className="rounded-lg border border-amber-200/80 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800 shadow-2xs hover:bg-amber-100/70"
+                  className="rounded-md border border-[#B45309]/40 bg-[#B45309]/10 px-2.5 py-1 text-[11px] font-semibold text-[#B45309] transition-all duration-150 hover:bg-[#B45309] hover:text-white active:scale-[0.98]"
                 >
                   Thanksgiving 2026 Preset
                 </button>
@@ -1224,8 +1224,8 @@ export function GuardConsole({
                 { id: 'hol-end', label: 'One-Shot Holiday End (Unix)', hint: 'Thanksgiving 2026 = 1796002200', value: holidayEnd, setter: setHolidayEnd, step: '1', min: '0', hintId: 'hol-end-hint' },
               ].map(({ id, label, hint, value, setter, step, min, max, hintId }) => (
                 <div key={id}>
-                  <label htmlFor={id} className="block text-[11px] font-semibold text-neutral-700">{label}</label>
-                  <span id={hintId} className="mb-1 block text-[10px] text-neutral-400">{hint}</span>
+                  <label htmlFor={id} className="block text-[11px] font-semibold text-[#111827]">{label}</label>
+                  <span id={hintId} className="mb-1 block text-[10px] text-[#667085]">{hint}</span>
                   <input
                     id={id}
                     type="number"
@@ -1236,7 +1236,7 @@ export function GuardConsole({
                     aria-describedby={hintId}
                     value={value}
                     onChange={(e) => setter(e.target.value)}
-                    className="w-full rounded-xl border border-neutral-200/90 bg-white px-3 py-1.5 font-mono text-xs text-neutral-900 shadow-2xs focus:border-[#0052FF] focus:outline-none"
+                    className="w-full rounded-lg border border-[#C4CDD8] bg-white px-3 py-1.5 font-mono text-xs text-[#111827] transition-all hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
                   />
                 </div>
               ))}
@@ -1248,9 +1248,9 @@ export function GuardConsole({
                 type="checkbox"
                 checked={enabled}
                 onChange={(e) => setEnabled(e.target.checked)}
-                className="h-4 w-4 rounded cursor-pointer accent-[#0052FF]"
+                className="h-4 w-4 rounded cursor-pointer accent-[#0000FF]"
               />
-              <label htmlFor="guard-enabled" className="cursor-pointer text-xs font-semibold text-neutral-800">
+              <label htmlFor="guard-enabled" className="cursor-pointer text-xs font-semibold text-[#111827]">
                 Enable automated guardrail immediately upon saving config
               </label>
             </div>
@@ -1258,7 +1258,7 @@ export function GuardConsole({
             <button
               type="submit"
               disabled={!isConnected || !guardAddress || isWriting}
-              className="mt-1 inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all hover:bg-emerald-700 disabled:opacity-50"
+              className="mt-1 inline-flex w-full items-center justify-center rounded-lg border-2 border-[#15803D] bg-[#15803D] py-2.5 text-xs font-semibold text-white transition-all duration-150 hover:bg-[#166534] hover:border-[#166534] hover:shadow-xs active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none"
             >
               3. Save Guard Configuration Onchain
             </button>
@@ -1267,8 +1267,8 @@ export function GuardConsole({
       </section>
 
       {/* Execution & 1-Click Revoke */}
-      <section aria-labelledby="actions-heading" className="rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-2xs transition-all hover:border-neutral-300">
-        <h2 id="actions-heading" className="mb-3.5 text-base font-bold text-neutral-900">
+      <section aria-labelledby="actions-heading" className="rounded-xl border-2 border-[#C4CDD8] bg-white p-6 shadow-xs">
+        <h2 id="actions-heading" className="mb-4 border-b border-[#D9E0E8] pb-2.5 text-base font-bold text-[#111827]">
           Manual Execution, Skip Window &amp; 1-Click Full Revoke
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -1276,7 +1276,7 @@ export function GuardConsole({
             type="button"
             disabled={!isConnected || !guardAddress || !simData?.preview?.executable || isWriting}
             onClick={() => void handleRunGuardNow()}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0052FF] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all hover:bg-[#0045D8] disabled:opacity-40"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border-2 border-[#0000FF] bg-[#0000FF] px-4 py-2.5 text-xs font-semibold text-white transition-all duration-150 hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_12px_rgba(0,0,255,0.22)] active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none"
           >
             <Play className="h-4 w-4" aria-hidden="true" />
             <span>Run Guard Now (Permissionless)</span>
@@ -1286,7 +1286,7 @@ export function GuardConsole({
             type="button"
             disabled={!isConnected || !guardAddress || isWriting}
             onClick={() => void handleSkip48h()}
-            className="inline-flex items-center justify-center rounded-xl border border-neutral-200/80 bg-white px-4 py-2.5 text-xs font-semibold text-neutral-700 shadow-2xs transition-all hover:border-neutral-300 hover:bg-neutral-50 disabled:opacity-40"
+            className="inline-flex items-center justify-center rounded-lg border-2 border-[#C4CDD8] bg-white px-4 py-2.5 text-xs font-semibold text-[#111827] transition-all duration-150 hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04] active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none"
           >
             Skip Scheduled Window (48h)
           </button>
@@ -1295,7 +1295,7 @@ export function GuardConsole({
             type="button"
             disabled={!isConnected || !guardAddress || isWriting}
             onClick={() => void handleFullRevoke()}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200/80 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700 shadow-2xs transition-all hover:bg-rose-100/70 hover:border-rose-300 disabled:opacity-40"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border-2 border-[#B42318]/40 bg-[#B42318]/10 px-4 py-2.5 text-xs font-semibold text-[#B42318] transition-all duration-150 hover:bg-[#B42318] hover:text-white hover:border-[#B42318] active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none"
           >
             <ShieldOff className="h-4 w-4" aria-hidden="true" />
             <span>Revoke permissions (3 transactions)</span>
@@ -1304,21 +1304,21 @@ export function GuardConsole({
       </section>
 
       {/* Flash-Collateral Auto-Unwind */}
-      <section aria-labelledby="flash-heading" className="rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-2xs transition-all hover:border-neutral-300">
+      <section aria-labelledby="flash-heading" className="rounded-xl border-2 border-[#C4CDD8] bg-white p-6 shadow-xs">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id="flash-heading" className="flex items-center gap-2 text-base font-bold text-neutral-900">
-              <Layers className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+            <h2 id="flash-heading" className="flex items-center gap-2 text-base font-bold text-[#111827]">
+              <Layers className="h-4 w-4 text-[#15803D]" aria-hidden="true" />
               <span>Flash-unwind concept · illustrative estimate</span>
             </h2>
-            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-neutral-500">
+            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#667085]">
               This prototype illustrates repaying debt by selling collateral through a flash-loan flow. It uses fixed price and fee assumptions, not a live swap quote or transaction simulation. Execution and resulting health factor are UNVERIFIED.
             </p>
           </div>
           <button
             type="button"
             onClick={handleSimulateFlashRepay}
-            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all hover:bg-emerald-700"
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg border-2 border-[#15803D] bg-[#15803D] px-4 py-2.5 text-xs font-semibold text-white transition-all duration-150 hover:bg-[#166534] hover:border-[#166534] hover:shadow-xs active:scale-[0.98]"
           >
             <Layers className="h-4 w-4" aria-hidden="true" />
             <span>Preview illustrative estimate</span>
@@ -1326,34 +1326,34 @@ export function GuardConsole({
         </div>
 
         {flashSimResult ? (
-          <pre className="mt-4 overflow-x-auto rounded-xl border border-emerald-200/80 bg-emerald-50/60 p-4 font-mono text-xs leading-relaxed text-emerald-900 shadow-2xs whitespace-pre-wrap">
+          <pre className="mt-4 overflow-x-auto rounded-lg border border-[#15803D]/40 bg-[#15803D]/10 p-4 font-mono text-xs leading-relaxed text-[#15803D] whitespace-pre-wrap">
             {flashSimResult}
           </pre>
         ) : null}
       </section>
 
       {/* Real-Time Alert Bot & Chainlink Automation */}
-      <section aria-labelledby="alerts-heading" className="rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-2xs transition-all hover:border-neutral-300">
+      <section aria-labelledby="alerts-heading" className="rounded-xl border-2 border-[#C4CDD8] bg-white p-6 shadow-xs">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Alert Bot */}
           <div className="flex flex-col gap-3 lg:col-span-6">
-            <h2 id="alerts-heading" className="flex items-center gap-2 text-base font-bold text-neutral-900">
-              <Bell className="h-4 w-4 text-amber-600" aria-hidden="true" />
+            <h2 id="alerts-heading" className="flex items-center gap-2 text-base font-bold text-[#111827]">
+              <Bell className="h-4 w-4 text-[#B45309]" aria-hidden="true" />
               <span>Alert preferences · prototype</span>
             </h2>
-            <p className="m-0 text-xs leading-relaxed text-neutral-500">
+            <p className="m-0 text-xs leading-relaxed text-[#667085]">
               Preview notification preferences. They are stored temporarily in server memory; message delivery is not connected. Do not rely on this prototype for risk alerts or enter a private webhook credential.
             </p>
 
             <form onSubmit={(e) => void handleSaveAlert(e)} className="flex flex-col gap-3">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="alert-channel-select" className="mb-1 block text-xs font-semibold text-neutral-700">Alert Channel</label>
+                  <label htmlFor="alert-channel-select" className="mb-1 block text-xs font-semibold text-[#111827]">Alert Channel</label>
                   <select
                     id="alert-channel-select"
                     value={alertChannel}
                     onChange={(e) => setAlertChannel(e.target.value as 'telegram' | 'discord' | 'push_protocol')}
-                    className="w-full rounded-xl border border-neutral-200/90 bg-white px-3 py-2 text-xs text-neutral-800 shadow-2xs focus:border-[#0052FF] focus:outline-none"
+                    className="w-full rounded-lg border border-[#C4CDD8] bg-white px-3 py-2 text-xs text-[#111827] transition-all hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
                   >
                     <option value="telegram">Telegram Bot</option>
                     <option value="discord">Discord Webhook</option>
@@ -1361,7 +1361,7 @@ export function GuardConsole({
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="alert-thresh-input" className="mb-1 block text-xs font-semibold text-neutral-700">Warning Threshold HF</label>
+                  <label htmlFor="alert-thresh-input" className="mb-1 block text-xs font-semibold text-[#111827]">Warning Threshold HF</label>
                   <input
                     id="alert-thresh-input"
                     type="number"
@@ -1370,13 +1370,13 @@ export function GuardConsole({
                     max="2.00"
                     value={alertThresholdHf}
                     onChange={(e) => setAlertThresholdHf(e.target.value)}
-                    className="w-full rounded-xl border border-neutral-200/90 bg-white px-3 py-2 font-mono text-xs text-neutral-900 shadow-2xs focus:border-[#0052FF] focus:outline-none"
+                    className="w-full rounded-lg border border-[#C4CDD8] bg-white px-3 py-2 font-mono text-xs text-[#111827] transition-all hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="alert-contact-input" className="mb-1 block text-xs font-semibold text-neutral-700">
+                <label htmlFor="alert-contact-input" className="mb-1 block text-xs font-semibold text-[#111827]">
                   {alertChannel === 'telegram'
                     ? 'Telegram Chat ID / Username'
                     : alertChannel === 'discord'
@@ -1397,12 +1397,12 @@ export function GuardConsole({
                     }
                     value={alertContact}
                     onChange={(e) => setAlertContact(e.target.value)}
-                    className="flex-1 rounded-xl border border-neutral-200/90 bg-white px-3.5 py-2 font-mono text-xs text-neutral-900 shadow-2xs focus:border-[#0052FF] focus:outline-none"
+                    className="flex-1 rounded-lg border border-[#C4CDD8] bg-white px-3.5 py-2 font-mono text-xs text-[#111827] transition-all hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
                   />
                   <button
                     type="submit"
                     disabled={alertLoading}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#0052FF] px-4 py-2 text-xs font-semibold text-white shadow-2xs transition-all hover:bg-[#0045D8] disabled:opacity-50"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-[#0000FF] bg-[#0000FF] px-4 py-2 text-xs font-semibold text-white transition-all duration-150 hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_12px_rgba(0,0,255,0.22)] active:scale-[0.98] disabled:opacity-50"
                   >
                     <Bot className="h-4 w-4" aria-hidden="true" />
                     <span>{alertLoading ? 'Saving…' : 'Activate Bot'}</span>
@@ -1412,10 +1412,10 @@ export function GuardConsole({
 
               {alertFeedback ? (
                 <div
-                  className={`rounded-xl border p-3 text-xs ${
+                  className={`rounded-lg border p-3 text-xs font-medium ${
                     !alertFeedback.startsWith('Error')
-                      ? 'border-emerald-200/80 bg-emerald-50/70 text-emerald-800'
-                      : 'border-rose-200/80 bg-rose-50/70 text-rose-800'
+                      ? 'border-[#15803D]/40 bg-[#15803D]/10 text-[#15803D]'
+                      : 'border-[#B42318]/40 bg-[#B42318]/10 text-[#B42318]'
                   }`}
                 >
                   {alertFeedback}
@@ -1426,23 +1426,23 @@ export function GuardConsole({
 
           {/* Chainlink Automation Info */}
           <div className="flex flex-col gap-3 lg:col-span-6">
-            <h3 className="m-0 flex items-center gap-2 text-base font-bold text-neutral-900">
-              <Bot className="h-4 w-4 text-[#0052FF]" aria-hidden="true" />
+            <h3 className="m-0 flex items-center gap-2 text-base font-bold text-[#111827]">
+              <Bot className="h-4 w-4 text-[#0000FF]" aria-hidden="true" />
               <span>Automation adapter · deployment unverified</span>
             </h3>
-            <p className="m-0 text-xs leading-relaxed text-neutral-500">
-              Alongside the standalone Node keeper worker, <code className="rounded bg-neutral-100 px-1 py-0.5">ShadowGuardAutomationAdapter.sol</code> exposes standard
-              Chainlink Automation (<code className="rounded bg-neutral-100 px-1 py-0.5">checkUpkeep</code> &amp; <code className="rounded bg-neutral-100 px-1 py-0.5">performUpkeep</code>) interfaces to monitor positions across
+            <p className="m-0 text-xs leading-relaxed text-[#667085]">
+              Alongside the standalone Node keeper worker, <code className="rounded bg-[#F8FAFC] border border-[#D9E0E8] px-1 py-0.5 text-[#111827]">ShadowGuardAutomationAdapter.sol</code> exposes standard
+              Chainlink Automation (<code className="rounded bg-[#F8FAFC] border border-[#D9E0E8] px-1 py-0.5 text-[#111827]">checkUpkeep</code> &amp; <code className="rounded bg-[#F8FAFC] border border-[#D9E0E8] px-1 py-0.5 text-[#111827]">performUpkeep</code>) interfaces to monitor positions across
               decentralized Chainlink node networks.
             </p>
-            <div className="flex flex-col gap-2 rounded-xl border border-neutral-200/70 bg-neutral-50/70 p-4 font-mono text-xs shadow-2xs">
+            <div className="flex flex-col gap-2 rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-4 font-mono text-xs">
               {[
-                { label: 'Adapter Interface:', value: 'AutomationCompatibleInterface', color: '#059669' },
-                { label: 'Multi-Node Redundancy:', value: 'Registration and uptime UNVERIFIED', color: '#0052FF' },
-                { label: 'Secondary Standby Market:', value: 'Morpho Blue adapter source available', color: '#475569' },
+                { label: 'Adapter Interface:', value: 'AutomationCompatibleInterface', color: '#15803D' },
+                { label: 'Multi-Node Redundancy:', value: 'Registration and uptime UNVERIFIED', color: '#0000FF' },
+                { label: 'Secondary Standby Market:', value: 'Morpho Blue adapter source available', color: '#667085' },
               ].map(({ label, value, color }) => (
-                <div key={label} className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200/50 pb-1.5 last:border-0 last:pb-0">
-                  <span className="text-neutral-500">{label}</span>
+                <div key={label} className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D9E0E8] pb-1.5 last:border-0 last:pb-0">
+                  <span className="text-[#667085]">{label}</span>
                   <span style={{ color }} className="font-semibold">{value}</span>
                 </div>
               ))}

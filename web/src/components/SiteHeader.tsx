@@ -60,7 +60,7 @@ export function SiteHeader() {
   const stale = blockError || (age !== null && age > 30);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#D9E0E8] bg-white">
+    <header className="sticky top-0 z-50 w-full border-b-2 border-[#C4CDD8] bg-white">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         {/* Brand & Network Pill */}
         <div className="flex items-center gap-3">
@@ -81,7 +81,7 @@ export function SiteHeader() {
           <span className="hidden sm:inline-block h-4 w-px bg-[#D9E0E8]" />
 
           {/* Base 8453 Indicator */}
-          <span className="hidden lg:inline-flex items-center gap-1.5 rounded-md border border-[#D9E0E8] bg-[#F8FAFC] px-2 py-0.5 text-[11px] font-mono font-medium text-[#667085]">
+          <span className="hidden lg:inline-flex items-center gap-1.5 rounded-md border border-[#C4CDD8] bg-[#F8FAFC] px-2 py-0.5 text-[11px] font-mono font-medium text-[#667085]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#15803D] animate-pulse" />
             <span>Base 8453</span>
           </span>
@@ -96,10 +96,10 @@ export function SiteHeader() {
                 key={href}
                 href={href}
                 aria-current={isActive ? 'page' : undefined}
-                className={`px-3 py-1.5 text-xs rounded-md transition-colors ${
+                className={`px-3 py-1.5 text-xs rounded-lg transition-all duration-150 ${
                   isActive
-                    ? 'bg-[#0000FF]/10 text-[#0000FF] font-semibold'
-                    : 'text-[#667085] hover:text-[#111827] hover:bg-[#F8FAFC]'
+                    ? 'bg-[#0000FF] text-white font-semibold shadow-xs'
+                    : 'text-[#667085] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.06] font-medium'
                 }`}
               >
                 {label}
