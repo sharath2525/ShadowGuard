@@ -13,43 +13,43 @@
 :root {
   color-scheme: light;
 
-  /* Core backgrounds */
+  /* Core Base-inspired backgrounds */
   --bg:            #F8FAFC;
   --bg-subtle:     #FFFFFF;
   --surface:       #FFFFFF;
-  --surface-hover: #F1F5F9;
+  --surface-hover: #F8FAFC;
   --elevated:      #F8FAFC;
 
-  /* Borders */
-  --border:        #E2E8F0;
+  /* Borders: crisp 1px Base standard */
+  --border:        #D9E0E8;
   --border-strong: #CBD5E1;
-  --border-blue:   rgba(0, 82, 255, 0.35);
+  --border-blue:   rgba(0, 0, 255, 0.35);
 
-  /* Official Base Blue */
-  --blue:          #0052FF;
-  --blue-hover:    #0045D8;
-  --blue-muted:    rgba(0, 82, 255, 0.08);
-  --blue-subtle:   rgba(0, 82, 255, 0.04);
+  /* Primary Base Blue */
+  --blue:          #0000FF;
+  --blue-hover:    #0000DD;
+  --blue-muted:    rgba(0, 0, 255, 0.08);
+  --blue-subtle:   rgba(0, 0, 255, 0.04);
 
   /* High contrast text */
-  --text:          #0F172A;
-  --text-secondary:#475569;
-  --text-muted:    #64748B;
+  --text:          #111827;
+  --text-secondary:#667085;
+  --text-muted:    #94A3B8;
 
-  /* Status Colors */
-  --success:       #059669;
-  --success-bg:    #ECFDF5;
-  --success-border:#A7F3D0;
+  /* Semantic status colors */
+  --success:       #15803D;
+  --success-bg:    rgba(21, 128, 61, 0.08);
+  --success-border:rgba(21, 128, 61, 0.25);
 
-  --warning:       #D97706;
-  --warning-bg:    #FFFBEB;
-  --warning-border:#FDE68A;
+  --warning:       #B45309;
+  --warning-bg:    rgba(180, 83, 9, 0.08);
+  --warning-border:rgba(180, 83, 9, 0.25);
 
-  --danger:        #DC2626;
-  --danger-bg:     #FEF2F2;
-  --danger-border: #FECACA;
+  --danger:        #B42318;
+  --danger-bg:     rgba(180, 35, 24, 0.08);
+  --danger-border: rgba(180, 35, 24, 0.25);
 
-  --focus-ring:    #0052FF;
+  --focus-ring:    #0000FF;
 }
 
 /* ─── Reset & Base ──────────────────────────────────────────── */
