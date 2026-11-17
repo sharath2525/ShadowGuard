@@ -32,7 +32,6 @@ import {
 import { useAccount } from 'wagmi';
 import { isAddress } from 'viem';
 import type { BaseTokenizedStock, RadarPayload } from '@/lib/serverData';
-import { LayerArchitectureView } from '@/components/LayerArchitectureView';
 
 interface PositionLookupResult {
   address: string;
@@ -1195,136 +1194,40 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
         </div>
       </section>
 
-      {/* ── Bonus: 3-Layer Asymmetry Architecture & Live Market Matrix (Part 1 Explainer) ── */}
-      <LayerArchitectureView stocks={data.allBaseStocks} reserves={data.reserves} />
-
-      {/* ── Mid Section: HF Histogram + Private Position Self-Check ──────── */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* HF Distribution Histogram */}
-        <section aria-labelledby="hist-heading" className="sg-card lg:col-span-7 p-6">
-          <div className="flex items-center justify-between">
+      {/* ── Direct Terminal & Documentation Fast-Paths ── */}
+      <section className="rounded-xl border-2 border-[#CBD5E1] bg-gradient-to-r from-[#F8FAFC] via-white to-[#EFF6FF] p-4 shadow-xs">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EBF2FF] text-[#0052FF] ring-4 ring-[#EBF2FF]/60 shrink-0">
+              <Activity size={18} />
+            </span>
             <div>
-              <h2 id="hist-heading" className="text-base font-bold text-[#0A0B0D]">
-                Aave V4 Borrower Health Factor Distribution
-              </h2>
-              <p className="text-xs text-[#64748B] mt-0.5">
-                Aggregated across {data.borrowerTelemetryAnonymized.activeBorrowers} active Spoke borrowers. Zero third-party wallet addresses published.
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-xs text-[#0A0B0D]">24/7 vs. 24/5 Tokenized Stock Terminal</span>
+                <span className="rounded bg-[#0052FF] px-1.5 py-0.2 font-mono text-[9px] font-bold text-white uppercase">Live</span>
+              </div>
+              <p className="text-[11px] text-[#64748B]">
+                Track real-time Aerodrome DEX prices against traditional Wall St Friday close and frozen Aave oracles across all {data.allBaseStocks?.length || 358} equities.
               </p>
             </div>
-            <Activity size={18} className="text-[#0052FF]" />
           </div>
-
-          <div className="mt-4 h-64 w-full">
-            {mounted ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis dataKey="bucket" tick={{ fill: '#64748B', fontSize: 11 }} />
-                  <YAxis tick={{ fill: '#64748B', fontSize: 11 }} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#FFFFFF',
-                      border: '1px solid #CBD5E1',
-                      borderRadius: '8px',
-                      color: '#0A0B0D',
-                      boxShadow: '0 4px 6px -1px rgba(0,0,0,0.08)',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <Bar dataKey="count" name="Active Borrowers" radius={[4, 4, 0, 0]}>
-                    {chartData.map((entry) => (
-                      <Cell key={entry.bucket} fill={entry.color} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="flex h-full items-center justify-center text-xs text-[#64748B]">
-                Loading distribution chart…
-              </div>
-            )}
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href="/architecture"
+              className="inline-flex items-center gap-1 rounded-lg border-2 border-[#0052FF] bg-[#0052FF] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0045D8] transition shadow-xs"
+            >
+              <span>Launch Terminal</span>
+              <ArrowRight size={13} />
+            </Link>
+            <Link
+              href="/docs"
+              className="inline-flex items-center gap-1 rounded-lg border-2 border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#475569] hover:border-[#0052FF] hover:text-[#0052FF] transition"
+            >
+              <span>Architecture Docs</span>
+            </Link>
           </div>
-        </section>
-
-        {/* Private Position Self-Check */}
-        <section aria-labelledby="lookup-heading" className="sg-card lg:col-span-5 p-6 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between">
-              <h2 id="lookup-heading" className="text-base font-bold text-[#0A0B0D]">
-                Private Position Self-Check
-              </h2>
-              <span className="pill pill-blue text-[10px]">Read-Only RPC</span>
-            </div>
-            <p className="text-xs text-[#64748B] mt-1">
-              Check your connected wallet or enter any Base address to verify Aave debt and idle USDC coverage.
-            </p>
-
-            <form onSubmit={handleLookupSubmit} className="mt-4 flex gap-2">
-              <input
-                type="text"
-                value={lookupInput}
-                onChange={(e) => setLookupInput(e.target.value)}
-                placeholder="0x… (Base address)"
-                className="sg-input flex-1 font-mono text-xs"
-              />
-              <button
-                type="submit"
-                disabled={lookupLoading}
-                className="btn-primary shrink-0 text-xs font-semibold"
-              >
-                {lookupLoading ? 'Scanning…' : 'Inspect'}
-              </button>
-            </form>
-
-            {lookupError && (
-              <div className="notice notice--red mt-3 text-xs">{lookupError}</div>
-            )}
-
-            {lookupResult ? (
-              <div className="mt-4 rounded-lg bg-[#F8FAFC] p-3 border border-[#E2E8F0]">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#475569]">Position Health Factor</span>
-                  <span
-                    className="font-mono text-lg font-bold"
-                    style={{
-                      color: !isHfFinite || hfVal >= 1.3 ? '#059669' : hfVal >= 1.1 ? '#D97706' : '#DC2626',
-                    }}
-                  >
-                    {lookupResult.spoke.healthFactor}
-                  </span>
-                </div>
-
-                <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                  <div className="rounded bg-white p-2 border border-[#E2E8F0]">
-                    <span className="block text-[10px] text-[#64748B]">USDC Debt</span>
-                    <span className="font-mono font-bold text-[#0A0B0D]">
-                      {Number(lookupResult.spoke.usdcDebt).toFixed(2)} USDC
-                    </span>
-                  </div>
-                  <div className="rounded bg-white p-2 border border-[#E2E8F0]">
-                    <span className="block text-[10px] text-[#64748B]">Wallet USDC</span>
-                    <span className="font-mono font-bold text-[#0A0B0D]">
-                      {Number(lookupResult.wallet.usdcBalance).toFixed(2)} USDC
-                    </span>
-                  </div>
-                </div>
-
-                <Link
-                  href="/guard"
-                  className="btn-primary mt-3 flex w-full items-center justify-center gap-1.5 text-xs font-semibold"
-                >
-                  <span>Shield This Position</span>
-                  <ArrowRight size={13} />
-                </Link>
-              </div>
-            ) : (
-              <p className="mt-4 rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-4 text-center text-xs text-[#64748B]">
-                Connect your wallet or enter an address above to inspect debt and health.
-              </p>
-            )}
-          </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
       {/* ── MAJOR FEATURE: All Base Tokenized Stocks & Lending Screener ──── */}
       <section aria-labelledby="all-stocks-heading" className="sg-card p-6">
@@ -1811,6 +1714,135 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
         )}
       </div>
     </section>
+
+
+      {/* ── Mid Section: HF Histogram + Private Position Self-Check ──────── */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* HF Distribution Histogram */}
+        <section aria-labelledby="hist-heading" className="sg-card lg:col-span-7 p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 id="hist-heading" className="text-base font-bold text-[#0A0B0D]">
+                Aave V4 Borrower Health Factor Distribution
+              </h2>
+              <p className="text-xs text-[#64748B] mt-0.5">
+                Aggregated across {data.borrowerTelemetryAnonymized.activeBorrowers} active Spoke borrowers. Zero third-party wallet addresses published.
+              </p>
+            </div>
+            <Activity size={18} className="text-[#0052FF]" />
+          </div>
+
+          <div className="mt-4 h-64 w-full">
+            {mounted ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis dataKey="bucket" tick={{ fill: '#64748B', fontSize: 11 }} />
+                  <YAxis tick={{ fill: '#64748B', fontSize: 11 }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#FFFFFF',
+                      border: '1px solid #CBD5E1',
+                      borderRadius: '8px',
+                      color: '#0A0B0D',
+                      boxShadow: '0 4px 6px -1px rgba(0,0,0,0.08)',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Bar dataKey="count" name="Active Borrowers" radius={[4, 4, 0, 0]}>
+                    {chartData.map((entry) => (
+                      <Cell key={entry.bucket} fill={entry.color} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="flex h-full items-center justify-center text-xs text-[#64748B]">
+                Loading distribution chart…
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Private Position Self-Check */}
+        <section aria-labelledby="lookup-heading" className="sg-card lg:col-span-5 p-6 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <h2 id="lookup-heading" className="text-base font-bold text-[#0A0B0D]">
+                Private Position Self-Check
+              </h2>
+              <span className="pill pill-blue text-[10px]">Read-Only RPC</span>
+            </div>
+            <p className="text-xs text-[#64748B] mt-1">
+              Check your connected wallet or enter any Base address to verify Aave debt and idle USDC coverage.
+            </p>
+
+            <form onSubmit={handleLookupSubmit} className="mt-4 flex gap-2">
+              <input
+                type="text"
+                value={lookupInput}
+                onChange={(e) => setLookupInput(e.target.value)}
+                placeholder="0x… (Base address)"
+                className="sg-input flex-1 font-mono text-xs"
+              />
+              <button
+                type="submit"
+                disabled={lookupLoading}
+                className="btn-primary shrink-0 text-xs font-semibold"
+              >
+                {lookupLoading ? 'Scanning…' : 'Inspect'}
+              </button>
+            </form>
+
+            {lookupError && (
+              <div className="notice notice--red mt-3 text-xs">{lookupError}</div>
+            )}
+
+            {lookupResult ? (
+              <div className="mt-4 rounded-lg bg-[#F8FAFC] p-3 border border-[#E2E8F0]">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[#475569]">Position Health Factor</span>
+                  <span
+                    className="font-mono text-lg font-bold"
+                    style={{
+                      color: !isHfFinite || hfVal >= 1.3 ? '#059669' : hfVal >= 1.1 ? '#D97706' : '#DC2626',
+                    }}
+                  >
+                    {lookupResult.spoke.healthFactor}
+                  </span>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                  <div className="rounded bg-white p-2 border border-[#E2E8F0]">
+                    <span className="block text-[10px] text-[#64748B]">USDC Debt</span>
+                    <span className="font-mono font-bold text-[#0A0B0D]">
+                      {Number(lookupResult.spoke.usdcDebt).toFixed(2)} USDC
+                    </span>
+                  </div>
+                  <div className="rounded bg-white p-2 border border-[#E2E8F0]">
+                    <span className="block text-[10px] text-[#64748B]">Wallet USDC</span>
+                    <span className="font-mono font-bold text-[#0A0B0D]">
+                      {Number(lookupResult.wallet.usdcBalance).toFixed(2)} USDC
+                    </span>
+                  </div>
+                </div>
+
+                <Link
+                  href="/guard"
+                  className="btn-primary mt-3 flex w-full items-center justify-center gap-1.5 text-xs font-semibold"
+                >
+                  <span>Shield This Position</span>
+                  <ArrowRight size={13} />
+                </Link>
+              </div>
+            ) : (
+              <p className="mt-4 rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-4 text-center text-xs text-[#64748B]">
+                Connect your wallet or enter an address above to inspect debt and health.
+              </p>
+            )}
+          </div>
+        </section>
+      </div>
   </div>
 );
 }
