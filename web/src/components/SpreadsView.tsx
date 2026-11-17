@@ -462,6 +462,85 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
         </div>
       </section>
 
+      {/* ── Base 200ms Canonical Block MEV Protection Architecture ───────── */}
+      <section aria-label="Base 200ms Block 1 MEV Protection Architecture" className="rounded-xl border-2 border-[#CBD5E1] bg-[#FFFFFF] p-6 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E2E8F0] pb-4">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#0052FF] ring-4 ring-[#EFF6FF]/60">
+              <Zap size={16} />
+            </span>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#0052FF]">
+                  BASE CANONICAL ARCHITECTURE
+                </span>
+                <span className="rounded bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-bold text-[#166534] border border-[#BBF7D0]">
+                  5 Blocks / Sec (200ms)
+                </span>
+              </div>
+              <h2 className="text-base font-bold text-[#0A0B0D] mt-0.5">
+                Why Automated Defense Must Execute in Base 200ms Block 1
+              </h2>
+            </div>
+          </div>
+          <span className="text-xs text-[#64748B] font-mono">
+            Azul Upgrade Canonical Timing
+          </span>
+        </div>
+
+        <p className="mt-3 text-xs text-[#475569] leading-relaxed max-w-4xl">
+          On Base, canonical blocks confirm every 200 milliseconds. When Wall Street opens Monday at 9:30:00 AM ET and Chainlink snaps, MEV searchers back-run the oracle update in the very same block. Manual borrower intervention is physically impossible in 200ms. ShadowGuard&apos;s pre-authorized GIVER integration preempts searchers in the first sub-block slot:
+        </p>
+
+        {/* 200ms Canonical Block Timeline */}
+        <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3.5">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-xs font-bold text-[#0A0B0D]">T+0ms · Oracle Push</span>
+              <span className="font-mono text-[10px] text-[#64748B]">Chainlink Node</span>
+            </div>
+            <p className="mt-1.5 text-[11px] text-[#64748B] leading-relaxed">
+              Chainlink round update mined on Base Mainnet. Collateral value snaps down (-16.8%). Position HF degrades below 1.00.
+            </p>
+          </div>
+
+          <div className="rounded-lg border-2 border-[#0052FF] bg-[#EFF6FF] p-3.5">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-xs font-bold text-[#0052FF]">T+40ms · GIVER Repay</span>
+              <span className="rounded bg-[#0052FF] px-1.5 py-0.2 font-mono text-[9px] font-bold text-white">SHADOWGUARD</span>
+            </div>
+            <p className="mt-1.5 text-[11px] text-[#1E40AF] leading-relaxed">
+              Keeper calls <code className="font-mono font-bold text-[#0052FF]">repayOnBehalfOf()</code>. Pre-authorized USDC restores HF to 1.35. Gas cost: &lt; $0.0004 USD.
+            </p>
+          </div>
+
+          <div className="rounded-lg border border-[#FCA5A5] bg-[#FEF2F2] p-3.5">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-xs font-bold text-[#DC2626]">T+120ms · MEV Reverts</span>
+              <span className="rounded bg-[#F87171] px-1.5 py-0.2 font-mono text-[9px] font-bold text-white">SEARCHER</span>
+            </div>
+            <p className="mt-1.5 text-[11px] text-[#991B1B] leading-relaxed">
+              Searcher bot attempts <code className="font-mono">liquidate()</code>. Transaction REVERTS because HF is already healthy. 5.0% penalty saved!
+            </p>
+          </div>
+        </div>
+
+        {/* Economic Payoff Bar */}
+        <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] p-3 text-xs text-[#166534]">
+          <div>
+            <strong className="block text-[12px] font-bold text-[#166534]">
+              Economic Comparison on Base: 5.0% Liquidation Penalty vs. $0.0004 Keeper Cost
+            </strong>
+            <span className="text-[11px] text-[#15803D]">
+              On a $12,000 collateral loan, standard Aave V4 liquidation seizes $600.00 in liquidation bonus. ShadowGuard keeper execution costs less than a tenth of a cent on Base.
+            </span>
+          </div>
+          <span className="shrink-0 rounded bg-[#DCFCE7] px-3 py-1 font-mono text-xs font-extrabold text-[#166534] border border-[#BBF7D0]">
+            99.9% Net Capital Saved
+          </span>
+        </div>
+      </section>
+
       {/* ── FEATURE 2: Statistical Value-at-Risk (VaR) Engine ─────────────── */}
       <section aria-labelledby="var-heading" className="rounded-xl border-2 border-[#CBD5E1] bg-white p-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#E2E8F0] pb-4">

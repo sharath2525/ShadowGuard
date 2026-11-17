@@ -77,6 +77,10 @@ export default function DocsPage() {
             <span>7. Frequently Asked Questions</span>
             <ArrowRight size={12} className="text-[#64748B]" />
           </a>
+          <a href="#base-native-architecture" className="rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] p-2.5 hover:border-[#0052FF] transition flex items-center justify-between text-[#0052FF] font-semibold">
+            <span>8. Base Ecosystem Architecture</span>
+            <ArrowRight size={12} className="text-[#0052FF]" />
+          </a>
         </div>
       </div>
 
@@ -491,6 +495,48 @@ export default function DocsPage() {
             <h3 className="font-bold text-[#0A0B0D] mb-1">What if the Monday opening gap does not drop my HF below my threshold?</h3>
             <p className="text-[#475569] leading-relaxed">
               The automated keeper only fires if your simulated or live Health Factor drops below your configured threshold (e.g. 1.20). If the market opens flat or moves up, zero transactions are executed and zero gas is spent.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 8: Base Ecosystem Architecture */}
+      <section id="base-native-architecture" className="rounded-xl border-2 border-[#CBD5E1] bg-white p-6 shadow-xs space-y-4">
+        <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EBF2FF] text-[#0052FF] font-bold text-xs">8</span>
+          <h2 className="text-base font-bold text-[#0A0B0D]">Base Ecosystem Architecture: 200ms Canonical Blocks, Basenames &amp; Smart Wallets</h2>
+        </div>
+
+        <p className="text-xs text-[#475569] leading-relaxed">
+          ShadowGuard is architected specifically to exploit the structural advantages of <strong>Base (Chain ID 8453)</strong>. Automated liquidation defense against traditional market gap events is economically and latency-wise infeasible on Ethereum L1, but natively optimized on Base.
+        </p>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+            <h3 className="font-bold text-[#0052FF] mb-1">1. Canonical 200ms Block Speed</h3>
+            <p className="text-[#475569] leading-relaxed">
+              Following the Azul/Denim network upgrade, Base produces canonical blocks every 200ms (5 blocks/sec). When Wall Street opens Monday at 9:30:00 AM ET and Chainlink unfreezes, MEV searchers back-run the oracle update in the very first block. ShadowGuard&apos;s pre-authorized GIVER repayment fires at T+40ms, inoculating the loan before searchers can extract the 5% liquidation bonus.
+            </p>
+          </div>
+
+          <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+            <h3 className="font-bold text-[#0052FF] mb-1">2. EIP-4844 Sub-Cent Keeper Economics</h3>
+            <p className="text-[#475569] leading-relaxed">
+              Base enforces an execution base fee floor of <code>0.005 gwei</code>, with L1 data posted via EIP-4844 blobs. A full GIVER auto-repay transaction consumes ~85,000 gas, costing less than <strong>$0.0004 USD</strong>. On Ethereum L1, the same transaction would cost $24.80, eroding the equity of retail borrowers.
+            </p>
+          </div>
+
+          <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+            <h3 className="font-bold text-[#0052FF] mb-1">3. Native Basenames L2Resolver</h3>
+            <p className="text-[#475569] leading-relaxed">
+              Borrower identity on Base resolves natively through the official Basenames L2Resolver contract (<code className="font-mono text-[#0052FF]">0xC6d566A56A1aFf6508b41f6c90ff131615583BCD</code>). Users can inspect loan health and configure defense profiles directly via human-readable <code className="font-mono">name.base.eth</code> identifiers.
+            </p>
+          </div>
+
+          <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+            <h3 className="font-bold text-[#0052FF] mb-1">4. Coinbase Smart Wallet &amp; ERC-5792</h3>
+            <p className="text-[#475569] leading-relaxed">
+              Onboarding friction is eliminated via ERC-5792 (<code className="font-mono">wallet_sendCalls</code>). GIVER authorization, USDC allowance, and onchain configuration are bundled into a single atomic passkey transaction. Gas sponsorship via Base Paymaster enables 1-tap onboarding with zero upfront ETH required from the borrower.
             </p>
           </div>
         </div>

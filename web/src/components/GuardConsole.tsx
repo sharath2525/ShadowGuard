@@ -9,12 +9,15 @@ import {
   Calculator,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   ClipboardCopy,
   Gauge,
   Layers,
   Play,
   Shield,
   ShieldAlert,
+  ShieldCheck,
   ShieldOff,
   SlidersHorizontal,
   TrendingUp,
@@ -156,14 +159,44 @@ export function GuardConsole({
   const [alertLoading, setAlertLoading] = useState(false);
   const [flashSimResult, setFlashSimResult] = useState<string | null>(null);
 
+  // Base Native: Smart Wallet Batch Inspector & Basename resolution
+  const [showBatchInspector, setShowBatchInspector] = useState(false);
+  const [simBasename, setSimBasename] = useState<string | null>(null);
+
   const loadSimulation = useCallback(async (addr: string) => {
     const clean = addr.trim();
-    if (!isAddress(clean, { strict: false })) { setSimError('Enter a valid Base wallet address beginning with 0x.'); setSimData(null); return; }
+    let addressToQuery = clean;
+    setSimBasename(null);
+
+    if (clean.toLowerCase().endsWith('.base.eth') || clean.toLowerCase().endsWith('.eth')) {
+      setSimLoading(true);
+      setSimError(null);
+      try {
+        const res = await fetch(`/api/resolve-basename/${encodeURIComponent(clean)}`);
+        const json = await res.json();
+        if (!res.ok || !json.address) {
+          setSimError(json.error || `Could not resolve Basename '${clean}' on Base L2.`);
+          setSimLoading(false);
+          return;
+        }
+        addressToQuery = json.address;
+        setSimBasename(json.name);
+      } catch {
+        setSimError(`Network error resolving Basename '${clean}' on Base L2.`);
+        setSimLoading(false);
+        return;
+      }
+    } else if (!isAddress(clean, { strict: false })) {
+      setSimError('Enter a valid Base wallet address (0x…) or Basename (name.base.eth).');
+      setSimData(null);
+      return;
+    }
+
     setSimLoading(true);
     setSimData(null);
     setSimError(null);
     try {
-      const res = await fetch(`/api/simulate/${encodeURIComponent(clean)}`);
+      const res = await fetch(`/api/simulate/${encodeURIComponent(addressToQuery)}`);
       const json = await res.json();
       if (!res.ok) {
         setSimError(json.error || 'Simulation failed');
@@ -488,6 +521,14 @@ export function GuardConsole({
             <span id="guard-addr-hint" style={fieldHint}>
               Defaults to connected wallet. Anyone can also preview or permissionlessly run an enabled guard.
             </span>
+            {simBasename && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
+                <span style={{ background: '#EFF6FF', color: '#0052FF', border: '1px solid #BFDBFE', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontFamily: 'ui-monospace, monospace', fontWeight: 700 }}>
+                  {simBasename}
+                </span>
+                <span style={{ fontSize: '11px', color: '#64748B' }}>Verified via Base L2Resolver</span>
+              </div>
+            )}
             <div style={{ display: 'flex', gap: '8px' }}>
               <input
                 id="guard-target-addr"
@@ -498,7 +539,7 @@ export function GuardConsole({
                 aria-invalid={Boolean(simError)}
                 spellCheck={false}
                 autoComplete="off"
-                placeholder="0x…"
+                placeholder="0x… or name.base.eth"
                 required
                 className="sg-input"
                 style={{ flex: 1, fontFamily: 'ui-monospace, monospace', fontSize: '13px', minHeight: '42px' }}
@@ -591,6 +632,28 @@ export function GuardConsole({
                   ))}
                 </div>
 
+                {/* Historical Gap Backtest Badge */}
+                {Number(simData.spoke.usdcDebt) > 0 && Number(simData.spoke.healthFactor) > 0 && (
+                  <div style={{ marginBottom: '12px', padding: '10px 12px', borderRadius: '8px', background: '#F0FDF4', border: '1px solid #BBF7D0', fontSize: '12px', color: '#166534' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px', flexWrap: 'wrap', gap: '4px' }}>
+                      <strong style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <ShieldCheck size={14} className="text-[#16A34A]" />
+                        <span>Historical Crash Backtest (DeepSeek -16.8% Shock)</span>
+                      </strong>
+                      <span style={{ fontFamily: 'ui-monospace, monospace', fontWeight: 700, fontSize: '11px', background: '#DCFCE7', padding: '2px 6px', borderRadius: '4px' }}>
+                        Max Tolerable Gap: -{((1 - 1 / Number(simData.spoke.healthFactor)) * 100).toFixed(1)}%
+                      </span>
+                    </div>
+                    <p style={{ margin: 0, fontSize: '11px', color: '#15803D', lineHeight: 1.4 }}>
+                      {Number(simData.spoke.healthFactor) >= 1.25 ? (
+                        <>At your current HF of <strong>{simData.spoke.healthFactor}</strong>, you absorb typical weekend dips. ShadowGuard pre-authorization ensures GIVER rescues your loan if a -16.8% gap strikes.</>
+                      ) : (
+                        <>Your position is at narrow margin (HF {simData.spoke.healthFactor}). An opening drop over -{((1 - 1 / Number(simData.spoke.healthFactor)) * 100).toFixed(1)}% triggers immediate liquidation. GIVER pre-authorization is strongly recommended.</>
+                      )}
+                    </p>
+                  </div>
+                )}
+
                 {simData.preview ? (
                   <div
                     className={simData.preview.executable ? 'notice notice--green' : 'notice notice--blue'}
@@ -664,17 +727,71 @@ export function GuardConsole({
                 and onchain configuration into a single atomic user signature with ERC-8021 attribution.
               </p>
             </div>
-            <button
-              type="button"
-              disabled={!isConnected || !guardAddress || isWriting}
-              onClick={() => void handleAtomicSmartWalletOnboarding()}
-              className="btn-primary"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexShrink: 0, minHeight: '44px', fontSize: '13px' }}
-            >
-              <Zap className="h-4 w-4" style={{ color: '#FCD34D' }} aria-hidden="true" />
-              <span>1-Click Atomic Onboarding</span>
-            </button>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => setShowBatchInspector(!showBatchInspector)}
+                className="btn-secondary"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '44px', fontSize: '13px', background: '#FFFFFF' }}
+              >
+                {showBatchInspector ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                <span>{showBatchInspector ? 'Hide Batch Payload' : 'Inspect ERC-5792 Payload'}</span>
+              </button>
+              <button
+                type="button"
+                disabled={!isConnected || !guardAddress || isWriting}
+                onClick={() => void handleAtomicSmartWalletOnboarding()}
+                className="btn-primary"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexShrink: 0, minHeight: '44px', fontSize: '13px' }}
+              >
+                <Zap className="h-4 w-4" style={{ color: '#FCD34D' }} aria-hidden="true" />
+                <span>1-Click Atomic Onboarding</span>
+              </button>
+            </div>
           </div>
+
+          {/* Collapsible ERC-5792 Batch Payload Inspector */}
+          {showBatchInspector && (
+            <div style={{ marginTop: '16px', background: '#0A0B0D', borderRadius: '8px', padding: '16px', border: '1px solid #1E293B', color: '#F1F5F9', fontFamily: 'ui-monospace, monospace', fontSize: '11px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #1E293B', paddingBottom: '8px', marginBottom: '10px', flexWrap: 'wrap', gap: '6px' }}>
+                <span style={{ color: '#6EE7B7', fontWeight: 700 }}>EIP-5792: wallet_sendCalls (Base Mainnet 8453)</span>
+                <span style={{ background: '#059669', color: '#FFFFFF', padding: '2px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 700 }}>
+                  Paymaster Sponsored (0 ETH User Gas)
+                </span>
+              </div>
+              <pre style={{ margin: 0, overflowX: 'auto', lineHeight: 1.4, color: '#93C5FD' }}>
+{JSON.stringify({
+  version: "1.0",
+  chainId: "0x2105",
+  from: targetAddress || "0xYourWalletAddress",
+  calls: [
+    {
+      to: ADDRESSES.MAG7_SPOKE,
+      data: "0x setUserPositionManager(GIVER, true)",
+      desc: "Call 1: Authorize GIVER Position Manager (0x9E81...5F08)"
+    },
+    {
+      to: ADDRESSES.USDC,
+      data: `0x approve(ShadowGuard, ${allowanceCapUsdc || '1000'} USDC)`,
+      desc: "Call 2: Pre-authorize bounded USDC repayment cap"
+    },
+    {
+      to: guardAddress || "0xShadowGuard",
+      data: `0x setConfig(enabled=true, targetHf=${targetHf}, emergHf=${emergencyHf}, maxTx=${maxPerTx})`,
+      desc: "Call 3: Configure emergency trigger & weekly window onchain"
+    }
+  ],
+  capabilities: {
+    "0x2105": {
+      paymasterService: {
+        url: "https://api.developer.coinbase.com/rpc/v1/base/..."
+      }
+    }
+  }
+}, null, 2)}
+              </pre>
+            </div>
+          )}
         </div>
 
         {/* ── 1-Click Risk Defense Presets ── */}
