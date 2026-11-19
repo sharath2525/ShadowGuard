@@ -41,8 +41,14 @@ export async function GET(
     const raw = err instanceof Error ? err.message : 'Simulation failed';
     const status = raw.includes('Invalid') ? 400 : 500;
     let error = raw;
-    if (raw.includes('fetch failed') || raw.includes('ENOTFOUND')) {
-      error = 'Base Mainnet RPC connection failed. Please ensure internet access is available or try again.';
+    if (
+      raw.includes('fetch failed') ||
+      raw.includes('ENOTFOUND') ||
+      raw.includes('HTTP request failed') ||
+      raw.includes('timeout')
+    ) {
+      error =
+        'Base Mainnet RPC temporarily timed out. Public endpoints have been rotated—please click Load again to re-query.';
     }
     return NextResponse.json({ error }, { status });
   }

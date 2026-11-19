@@ -101,7 +101,7 @@ export function getServerPublicClient() {
   return createPublicClient({
     chain: base,
     transport: fallback(
-      endpoints.map((url) => http(url, { retryCount: 1, timeout: 5_000 })),
+      endpoints.map((url) => http(url, { retryCount: 2, timeout: 8_000 })),
       { rank: false }
     ),
   });
