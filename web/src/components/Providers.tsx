@@ -2,14 +2,19 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
-import { WagmiProvider, createConfig, http, injected } from 'wagmi';
+import { WagmiProvider, createConfig, fallback, http, injected } from 'wagmi';
 import { base } from 'wagmi/chains';
 
 const wagmiConfig = createConfig({
   chains: [base],
   connectors: [injected()],
   transports: {
-    [base.id]: http('https://mainnet.base.org'),
+    [base.id]: fallback([
+      http('https://mainnet.base.org'),
+      http('https://base-rpc.publicnode.com'),
+      http('https://1rpc.io/base'),
+      http('https://base.llamarpc.com'),
+    ]),
   },
   ssr: true,
 });

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
-import { createPublicClient, formatUnits, getAddress, http, isAddress, type Address } from 'viem';
+import { basename, resolve } from 'node:path';
+import { createPublicClient, fallback, formatUnits, getAddress, http, isAddress, type Address } from 'viem';
 import { base } from 'viem/chains';
 import {
   ADDRESSES,
@@ -16,18 +16,45 @@ import {
   USDC_RESERVE_ID,
 } from './contracts';
 
-const ROOT_DIR = resolve(process.cwd(), '..');
+function resolveRootDir(): string {
+  if (process.env.APP_ROOT_DIR && existsSync(resolve(process.env.APP_ROOT_DIR, 'data', 'coinbase-catalog-all.json'))) {
+    return process.env.APP_ROOT_DIR;
+  }
+  const cwd = process.cwd();
+  const candidates = [
+    cwd,
+    resolve(cwd, '..'),
+    resolve(cwd, 'web', '..'),
+    'd:\\BaseStock',
+  ];
+  for (const cand of candidates) {
+    if (existsSync(resolve(cand, 'data', 'coinbase-catalog-all.json'))) {
+      return cand;
+    }
+  }
+  if (existsSync(resolve(cwd, 'data'))) return cwd;
+  if (existsSync(resolve(cwd, '..', 'data'))) return resolve(cwd, '..');
+  return cwd;
+}
+
+const ROOT_DIR = resolveRootDir();
 const CACHE_DIR = resolve(ROOT_DIR, '.cache');
 const DATA_DIR = resolve(ROOT_DIR, 'data');
 
 function resolveRpcUrl(): string {
   if (process.env.BASE_RPC_URL) return process.env.BASE_RPC_URL.trim();
-  const envPath = resolve(ROOT_DIR, '.env');
-  if (existsSync(envPath)) {
-    const raw = readFileSync(envPath, 'utf8');
-    for (const line of raw.split(/\r?\n/)) {
-      const m = line.match(/^\s*BASE_RPC_URL\s*=\s*(.+)\s*$/);
-      if (m?.[1]) return m[1].trim().replace(/^['"]|['"]$/g, '');
+  const envCandidates = [
+    resolve(ROOT_DIR, '.env'),
+    resolve(process.cwd(), '.env'),
+    resolve(process.cwd(), '..', '.env'),
+  ];
+  for (const envPath of envCandidates) {
+    if (existsSync(envPath)) {
+      const raw = readFileSync(envPath, 'utf8');
+      for (const line of raw.split(/\r?\n/)) {
+        const m = line.match(/^\s*BASE_RPC_URL\s*=\s*(.+)\s*$/);
+        if (m?.[1]) return m[1].trim().replace(/^['"]|['"]$/g, '');
+      }
     }
   }
   return 'https://mainnet.base.org';
@@ -40,14 +67,20 @@ export function resolveShadowGuardAddress(): Address | null {
     ''
   ).trim();
   if (envVal && isAddress(envVal)) return getAddress(envVal);
-  const envPath = resolve(ROOT_DIR, '.env');
-  if (existsSync(envPath)) {
-    const raw = readFileSync(envPath, 'utf8');
-    for (const line of raw.split(/\r?\n/)) {
-      const m = line.match(/^\s*(?:NEXT_PUBLIC_)?SHADOW_GUARD_ADDRESS\s*=\s*(.+)\s*$/);
-      if (m?.[1]) {
-        const cleaned = m[1].trim().replace(/^['"]|['"]$/g, '');
-        if (cleaned && isAddress(cleaned)) return getAddress(cleaned);
+  const envCandidates = [
+    resolve(ROOT_DIR, '.env'),
+    resolve(process.cwd(), '.env'),
+    resolve(process.cwd(), '..', '.env'),
+  ];
+  for (const envPath of envCandidates) {
+    if (existsSync(envPath)) {
+      const raw = readFileSync(envPath, 'utf8');
+      for (const line of raw.split(/\r?\n/)) {
+        const m = line.match(/^\s*(?:NEXT_PUBLIC_)?SHADOW_GUARD_ADDRESS\s*=\s*(.+)\s*$/);
+        if (m?.[1]) {
+          const cleaned = m[1].trim().replace(/^['"]|['"]$/g, '');
+          if (cleaned && isAddress(cleaned)) return getAddress(cleaned);
+        }
       }
     }
   }
@@ -55,19 +88,50 @@ export function resolveShadowGuardAddress(): Address | null {
 }
 
 export function getServerPublicClient() {
+  const primary = resolveRpcUrl();
+  const endpoints = Array.from(
+    new Set([
+      primary,
+      'https://mainnet.base.org',
+      'https://base-rpc.publicnode.com',
+      'https://1rpc.io/base',
+      'https://base.llamarpc.com',
+    ])
+  );
   return createPublicClient({
     chain: base,
-    transport: http(resolveRpcUrl(), { retryCount: 2, timeout: 12_000 }),
+    transport: fallback(
+      endpoints.map((url) => http(url, { retryCount: 1, timeout: 5_000 })),
+      { rank: false }
+    ),
   });
 }
 
 async function readJsonSafe<T>(filePath: string): Promise<T | null> {
-  try {
-    const raw = await readFile(filePath, 'utf8');
-    return JSON.parse(raw) as T;
-  } catch {
-    return null;
+  const baseFile = basename(filePath);
+  const tryPaths = [
+    filePath,
+    resolve(DATA_DIR, baseFile),
+    resolve(CACHE_DIR, baseFile),
+    resolve(ROOT_DIR, 'data', baseFile),
+    resolve(ROOT_DIR, '.cache', baseFile),
+    resolve(process.cwd(), 'data', baseFile),
+    resolve(process.cwd(), '.cache', baseFile),
+    resolve(process.cwd(), '..', 'data', baseFile),
+    resolve(process.cwd(), '..', '.cache', baseFile),
+  ];
+
+  for (const p of tryPaths) {
+    try {
+      if (existsSync(p)) {
+        const raw = await readFile(p, 'utf8');
+        return JSON.parse(raw) as T;
+      }
+    } catch {
+      // try next candidate
+    }
   }
+  return null;
 }
 
 export interface BaseTokenizedStock {
@@ -388,18 +452,22 @@ export async function getRadarData(): Promise<RadarPayload> {
       const reserves = await Promise.all(reservePromises);
 
       const telemetry =
-        cached?.borrowerTelemetryAnonymized ||
-        gate1?.borrowerTelemetryAnonymized || {
-          activeBorrowers: 0,
-          singleUsdcBorrowCount: 0,
-          multiBorrowCount: 0,
-          giverAuthorizedActiveCount: 0,
-          totalUsdcDebt: 0,
-          minHf: null,
-          medianHf: null,
-          maxHf: null,
-          hfHistogram: { lt_1_05: 0, b_1_05_1_15: 0, b_1_15_1_30: 0, b_1_30_1_50: 0, gt_1_50: 0 },
-        };
+        cached?.borrowerTelemetryAnonymized && cached.borrowerTelemetryAnonymized.activeBorrowers > 0
+          ? cached.borrowerTelemetryAnonymized
+          : gate1?.borrowerTelemetryAnonymized && gate1.borrowerTelemetryAnonymized.activeBorrowers > 0
+          ? gate1.borrowerTelemetryAnonymized
+          : cached?.borrowerTelemetryAnonymized ||
+            gate1?.borrowerTelemetryAnonymized || {
+              activeBorrowers: 0,
+              singleUsdcBorrowCount: 0,
+              multiBorrowCount: 0,
+              giverAuthorizedActiveCount: 0,
+              totalUsdcDebt: 0,
+              minHf: null,
+              medianHf: null,
+              maxHf: null,
+              hfHistogram: { lt_1_05: 0, b_1_05_1_15: 0, b_1_15_1_30: 0, b_1_30_1_50: 0, gt_1_50: 0 },
+            };
 
       const stocks = buildAllBaseStocks(reserves);
       const catalogTelemetry: RadarPayload['catalogSyncTelemetry'] = {

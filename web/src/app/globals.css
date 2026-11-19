@@ -14,15 +14,15 @@
   color-scheme: light;
 
   /* Core Base-inspired backgrounds */
-  --bg:            #F8FAFC;
+  --bg:            #F5F7FB;
   --bg-subtle:     #FFFFFF;
   --surface:       #FFFFFF;
   --surface-hover: #F8FAFC;
-  --elevated:      #F8FAFC;
+  --elevated:      #F5F7FB;
 
-  /* Borders: crisp 1px Base standard */
-  --border:        #D9E0E8;
-  --border-strong: #CBD5E1;
+  /* Borders: crisp Base standard */
+  --border:        #E2E8F0;
+  --border-strong: #BCC7D6;
   --border-blue:   rgba(0, 0, 255, 0.35);
 
   /* Primary Base Blue */

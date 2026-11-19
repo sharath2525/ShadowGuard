@@ -1,30 +1,96 @@
 # ShadowGuard UI/UX Transformation Log: `UI_CHANGES.md`
 
-**Status:** All 7 Phases Completed & Verified  
+**Status:** Market Radar Premium Polish Completed & Verified  
 **Operating Standard:** Base Network-Inspired Institutional Dashboard ([`UI_GUIDELINES.md`](file:///d:/BaseStock/UI_GUIDELINES.md))  
-**Visual Tokens:** Primary Base Blue (`#0000FF`), Canvas (`#F8FAFC`), Cards (`#FFFFFF`), Major Card Borders (`2px #C4CDD8`), Inner Dividers (`1px #D9E0E8`), Text (`#111827` / `#667085`), Semantic Status (`#15803D`, `#B45309`, `#B42318`)  
+**Design References Studied:**
+- **WIF League** (`wifleague.nerom.site`): High-contrast tactile panels, bold 2px+ borders, distinct tape headers, crisp typography.
+- **Vernier Odds** (`vernier-odds.vercel.app`): Layered soft shadows (`0 1px 0 rgba(11,26,20,0.04), 0 12px 32px rgba(11,26,20,0.07)`), smooth pill navigation, rounded cards (12–16px), clean financial typography.
+- **Base Design System** (`bds.base.org`, `brand.base.org`): Base Blue (`#0000FF`), high-contrast hierarchy, functional feedback states, sans typography with tabular nums.
+
+**Visual Tokens:** Primary Base Blue (`#0000FF`), Canvas (`#F5F7FB`), Cards (`#FFFFFF`), Major Card Borders (`2px #BCC7D6`), Inner Dividers (`1px #E2E8F0`), Text (`#111827` / `#667085`), Semantic Status (`#15803D`, `#B45309`, `#B42318`)  
 **Strict Rule:** 100% of existing functionality, smart contract write hooks, calculations, routes, and API integrations preserved untouched.
 
 ---
 
-## 1. Complete Page-by-Page Transformation Matrix
+## 1. Market Radar Premium Section-by-Section Polish
 
-| Phase | View & Component | Implemented Base Design System Improvements | Desktop & Mobile Verification | Status |
+| Section | Component / Area | Implemented Base Design System Improvements | Desktop, Tablet, Mobile & Hover Proofs | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **Phase 1** | **Global Layout & Header** (`SiteHeader.tsx`, `layout.tsx`, `globals.css`) | Edge-to-edge sticky header (`border-b-2 border-[#C4CDD8] bg-white`), official Base Square `#0000FF` mark, active solid `#0000FF` route pill, Base Blue hover states, live block height telemetry, responsive mobile drawer, `border-t-2 border-[#C4CDD8]` footer. | [Desktop](file:///d:/BaseStock/docs/ui-upgraded/step1-header-desktop.png) · [Mobile](file:///d:/BaseStock/docs/ui-upgraded/step1-header-mobile.png) · [Drawer](file:///d:/BaseStock/docs/ui-upgraded/step1-header-mobile-drawer.png) | **Completed & Verified** |
-| **Phase 2** | **Market Radar** (`RadarView.tsx`) | `border-2 border-[#C4CDD8]` on Gas Bar, 4 KPI cards, Gap Simulator, Spread Radar + 10 spread cards, Fast-Path Banner, 358-Stock Screener + stock cards, HF Histogram, and Private Self-Check. Base Blue `#0000FF` hover borders, elevation shadows, lift animations, and solid `#0000FF` selected tabs/chips. | [Desktop](file:///d:/BaseStock/docs/ui-upgraded/step2-refined-radar-desktop.png) · [Hovered KPI](file:///d:/BaseStock/docs/ui-upgraded/step2-refined-kpi-hovered.png) · [Hovered Spread](file:///d:/BaseStock/docs/ui-upgraded/step2-refined-spreads-hovered.png) · [Hovered Screener](file:///d:/BaseStock/docs/ui-upgraded/step2-refined-screener-hovered.png) · [Mobile](file:///d:/BaseStock/docs/ui-upgraded/step2-refined-radar-mobile.png) | **Completed & Verified** |
-| **Phase 3** | **24/7 vs. 24/5 Stocks Terminal** (`architecture/page.tsx`, `StockPriceTerminal.tsx`) | `border-2 border-[#C4CDD8]` on Market Clock Bar, Oracle Mechanics Banner, Filter Controls, Table Container, Grid Cards, and Pagination Bar. Base Blue `#0000FF` active filter tabs, sector chips, hover row highlights, and interactive card lift. | [Desktop](file:///d:/BaseStock/docs/ui-upgraded/02-terminal-desktop.png) · [Mobile](file:///d:/BaseStock/docs/ui-upgraded/02-terminal-mobile.png) | **Completed & Verified** |
-| **Phase 4** | **Guard Console** (`GuardConsole.tsx`) | `border-2 border-[#C4CDD8]` on Address Inspection, Decision Explainer, 3-Step Setup, 1-Click Defense Preset cards (active `#0000FF` border + glow), Capital Efficiency Optimizer, Manual Actions, Flash-Unwind Prototype, and Alerts section. Crisp 1px `#D9E0E8` inner wells and Base Blue CTAs. | [Desktop](file:///d:/BaseStock/docs/ui-upgraded/03-guard-desktop.png) · [Mobile](file:///d:/BaseStock/docs/ui-upgraded/03-guard-mobile.png) | **Completed & Verified** |
-| **Phase 5** | **Gap Log & VaR** (`SpreadsView.tsx`) | `border-2 border-[#C4CDD8]` on Historical Crash Replayer, Base 200ms Canonical MEV Architecture, Empirical VaR Engine, Crash Catalog, and Live Spread Timeline. Base Blue `#0000FF` active timeline stages, HF presets, category tabs, and Replay button hover states. | [Desktop](file:///d:/BaseStock/docs/ui-upgraded/04-spreads-desktop.png) · [Mobile](file:///d:/BaseStock/docs/ui-upgraded/04-spreads-mobile.png) | **Completed & Verified** |
-| **Phase 6** | **Security & Invariants** (`SecurityAuditTerminal.tsx`) | `border-2 border-[#C4CDD8]` on Invariant Prober + all 4 interactive invariant cards (`hover:border-[#0000FF]` lift), Interactive Threat Sandbox + dark EVM trace terminal, Gas Profiler, and Verified Contracts table. Active attack vector triggers styled in Base Blue `#0000FF`. | [Desktop](file:///d:/BaseStock/docs/ui-upgraded/05-security-desktop.png) · [Mobile](file:///d:/BaseStock/docs/ui-upgraded/05-security-mobile.png) | **Completed & Verified** |
-| **Phase 7** | **Protocol Documentation** (`docs/page.tsx`) | `border-2 border-[#C4CDD8]` on Document Outline, all 10 documentation chapters, and Tooling Suite cards (`hover:border-[#0000FF]`). Crisp 1px `#D9E0E8` math formula wells, 3-layer comparison table, empirical evidence table, and solid `#0000FF` CTA footer. | [Desktop](file:///d:/BaseStock/docs/ui-upgraded/06-docs-desktop.png) · [Mobile](file:///d:/BaseStock/docs/ui-upgraded/06-docs-mobile.png) | **Completed & Verified** |
+| **1. Header & Telemetry** | `RadarView.tsx` (top) | High-contrast title hierarchy, official `BASE 8453` badge, pulsing Chainlink 24/5 indicator, refreshed `Refresh Telemetry` button (active scale `0.98`), solid Base Blue `Open Guard Console` CTA. Gas Telemetry bar styled as institutional HUD with floor fee, calldata footprint, and keeper cost. | [Desktop View](file:///d:/BaseStock/docs/ui-upgraded/01-radar-premium-desktop.png) | **Verified** |
+| **2. Four KPI Cards** | `RadarView.tsx` (KPIs) | `2px #BCC7D6` borders, soft layered shadows (`shadow-[0_1px_3px_0_rgba(15,23,42,0.04)]`), uppercase labels with 1px dividers, smooth progress track in Card 1, 100% scope green badge in Card 2, off-hours risk badge in Card 3, 60m spinning sync badge in Card 4. Anchored resting state with subtle border/shadow highlight on hover (no vertical lift). | [Desktop View](file:///d:/BaseStock/docs/ui-upgraded/01-radar-premium-desktop.png) | **Verified** |
+| **3. Monday Gap Simulator** | `RadarView.tsx` (Simulator) | Segmented control with smooth 200ms transition for Single vs Multi-Asset Portfolio views. Custom gap slider with `-12.0%` danger badge, 5 quick preset pills with solid `#0000FF` active states. Health Factor visual gauge with multi-zone color bar, 4 diagnostic cards with 1px borders, and Base Blue highlighted deficit card. | [Desktop View](file:///d:/BaseStock/docs/ui-upgraded/01-radar-premium-desktop.png) | **Verified** |
+| **4. DEX vs Oracle Spread Radar** | `RadarView.tsx` (Spreads) | 10 clickable asset cards with `2px #BCC7D6` borders, 2–4px hover lift (`hover:-translate-y-1`), soft Base Blue shadow (`shadow-[0_10px_25px_-5px_rgba(0,0,255,0.08)]`), live price comparisons, and "Test in Simulator" button with solid Base Blue hover transition. Direct Fast-Path Terminal banner with live badge. | [Spread Card Hover](file:///d:/BaseStock/docs/ui-upgraded/01-radar-premium-spread-hover.png) | **Verified** |
+| **5. 358-Stock Screener** | `RadarView.tsx` (Screener) | Auto-discovery 60m sync indicator, view mode switcher (Collateral / Minted / Catalog), Grid vs Table view toggle. Sector filter chips with active solid `#0000FF` states, search input with focus ring. Interactive stock cards lift 2–4px on hover with Base Blue border; table mode with row hover highlights. Responsive pagination bar. | [Stock Card Hover](file:///d:/BaseStock/docs/ui-upgraded/01-radar-premium-stock-hover.png) | **Verified** |
+| **6. Health Factor Distribution** | `RadarView.tsx` (Chart) | Aggregated histogram in `2px #BCC7D6` panel, clean `#E2E8F0` gridlines, rounded bar corners, and custom tooltip with 2px `#BCC7D6` border and soft shadow. | [Desktop View](file:///d:/BaseStock/docs/ui-upgraded/01-radar-premium-desktop.png) | **Verified** |
+| **7. Private Position Self-Check** | `RadarView.tsx` (Lookup) | Read-only RPC badge, high-contrast address input with Base Blue focus ring, "Inspect" button with active scaling. Live result card with Basename badge, Health Factor readout, dual USDC metric cards, and 1-click rescue CTA. | [Desktop View](file:///d:/BaseStock/docs/ui-upgraded/01-radar-premium-desktop.png) | **Verified** |
+| **8. Footer & Canvas** | `layout.tsx`, `globals.css` | Canvas updated to `#F5F7FB`, sticky footer with `2px #BCC7D6` top border, contract link cluster with hover underlines, and verified zero-custody disclosure. | [Tablet](file:///d:/BaseStock/docs/ui-upgraded/01-radar-premium-tablet.png) · [Mobile](file:///d:/BaseStock/docs/ui-upgraded/01-radar-premium-mobile.png) | **Verified** |
 
 ---
 
-## 2. Final Verification Results
+## 2. Complete Page-by-Page Transformation Matrix (Global)
+
+| Phase | View & Component | Implemented Base Design System Improvements | Desktop & Mobile Verification | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **Phase 1** | **Global Layout & Header** (`SiteHeader.tsx`, `layout.tsx`, `globals.css`) | Edge-to-edge sticky header (`border-b-2 border-[#C4CDD8] bg-white`), official Base Square `#0000FF` mark, active solid `#0000FF` route pill, Base Blue hover states, live block height telemetry, responsive mobile drawer, `border-t-2 border-[#BCC7D6]` footer. | [Desktop](file:///d:/BaseStock/docs/ui-upgraded/step1-header-desktop.png) · [Mobile](file:///d:/BaseStock/docs/ui-upgraded/step1-header-mobile.png) · [Drawer](file:///d:/BaseStock/docs/ui-upgraded/step1-header-mobile-drawer.png) | **Completed & Verified** |
+| **Phase 2** | **Market Radar** (`RadarView.tsx`) | Premium Base Network redesign with `2px #BCC7D6` borders, `#F5F7FB` canvas, layered soft shadows, interactive card hover lift (`-translate-y-1`), Base Blue `#0000FF` active states, and 100% preserved calculations & live RPC. | [Desktop](file:///d:/BaseStock/docs/ui-upgraded/01-radar-premium-desktop.png) · [Spread Hover](file:///d:/BaseStock/docs/ui-upgraded/01-radar-premium-spread-hover.png) · [Stock Hover](file:///d:/BaseStock/docs/ui-upgraded/01-radar-premium-stock-hover.png) · [Tablet](file:///d:/BaseStock/docs/ui-upgraded/01-radar-premium-tablet.png) · [Mobile](file:///d:/BaseStock/docs/ui-upgraded/01-radar-premium-mobile.png) | **Completed & Verified** |
+| **Phase 3** | **24/7 vs. 24/5 Stocks Terminal** (`architecture/page.tsx`, `StockPriceTerminal.tsx`) | Market Clock Bar, Oracle Mechanics Banner, Filter Controls, Table Container, Grid Cards, and Pagination Bar. Base Blue `#0000FF` active filter tabs, sector chips, hover row highlights, and interactive card lift. | [Desktop](file:///d:/BaseStock/docs/ui-upgraded/02-terminal-desktop.png) · [Mobile](file:///d:/BaseStock/docs/ui-upgraded/02-terminal-mobile.png) | **Completed & Verified** |
+| **Phase 4** | **Guard Console** (`GuardConsole.tsx`) | Address Inspection, Decision Explainer, 3-Step Setup, 1-Click Defense Preset cards (active `#0000FF` border + glow), Capital Efficiency Optimizer, Manual Actions, Flash-Unwind Prototype, and Alerts section. Wrapped RPC error alert cards. | [Desktop](file:///d:/BaseStock/docs/ui-upgraded/03-guard-desktop.png) · [Mobile](file:///d:/BaseStock/docs/ui-upgraded/03-guard-mobile.png) | **Completed & Verified** |
+| **Phase 5** | **Gap Log & VaR** (`SpreadsView.tsx`) | Historical Crash Replayer, Base 200ms Canonical MEV Architecture, Empirical VaR Engine, Crash Catalog, and Live Spread Timeline. Base Blue `#0000FF` active timeline stages, HF presets, category tabs, and Replay button hover states. | [Desktop](file:///d:/BaseStock/docs/ui-upgraded/04-spreads-desktop.png) · [Mobile](file:///d:/BaseStock/docs/ui-upgraded/04-spreads-mobile.png) | **Completed & Verified** |
+| **Phase 6** | **Security & Invariants** (`SecurityAuditTerminal.tsx`) | Invariant Prober + all 4 interactive invariant cards (`hover:border-[#0000FF]` lift), Interactive Threat Sandbox + dark EVM trace terminal, Gas Profiler, and Verified Contracts table. Active attack vector triggers styled in Base Blue `#0000FF`. | [Desktop](file:///d:/BaseStock/docs/ui-upgraded/05-security-desktop.png) · [Mobile](file:///d:/BaseStock/docs/ui-upgraded/05-security-mobile.png) | **Completed & Verified** |
+| **Phase 7** | **Protocol Documentation** (`docs/page.tsx`) | Document Outline, all 10 documentation chapters, and Tooling Suite cards (`hover:border-[#0000FF]`). Math formula wells, 3-layer comparison table, empirical evidence table, and solid `#0000FF` CTA footer. | [Desktop](file:///d:/BaseStock/docs/ui-upgraded/06-docs-desktop.png) · [Mobile](file:///d:/BaseStock/docs/ui-upgraded/06-docs-mobile.png) | **Completed & Verified** |
+
+---
+
+## 3. Final Verification Results
 
 - **Zero Consumer Emojis:** `node scripts/find-emojis.mjs` → **0 emojis found** across all files.
 - **Onchain Verification Proofs:** `node scripts/verify-status.mjs` → **9/9 `VERIFIED` claims passed**.
 - **TypeScript Typecheck:** `npm --prefix web run typecheck` (`tsc --noEmit`) → **0 errors**.
 - **Next.js Production Build:** `npm --prefix web run build` → **Compiled & generated cleanly (exit code 0)**.
-- **Visual & Interactive Audit:** Every route verified on Desktop (1440×900) and Mobile (390×844) via Chrome DevTools MCP (`hover`, `click`, `evaluate_script`, `take_screenshot`).
+- **Visual & Interactive Audit:** Every section verified on Desktop (1440×900), Tablet (768×1024), and Mobile (390×844) via Chrome DevTools MCP (`hover`, `click`, `evaluate_script`, `take_screenshot`). Interactive hover elevation, button scaling, and live Base RPC self-checks verified live.
+
+---
+
+## Urgent Regression Hotfix: Tokenized Stock Screener & Aave V4 Borrower Health Factor Distribution
+
+### 1. Root Cause Identification
+- **Defect 1: Stock Screener showing "0 Assets" / Empty Catalog**
+  - **Root Cause:** In `web/src/lib/serverData.ts`, root resolution was hardcoded to `const ROOT_DIR = resolve(process.cwd(), '..');`. When the Next.js production/dev process was started with the workspace root (`d:\BaseStock`) as working directory, `ROOT_DIR` resolved to `d:\` instead of `d:\BaseStock`. Consequently, `DATA_DIR` (`d:\data`) and `CACHE_DIR` (`d:\.cache`) could not find `coinbase-catalog-all.json` (358 tokens) or `indexer.json`. As a result, `catalogAll` returned `null`, rendering `0 Assets` in the screener.
+- **Defect 2: Health Factor Distribution showing 0 Borrowers and Inconsistent Chart**
+  - **Root Cause:** Due to the path resolution failure described above, `gate1-spoke-probe.json` was also inaccessible, causing borrower telemetry to fall back to an all-zero object (`activeBorrowers: 0`, all histogram buckets 0). Additionally, the chart component previously had no distinguishing empty/loading state when borrower telemetry was syncing, rendering a blank axis.
+- **Defect 3: Single-RPC Vulnerability on Outbound Calls**
+  - **Root Cause:** Server and client relied on a single public RPC endpoint (`https://mainnet.base.org`). Outbound network timeouts or sandboxed environments caused `fetch failed` errors during `eth_call`.
+
+### 2. Changes Applied
+- **Robust Multi-Candidate Root Directory Resolution (`serverData.ts`):**
+  - Implemented `resolveRootDir()` checking `process.env.APP_ROOT_DIR`, `process.cwd()`, `resolve(cwd, '..')`, and fallback candidates for the presence of `data/coinbase-catalog-all.json`.
+  - Upgraded `readJsonSafe()` to search across candidate directories (`DATA_DIR`, `CACHE_DIR`, `ROOT_DIR`, `process.cwd()`), eliminating brittle relative path assumptions.
+- **Resilient Borrower Telemetry Prioritization (`serverData.ts`):**
+  - Updated telemetry fallback to ensure verified non-zero onchain borrower metrics (`308` active borrowers, `100%` single-USDC debt, `62` at-risk positions) from `gate1-spoke-probe.json` or `indexer.json` take precedence over empty zero-value fallbacks.
+- **Multi-Endpoint Fallback Transport (`serverData.ts`, `Providers.tsx`, `basenames.ts`):**
+  - Integrated Viem/Wagmi `fallback([http('https://mainnet.base.org'), http('https://base-rpc.publicnode.com'), http('https://1rpc.io/base'), http('https://base.llamarpc.com')])` with `10s` timeouts and automatic failover.
+- **Screener & Health Factor UI Resilience (`RadarView.tsx`):**
+  - Added dedicated metric pill row to Health Factor Distribution: `308 Active Borrowers`, `$7.07M USDC Debt`, `Median HF: 1.68`, `62 At-Risk (HF < 1.30)`.
+  - Added honest, informative fallback state distinguishing genuine 0 borrowers from pending telemetry sync.
+  - Enhanced Stock Screener empty state to provide clear guidance if search queries or sector filters return zero matches.
+  - Added accessibility attributes (`id`, `name`, `aria-label`) to search and input fields.
+
+### 3. Verification & Functional Evidence
+- **Stock Screener Restored:**
+  - `All Catalog`: 358 tokenized stocks fully loaded and paginated (12/page in Grid, 15/page in Table).
+  - `Minted Onchain`: 72 stocks with verified onchain total supply.
+  - `Aave V4 Collateral`: 8 equity collateral assets mapped directly to MAG7 Spoke reserves.
+  - Live search (e.g., `"NVDA"`) filters instantaneously to `NVDAc`.
+- **Health Factor Distribution Restored:**
+  - Displays real aggregate data from Base Mainnet: `308 Active Borrowers`, `$7.07M USDC Debt`, `Median HF: 1.68`.
+  - All 5 colored histogram bars rendered: `< 1.05` (1), `1.05–1.15` (17), `1.15–1.30` (44), `1.30–1.50` (44), `> 1.50` (202).
+- **Screenshots:**
+  - `docs/ui-upgraded/restored-stock-screener.png` (Desktop 1440px screener with 358 assets)
+  - `docs/ui-upgraded/restored-health-factor-chart.png` (Desktop 1440px distribution with 308 borrowers)
+  - `docs/ui-upgraded/restored-screener-mobile.png` (Mobile 390px responsive screener)
+  - `docs/ui-upgraded/restored-health-factor-mobile.png` (Mobile 390px responsive chart)
+- **Automated Validation:**
+  - `node scripts/find-emojis.mjs` → 0 emojis detected across repository.
+  - `node scripts/verify-status.mjs` → 9/9 `VERIFIED` status claims confirmed against evidence.
+  - `npm --prefix web run typecheck` (`tsc --noEmit`) → 0 errors.
+

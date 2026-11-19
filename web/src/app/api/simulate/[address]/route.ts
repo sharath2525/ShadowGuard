@@ -38,8 +38,12 @@ export async function GET(
       { headers: { 'Cache-Control': 'no-store' } }
     );
   } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Simulation failed';
-    const status = msg.includes('Invalid') ? 400 : 500;
-    return NextResponse.json({ error: msg }, { status });
+    const raw = err instanceof Error ? err.message : 'Simulation failed';
+    const status = raw.includes('Invalid') ? 400 : 500;
+    let error = raw;
+    if (raw.includes('fetch failed') || raw.includes('ENOTFOUND')) {
+      error = 'Base Mainnet RPC connection failed. Please ensure internet access is available or try again.';
+    }
+    return NextResponse.json({ error }, { status });
   }
 }

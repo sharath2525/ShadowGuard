@@ -433,7 +433,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="rounded-md border border-[#C4CDD8] bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0000FF]">
+            <span className="rounded-md border border-[#BCC7D6] bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0000FF]">
               BASE 8453
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-md border border-[#15803D]/30 bg-[#15803D]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#15803D]">
@@ -455,7 +455,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
             type="button"
             onClick={() => void fetchLatest()}
             disabled={refreshing}
-            className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#C4CDD8] bg-white px-3.5 py-2 text-xs font-semibold text-[#111827] transition-all duration-150 hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04] hover:shadow-xs active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] focus-visible:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none"
+            className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#BCC7D6] bg-white px-3.5 py-2 text-xs font-semibold text-[#111827] transition-all duration-200 ease-out hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04] hover:shadow-[0_2px_8px_rgba(0,0,255,0.08)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] focus-visible:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none"
             title="Fetch latest onchain reserve data"
           >
             <RefreshCw size={13} className={refreshing ? 'animate-spin' : ''} />
@@ -464,7 +464,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
 
           <Link
             href="/guard"
-            className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#0000FF] bg-[#0000FF] px-4 py-2 text-xs font-semibold text-white transition-all duration-150 hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_12px_rgba(0,0,255,0.22)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#0000FF] bg-[#0000FF] px-4 py-2 text-xs font-semibold text-white transition-all duration-200 ease-out hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_16px_rgba(0,0,255,0.24)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] focus-visible:ring-offset-2"
           >
             <Shield size={14} />
             <span>Open Guard Console</span>
@@ -479,7 +479,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
       ) : null}
 
       {/* ── Base Gas & Keeper Telemetry Bar ───────────────────────────────── */}
-      <section aria-label="Base network gas and execution economics" className="rounded-xl border-2 border-[#C4CDD8] bg-white p-4 shadow-xs">
+      <section aria-label="Base network gas and execution economics" className="rounded-xl border-2 border-[#BCC7D6] bg-white p-4 shadow-[0_1px_3px_0_rgba(15,23,42,0.04)]">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5 flex-wrap">
             <span className="inline-flex items-center gap-1.5 rounded-md border border-[#0000FF]/30 bg-[#0000FF]/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#0000FF]">
@@ -520,14 +520,14 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
         {/* KPI 1 */}
         <div
           id="kpi-card-1"
-          className="group rounded-xl border-2 border-[#C4CDD8] bg-white p-5 shadow-xs flex flex-col justify-between transition-all duration-150 hover:border-[#0000FF] hover:shadow-[0_6px_16px_rgba(0,0,255,0.08)] hover:-translate-y-0.5 cursor-default"
+          className="group rounded-xl border-2 border-[#BCC7D6] bg-white p-5 shadow-[0_1px_3px_0_rgba(15,23,42,0.04)] flex flex-col justify-between transition-all duration-200 ease-out hover:border-[#0000FF] hover:shadow-[0_8px_20px_-4px_rgba(0,0,255,0.08),0_4px_12px_-2px_rgba(0,0,0,0.03)] cursor-default"
         >
           <div>
-            <div className="flex items-center justify-between pb-2.5 border-b border-[#D9E0E8]">
+            <div className="flex items-center justify-between pb-2.5 border-b border-[#E2E8F0]">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[#667085] group-hover:text-[#0000FF] transition-colors">
                 Aave V4 USDC Supplied / Debt
               </span>
-              <span className="rounded-md border border-[#D9E0E8] bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-mono font-semibold text-[#667085]">
+              <span className="rounded-md border border-[#E2E8F0] bg-[#F5F7FB] px-2 py-0.5 text-[10px] font-mono font-semibold text-[#667085]">
                 Spoke Pool
               </span>
             </div>
@@ -537,7 +537,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
             </div>
           </div>
           <div className="mt-4 flex items-center gap-2">
-            <div className="h-1.5 flex-1 rounded-full bg-slate-100 overflow-hidden">
+            <div className="h-2 flex-1 rounded-full bg-[#E2E8F0]/70 p-0.5 overflow-hidden">
               <div className="h-full rounded-full bg-[#0000FF] transition-all duration-500" style={{ width: `${Math.min(utilizationNum, 100)}%` }} />
             </div>
             <span className="font-mono text-xs font-semibold text-[#0000FF] tabular-nums">{utilizationPct}% util</span>
@@ -547,10 +547,10 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
         {/* KPI 2 */}
         <div
           id="kpi-card-2"
-          className="group rounded-xl border-2 border-[#C4CDD8] bg-white p-5 shadow-xs flex flex-col justify-between transition-all duration-150 hover:border-[#0000FF] hover:shadow-[0_6px_16px_rgba(0,0,255,0.08)] hover:-translate-y-0.5 cursor-default"
+          className="group rounded-xl border-2 border-[#BCC7D6] bg-white p-5 shadow-[0_1px_3px_0_rgba(15,23,42,0.04)] flex flex-col justify-between transition-all duration-200 ease-out hover:border-[#0000FF] hover:shadow-[0_8px_20px_-4px_rgba(0,0,255,0.08),0_4px_12px_-2px_rgba(0,0,0,0.03)] cursor-default"
         >
           <div>
-            <div className="flex items-center justify-between pb-2.5 border-b border-[#D9E0E8]">
+            <div className="flex items-center justify-between pb-2.5 border-b border-[#E2E8F0]">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[#667085] group-hover:text-[#0000FF] transition-colors">
                 Active Single-USDC Borrowers
               </span>
@@ -565,7 +565,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
           </div>
           <div className="mt-4 flex items-center gap-2 text-xs text-[#667085] font-mono">
             <span>Median HF: <strong className="text-[#111827]">{data.borrowerTelemetryAnonymized.medianHf?.toFixed(2) ?? '—'}</strong></span>
-            <span className="text-[#D9E0E8]">·</span>
+            <span className="text-[#E2E8F0]">·</span>
             <span>Min: <strong className="text-[#B45309]">{data.borrowerTelemetryAnonymized.minHf?.toFixed(3) ?? '—'}</strong></span>
           </div>
         </div>
@@ -573,10 +573,10 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
         {/* KPI 3 */}
         <div
           id="kpi-card-3"
-          className="group rounded-xl border-2 border-[#C4CDD8] bg-white p-5 shadow-xs flex flex-col justify-between transition-all duration-150 hover:border-[#0000FF] hover:shadow-[0_6px_16px_rgba(0,0,255,0.08)] hover:-translate-y-0.5 cursor-default"
+          className="group rounded-xl border-2 border-[#BCC7D6] bg-white p-5 shadow-[0_1px_3px_0_rgba(15,23,42,0.04)] flex flex-col justify-between transition-all duration-200 ease-out hover:border-[#0000FF] hover:shadow-[0_8px_20px_-4px_rgba(0,0,255,0.08),0_4px_12px_-2px_rgba(0,0,0,0.03)] cursor-default"
         >
           <div>
-            <div className="flex items-center justify-between pb-2.5 border-b border-[#D9E0E8]">
+            <div className="flex items-center justify-between pb-2.5 border-b border-[#E2E8F0]">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[#667085] group-hover:text-[#0000FF] transition-colors">
                 Positions Under 1.30 HF
               </span>
@@ -597,10 +597,10 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
         {/* KPI 4 */}
         <div
           id="kpi-card-4"
-          className="group rounded-xl border-2 border-[#C4CDD8] bg-white p-5 shadow-xs flex flex-col justify-between transition-all duration-150 hover:border-[#0000FF] hover:shadow-[0_6px_16px_rgba(0,0,255,0.08)] hover:-translate-y-0.5 cursor-default"
+          className="group rounded-xl border-2 border-[#BCC7D6] bg-white p-5 shadow-[0_1px_3px_0_rgba(15,23,42,0.04)] flex flex-col justify-between transition-all duration-200 ease-out hover:border-[#0000FF] hover:shadow-[0_8px_20px_-4px_rgba(0,0,255,0.08),0_4px_12px_-2px_rgba(0,0,0,0.03)] cursor-default"
         >
           <div>
-            <div className="flex items-center justify-between pb-2.5 border-b border-[#D9E0E8]">
+            <div className="flex items-center justify-between pb-2.5 border-b border-[#E2E8F0]">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[#667085] group-hover:text-[#0000FF] transition-colors">
                 Base Tokenized Universe
               </span>
@@ -624,9 +624,9 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
       {/* ── Interactive Monday Open Gap & Liquidation Simulator ──────────── */}
       <section
         aria-labelledby="sim-heading"
-        className="rounded-xl border-2 border-[#C4CDD8] bg-white p-6 shadow-xs"
+        className="rounded-xl border-2 border-[#BCC7D6] bg-white p-6 shadow-[0_1px_3px_0_rgba(15,23,42,0.04)]"
       >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[#D9E0E8] pb-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[#E2E8F0] pb-4">
           <div className="flex items-center gap-2.5">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#0000FF]/10 text-[#0000FF]">
               <Sliders size={18} />
@@ -642,11 +642,11 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
           </div>
 
           {/* Mode Switcher: Single Asset vs Multi-Asset Portfolio */}
-          <div className="inline-flex p-1 rounded-lg bg-[#F8FAFC] border border-[#C4CDD8]">
+          <div className="inline-flex p-1 rounded-lg bg-[#F5F7FB] border border-[#BCC7D6]">
             <button
               type="button"
               onClick={() => setSimMode('single')}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
+              className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
                 simMode === 'single'
                   ? 'bg-[#0000FF] text-white shadow-xs'
                   : 'text-[#667085] hover:text-[#0000FF] hover:bg-white'
@@ -657,7 +657,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
             <button
               type="button"
               onClick={() => setSimMode('portfolio')}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
+              className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
                 simMode === 'portfolio'
                   ? 'bg-[#0000FF] text-white shadow-xs'
                   : 'text-[#667085] hover:text-[#0000FF] hover:bg-white'
@@ -672,7 +672,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
         /* Simulator Grid (Single Asset) */
         <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Controls Column (5 cols) */}
-          <div className="flex flex-col gap-4 rounded-lg bg-[#F8FAFC] p-5 border border-[#D9E0E8] lg:col-span-5">
+          <div className="flex flex-col gap-4 rounded-xl bg-[#F5F7FB] p-5 border border-[#BCC7D6]/80 lg:col-span-5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[#667085]">Position Parameters</span>
               {connectedAddress && (
@@ -700,7 +700,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                 id="sim-stock-select"
                 value={simStock}
                 onChange={(e) => setSimStock(e.target.value)}
-                className="w-full rounded-lg border border-[#C4CDD8] bg-white px-3 py-2 font-mono text-xs font-semibold text-[#111827] transition-all duration-150 hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
+                className="w-full rounded-lg border border-[#BCC7D6] bg-white px-3 py-2 font-mono text-xs font-semibold text-[#111827] transition-all duration-200 hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
               >
                 <optgroup label="Aave V4 MAG7_SPOKE Reserves">
                   {data.reserves
@@ -737,7 +737,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                   step="1"
                   value={simCollateralShares}
                   onChange={(e) => setSimCollateralShares(Math.max(0.1, Number(e.target.value)))}
-                  className="w-full rounded-lg border border-[#C4CDD8] bg-white px-3 py-2 font-mono text-xs text-[#111827] transition-all duration-150 hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
+                  className="w-full rounded-lg border border-[#BCC7D6] bg-white px-3 py-2 font-mono text-xs text-[#111827] transition-all duration-200 hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
                 />
                 <span className="mt-1 block font-mono text-[11px] text-[#667085] tabular-nums">
                   ≈ {formatUsd(simCollateralShares * activeSimStockInfo.priceUsd)}
@@ -755,7 +755,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                   step="100"
                   value={simUsdcDebt}
                   onChange={(e) => setSimUsdcDebt(Math.max(1, Number(e.target.value)))}
-                  className="w-full rounded-lg border border-[#C4CDD8] bg-white px-3 py-2 font-mono text-xs text-[#111827] transition-all duration-150 hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
+                  className="w-full rounded-lg border border-[#BCC7D6] bg-white px-3 py-2 font-mono text-xs text-[#111827] transition-all duration-200 hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
                 />
                 <span className="mt-1 block text-[11px] text-[#667085]">
                   Current HF: <strong className="font-mono text-[#111827] tabular-nums">{simCalc.initialHf.toFixed(2)}</strong>
@@ -764,7 +764,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
             </div>
 
             {/* Gap Slider */}
-            <div className="mt-2 border-t border-[#D9E0E8] pt-3">
+            <div className="mt-2 border-t border-[#E2E8F0] pt-3">
               <div className="flex items-center justify-between">
                 <label htmlFor="sim-gap-slider" className="text-xs font-semibold text-[#111827]">
                   Simulate Monday Open Gap Drop
@@ -798,10 +798,10 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                     key={label}
                     type="button"
                     onClick={() => setSimGapPct(val)}
-                    className={`rounded-md px-2.5 py-1 text-[11px] transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
+                    className={`rounded-md px-2.5 py-1 text-[11px] transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
                       simGapPct === val
                         ? 'border-2 border-[#0000FF] bg-[#0000FF] text-white font-semibold shadow-[0_2px_8px_rgba(0,0,255,0.18)]'
-                        : 'border border-[#C4CDD8] bg-white font-medium text-[#667085] hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04]'
+                        : 'border border-[#BCC7D6] bg-white font-medium text-[#667085] hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04]'
                     }`}
                   >
                     {label}
@@ -812,7 +812,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
           </div>
 
           {/* Results Output Column (7 cols) */}
-          <div className="flex flex-col justify-between gap-5 rounded-lg border border-[#D9E0E8] bg-white p-5 lg:col-span-7">
+          <div className="flex flex-col justify-between gap-5 rounded-xl border border-[#BCC7D6]/80 bg-white p-5 lg:col-span-7">
             {/* Visual Health Gauge After Gap */}
             <div>
               <div className="flex items-center justify-between">
@@ -866,7 +866,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
 
             {/* Diagnostic Metrics Grid */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-3.5">
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F5F7FB] p-3.5">
                 <span className="block text-[11px] font-medium text-[#667085]">Liquidation Price</span>
                 <span className="mt-0.5 font-mono text-sm font-bold text-[#B42318] tabular-nums">
                   {formatUsd(simCalc.liquidationPrice)}
@@ -876,7 +876,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                 </span>
               </div>
 
-              <div className="rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-3.5">
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F5F7FB] p-3.5">
                 <span className="block text-[11px] font-medium text-[#667085]">Max Gap Tolerance</span>
                 <span className="mt-0.5 font-mono text-sm font-bold text-[#111827] tabular-nums">
                   -{simCalc.maxDropTolerancePct.toFixed(1)}%
@@ -886,7 +886,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                 </span>
               </div>
 
-              <div className="rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-3.5">
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F5F7FB] p-3.5">
                 <span className="block text-[11px] font-medium text-[#667085]">Simulated Price</span>
                 <span className="mt-0.5 font-mono text-sm font-bold text-[#111827] tabular-nums">
                   {formatUsd(simCalc.simulatedPrice)}
@@ -896,7 +896,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                 </span>
               </div>
 
-              <div className="rounded-lg border border-[#0000FF]/40 bg-[#0000FF]/[0.06] p-3.5">
+              <div className="rounded-xl border-2 border-[#0000FF]/40 bg-[#0000FF]/[0.06] p-3.5">
                 <span className="block text-[11px] font-semibold text-[#0000FF]">USDC Needed (1.35 HF)</span>
                 <span className="mt-0.5 font-mono text-sm font-bold text-[#0000FF] tabular-nums">
                   {formatUsd(simCalc.requiredRepayUsdc)}
@@ -908,13 +908,13 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
             </div>
 
             {/* Direct Action Link */}
-            <div className="flex flex-col gap-2.5 border-t border-[#D9E0E8] pt-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-2.5 border-t border-[#E2E8F0] pt-3.5 sm:flex-row sm:items-center sm:justify-between">
               <span className="text-xs text-[#667085]">
                 Configure ShadowGuard to automatically repay <strong className="font-mono text-[#111827]">{formatUsd(simCalc.requiredRepayUsdc)}</strong> during off-hours.
               </span>
               <Link
                 href="/guard"
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border-2 border-[#0000FF] bg-[#0000FF] px-3.5 py-2 text-xs font-semibold text-white transition-all duration-150 hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_12px_rgba(0,0,255,0.22)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] focus-visible:ring-offset-2"
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border-2 border-[#0000FF] bg-[#0000FF] px-4 py-2 text-xs font-semibold text-white transition-all duration-200 ease-out hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_16px_rgba(0,0,255,0.24)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] focus-visible:ring-offset-2"
               >
                 <span>Shield in Guard Console</span>
                 <ArrowRight size={13} />
@@ -926,7 +926,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
         /* Multi-Asset Portfolio Stress-Tester Grid */
         <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Portfolio Left Column (5 cols) */}
-          <div className="flex flex-col gap-4 rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-5 lg:col-span-5">
+          <div className="flex flex-col gap-4 rounded-xl border border-[#BCC7D6]/80 bg-[#F5F7FB] p-5 lg:col-span-5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[#667085]">
                 Collateral Basket Assets
@@ -941,7 +941,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
               {portfolioItems.map((item, idx) => (
                 <div
                   key={item.symbol}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-[#C4CDD8] bg-white p-3 transition-colors hover:border-[#0000FF]/50"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[#BCC7D6] bg-white p-3 transition-colors hover:border-[#0000FF]/70"
                 >
                   <div className="flex items-center gap-2.5">
                     <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#0000FF]/30 bg-[#0000FF]/10 font-mono text-xs font-bold text-[#0000FF]">
@@ -959,6 +959,9 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                     <div className="w-20">
                       <label className="block text-[9px] font-medium text-[#667085]">Shares</label>
                       <input
+                        id={`portfolio-shares-${item.symbol}`}
+                        name={`portfolio-shares-${item.symbol}`}
+                        aria-label={`Shares for ${item.symbol}`}
                         type="number"
                         min="1"
                         step="1"
@@ -969,7 +972,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                             prev.map((p, i) => (i === idx ? { ...p, shares: val } : p))
                           );
                         }}
-                        className="w-full rounded-md border border-[#C4CDD8] bg-white px-2 py-1 font-mono text-xs font-semibold text-[#111827] hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
+                        className="w-full rounded-md border border-[#BCC7D6] bg-white px-2 py-1 font-mono text-xs font-semibold text-[#111827] transition-all duration-200 hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
                       />
                     </div>
                     {portfolioItems.length > 1 && (
@@ -991,7 +994,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
             <div className="flex items-center gap-2">
               <select
                 id="add-portfolio-stock"
-                className="w-full rounded-lg border border-[#C4CDD8] bg-white px-3 py-2 font-mono text-xs font-medium text-[#111827] hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20 transition-all"
+                className="w-full rounded-lg border border-[#BCC7D6] bg-white px-3 py-2 font-mono text-xs font-medium text-[#111827] transition-all duration-200 hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
                 defaultValue=""
                 onChange={(e) => {
                   const sym = e.target.value;
@@ -1024,7 +1027,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
             </div>
 
             {/* Portfolio Total Debt Input */}
-            <div className="border-t border-[#D9E0E8] pt-3">
+            <div className="border-t border-[#E2E8F0] pt-3">
               <label htmlFor="portfolio-debt" className="mb-1 block text-xs font-semibold text-[#111827]">
                 Total USDC Borrowed Debt ($)
               </label>
@@ -1035,7 +1038,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                 step="500"
                 value={portfolioDebtUsdc}
                 onChange={(e) => setPortfolioDebtUsdc(Math.max(100, Number(e.target.value)))}
-                className="w-full rounded-lg border border-[#C4CDD8] bg-white px-3 py-2 font-mono text-xs font-bold text-[#111827] hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20 transition-all"
+                className="w-full rounded-lg border border-[#BCC7D6] bg-white px-3 py-2 font-mono text-xs font-bold text-[#111827] transition-all duration-200 hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
               />
               <span className="mt-1.5 block text-[11px] text-[#667085]">
                 Current Basket HF: <strong className="font-mono text-[#111827] tabular-nums">{portfolioCalc.initialHf.toFixed(2)}</strong> · Total Value: <strong className="font-mono text-[#111827] tabular-nums">{formatUsd(portfolioCalc.totalInitialCollateral)}</strong>
@@ -1043,7 +1046,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
             </div>
 
             {/* Historical Crisis Scenarios */}
-            <div className="border-t border-[#D9E0E8] pt-3">
+            <div className="border-t border-[#E2E8F0] pt-3">
               <span className="mb-2 block text-xs font-semibold text-[#111827]">
                 Apply Historical Crisis Shock
               </span>
@@ -1058,10 +1061,10 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                     key={id}
                     type="button"
                     onClick={() => setPortfolioScenario(id as any)}
-                    className={`rounded-lg p-2.5 text-left transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
+                    className={`rounded-lg p-2.5 text-left transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
                       portfolioScenario === id
                         ? 'border-2 border-[#0000FF] bg-[#0000FF]/[0.06] text-[#111827] shadow-[0_2px_8px_rgba(0,0,255,0.12)]'
-                        : 'border border-[#C4CDD8] bg-white hover:border-[#0000FF] hover:bg-[#0000FF]/[0.03] text-[#667085]'
+                        : 'border border-[#BCC7D6] bg-white hover:border-[#0000FF] hover:bg-[#0000FF]/[0.03] text-[#667085]'
                     }`}
                   >
                     <span className="block text-[11px] font-bold text-[#111827]">{label}</span>
@@ -1073,7 +1076,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
           </div>
 
           {/* Portfolio Right Column (7 cols) */}
-          <div className="flex flex-col justify-between gap-5 rounded-lg border border-[#D9E0E8] bg-white p-5 lg:col-span-7">
+          <div className="flex flex-col justify-between gap-5 rounded-xl border border-[#BCC7D6]/80 bg-white p-5 lg:col-span-7">
             {/* Health Factor Gauge */}
             <div>
               <div className="flex items-center justify-between">
@@ -1143,11 +1146,11 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
             </div>
 
             {/* Asset Breakdown Table */}
-            <div className="rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-3.5">
+            <div className="rounded-xl border border-[#E2E8F0] bg-[#F5F7FB] p-3.5">
               <span className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-[#667085]">
                 Asset Risk &amp; Value Breakdown
               </span>
-              <div className="grid grid-cols-4 gap-2 border-b border-[#D9E0E8] pb-1.5 text-[11px] font-semibold text-[#667085]">
+              <div className="grid grid-cols-4 gap-2 border-b border-[#E2E8F0] pb-1.5 text-[11px] font-semibold text-[#667085]">
                 <span>Asset</span>
                 <span>Shock Drop</span>
                 <span>Pre-Value</span>
@@ -1167,7 +1170,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
 
             {/* Summary Metrics */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
-              <div className="rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-3">
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F5F7FB] p-3">
                 <span className="block text-[10px] text-[#667085]">Initial Value</span>
                 <span className="mt-0.5 block font-mono text-sm font-bold text-[#111827] tabular-nums">
                   {formatUsd(portfolioCalc.totalInitialCollateral)}
@@ -1175,7 +1178,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                 <span className="mt-0.5 block text-[10px] text-[#667085]">HF {portfolioCalc.initialHf.toFixed(2)}</span>
               </div>
 
-              <div className="rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-3">
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F5F7FB] p-3">
                 <span className="block text-[10px] text-[#667085]">Shocked Value</span>
                 <span className="mt-0.5 block font-mono text-sm font-bold text-[#B42318] tabular-nums">
                   {formatUsd(portfolioCalc.totalShockedCollateral)}
@@ -1183,7 +1186,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                 <span className="mt-0.5 block text-[10px] text-[#667085]">Post-shock</span>
               </div>
 
-              <div className="rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-3">
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F5F7FB] p-3">
                 <span className="block text-[10px] text-[#667085]">Post-Shock HF</span>
                 <span className="mt-0.5 block font-mono text-sm font-bold text-[#111827] tabular-nums">
                   {portfolioCalc.shockedHf.toFixed(2)}
@@ -1191,7 +1194,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                 <span className="mt-0.5 block text-[10px] text-[#667085]">Target: 1.35</span>
               </div>
 
-              <div className="rounded-lg border border-[#0000FF]/40 bg-[#0000FF]/[0.06] p-3">
+              <div className="rounded-xl border-2 border-[#0000FF]/40 bg-[#0000FF]/[0.06] p-3">
                 <span className="block text-[11px] font-semibold text-[#0000FF]">USDC Needed (1.35 HF)</span>
                 <span className="mt-0.5 block font-mono text-sm font-bold text-[#0000FF] tabular-nums">
                   {formatUsd(portfolioCalc.requiredRepayUsdc)}
@@ -1201,13 +1204,13 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
             </div>
 
             {/* Direct Action Link */}
-            <div className="flex flex-col gap-2.5 border-t border-[#D9E0E8] pt-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-2.5 border-t border-[#E2E8F0] pt-3.5 sm:flex-row sm:items-center sm:justify-between">
               <span className="text-xs text-[#667085]">
                 Configure ShadowGuard to automatically repay <strong className="font-mono text-[#111827]">{formatUsd(portfolioCalc.requiredRepayUsdc)}</strong> during off-hours.
               </span>
               <Link
                 href="/guard"
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border-2 border-[#0000FF] bg-[#0000FF] px-3.5 py-2 text-xs font-semibold text-white transition-all duration-150 hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_12px_rgba(0,0,255,0.22)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] focus-visible:ring-offset-2"
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border-2 border-[#0000FF] bg-[#0000FF] px-4 py-2 text-xs font-semibold text-white transition-all duration-200 ease-out hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_16px_rgba(0,0,255,0.24)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] focus-visible:ring-offset-2"
               >
                 <span>Shield Basket in Guard Console</span>
                 <ArrowRight size={13} />
@@ -1221,9 +1224,9 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
       {/* ── Feature 2: Off-Hours DEX vs Oracle Spread Radar (Early Warning System) ── */}
       <section
         aria-labelledby="spread-radar-heading"
-        className="rounded-xl border-2 border-[#C4CDD8] bg-white p-6 shadow-xs"
+        className="rounded-xl border-2 border-[#BCC7D6] bg-white p-6 shadow-[0_1px_3px_0_rgba(15,23,42,0.04)]"
       >
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-[#D9E0E8] pb-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-[#E2E8F0] pb-4">
           <div className="flex items-center gap-3">
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#B45309]/30 bg-[#B45309]/10 text-[#B45309]">
               <Radio size={18} />
@@ -1254,7 +1257,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
               <div
                 key={item.symbol}
                 data-testid={`spread-card-${item.symbol}`}
-                className="group relative flex flex-col justify-between rounded-xl border-2 border-[#C4CDD8] bg-white p-4 shadow-xs transition-all duration-150 hover:border-[#0000FF] hover:shadow-[0_6px_16px_rgba(0,0,255,0.08)] hover:-translate-y-0.5"
+                className="group relative flex flex-col justify-between rounded-xl border-2 border-[#BCC7D6] bg-white p-4 shadow-[0_1px_3px_0_rgba(15,23,42,0.04)] transition-all duration-200 ease-out hover:border-[#0000FF] hover:shadow-[0_10px_25px_-5px_rgba(0,0,255,0.08),0_8px_10px_-6px_rgba(0,0,0,0.04)] hover:-translate-y-1 cursor-pointer"
               >
                 <div>
                   <div className="flex items-center justify-between">
@@ -1287,7 +1290,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                   </div>
 
                   {/* Spread Bar */}
-                  <div className="mt-3 rounded-md border border-[#D9E0E8] bg-[#F8FAFC] p-2">
+                  <div className="mt-3 rounded-lg border border-[#E2E8F0] bg-[#F5F7FB] p-2.5">
                     <div className="flex items-center justify-between text-[11px]">
                       <span className="text-[10px] font-semibold text-[#667085]">DEX DIVERGENCE</span>
                       <span
@@ -1309,7 +1312,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                     setSimGapPct(Math.min(35, Math.max(0.5, Math.abs(item.spreadPct))));
                     window.scrollTo({ top: 380, behavior: 'smooth' });
                   }}
-                  className="mt-3.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#C4CDD8] bg-white py-1.5 text-center text-[11px] font-semibold text-[#111827] transition-all duration-150 hover:border-[#0000FF] hover:bg-[#0000FF] hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF]"
+                  className="mt-3.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#BCC7D6] bg-white py-1.5 text-center text-[11px] font-semibold text-[#111827] transition-all duration-200 ease-out hover:border-[#0000FF] hover:bg-[#0000FF] hover:text-white hover:shadow-[0_2px_8px_rgba(0,0,255,0.18)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF]"
                   title="Simulate this off-hours spread in the Gap Calculator"
                 >
                   <Zap size={11} />
@@ -1322,7 +1325,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
       </section>
 
       {/* ── Direct Terminal Fast-Path Banner ──────────────────────────────── */}
-      <section className="rounded-xl border-2 border-[#C4CDD8] bg-white p-5 shadow-xs transition-all duration-150 hover:border-[#0000FF]/60">
+      <section className="rounded-xl border-2 border-[#BCC7D6] bg-white p-5 shadow-[0_1px_3px_0_rgba(15,23,42,0.04)] transition-all duration-200 hover:border-[#0000FF]/70">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#0000FF]/30 bg-[#0000FF]/10 text-[#0000FF]">
@@ -1341,14 +1344,14 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
           <div className="flex items-center gap-2.5 shrink-0">
             <Link
               href="/architecture"
-              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#0000FF] bg-[#0000FF] px-3.5 py-2 text-xs font-semibold text-white transition-all duration-150 hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_12px_rgba(0,0,255,0.22)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] focus-visible:ring-offset-2"
+              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#0000FF] bg-[#0000FF] px-4 py-2 text-xs font-semibold text-white transition-all duration-200 ease-out hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_16px_rgba(0,0,255,0.24)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] focus-visible:ring-offset-2"
             >
               <span>Launch Terminal</span>
               <ArrowRight size={13} />
             </Link>
             <Link
               href="/docs"
-              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#C4CDD8] bg-white px-3.5 py-2 text-xs font-semibold text-[#111827] transition-all duration-150 hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF]"
+              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#BCC7D6] bg-white px-3.5 py-2 text-xs font-semibold text-[#111827] transition-all duration-200 ease-out hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF]"
             >
               <span>Architecture Docs</span>
             </Link>
@@ -1357,7 +1360,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
       </section>
 
       {/* ── All Base Tokenized Stocks & Lending Screener ─────────────────── */}
-      <section aria-labelledby="all-stocks-heading" className="rounded-xl border-2 border-[#C4CDD8] bg-white p-6 shadow-xs">
+      <section aria-labelledby="all-stocks-heading" className="rounded-xl border-2 border-[#BCC7D6] bg-white p-6 shadow-[0_1px_3px_0_rgba(15,23,42,0.04)]">
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -1380,11 +1383,11 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
 
             <div className="flex flex-wrap items-center gap-2">
               {/* View Mode Toggle */}
-              <div className="flex rounded-lg border border-[#C4CDD8] bg-[#F8FAFC] p-1">
+              <div className="flex rounded-lg border border-[#BCC7D6] bg-[#F5F7FB] p-1">
                 <button
                   type="button"
                   onClick={() => setScreenerMode('aave')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
+                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
                     screenerMode === 'aave'
                       ? 'bg-[#0000FF] text-white shadow-xs'
                       : 'text-[#667085] hover:text-[#0000FF] hover:bg-white'
@@ -1395,7 +1398,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                 <button
                   type="button"
                   onClick={() => setScreenerMode('minted')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
+                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
                     screenerMode === 'minted'
                       ? 'bg-[#0000FF] text-white shadow-xs'
                       : 'text-[#667085] hover:text-[#0000FF] hover:bg-white'
@@ -1406,7 +1409,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                 <button
                   type="button"
                   onClick={() => setScreenerMode('all')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
+                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
                     screenerMode === 'all'
                       ? 'bg-[#0000FF] text-white shadow-xs'
                       : 'text-[#667085] hover:text-[#0000FF] hover:bg-white'
@@ -1417,11 +1420,11 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
               </div>
 
               {/* Grid / Table Layout Toggle */}
-              <div className="flex rounded-lg border border-[#C4CDD8] bg-[#F8FAFC] p-1">
+              <div className="flex rounded-lg border border-[#BCC7D6] bg-[#F5F7FB] p-1">
                 <button
                   type="button"
                   onClick={() => setLayoutView('grid')}
-                  className={`rounded-md p-1.5 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
+                  className={`rounded-md p-1.5 transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
                     layoutView === 'grid'
                       ? 'bg-[#0000FF] text-white shadow-xs'
                       : 'text-[#667085] hover:text-[#0000FF] hover:bg-white'
@@ -1433,7 +1436,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                 <button
                   type="button"
                   onClick={() => setLayoutView('table')}
-                  className={`rounded-md p-1.5 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
+                  className={`rounded-md p-1.5 transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
                     layoutView === 'table'
                       ? 'bg-[#0000FF] text-white shadow-xs'
                       : 'text-[#667085] hover:text-[#0000FF] hover:bg-white'
@@ -1447,7 +1450,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
           </div>
 
           {/* Filter & Search Bar */}
-          <div className="flex flex-col gap-3 border-t border-[#D9E0E8] pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-t border-[#E2E8F0] pt-4 sm:flex-row sm:items-center sm:justify-between">
             {/* Sector Filters */}
             <div className="flex flex-wrap gap-1.5">
               {[
@@ -1462,10 +1465,10 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                   key={id}
                   type="button"
                   onClick={() => setSelectedSector(id)}
-                  className={`rounded-md px-3 py-1.5 text-xs transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
+                  className={`rounded-md px-3 py-1.5 text-xs transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
                     selectedSector === id
                       ? 'border-2 border-[#0000FF] bg-[#0000FF] text-white font-semibold shadow-[0_2px_8px_rgba(0,0,255,0.18)]'
-                      : 'border border-[#C4CDD8] bg-white font-medium text-[#667085] hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04]'
+                      : 'border border-[#BCC7D6] bg-white font-medium text-[#667085] hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04]'
                   }`}
                 >
                   {label}
@@ -1477,24 +1480,35 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
             <div className="relative w-full sm:w-64">
               <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#667085]" size={14} />
               <input
+                id="screener-search-input"
+                name="screenerSearch"
+                aria-label="Search tokenized stocks by symbol, company, or address"
                 type="text"
                 value={stockSearch}
                 onChange={(e) => setStockSearch(e.target.value)}
                 placeholder="Search symbol, company, address…"
-                className="w-full rounded-lg border border-[#C4CDD8] bg-white py-2 pl-9 pr-3 text-xs text-[#111827] transition-all duration-150 hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
+                className="w-full rounded-lg border border-[#BCC7D6] bg-white py-2 pl-9 pr-3 text-xs text-[#111827] transition-all duration-200 hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
               />
             </div>
           </div>
 
           {/* Screener Content: Grid of Stock Boxes or Table */}
           {displayedStocks.length === 0 ? (
-            <div className="mt-4 rounded-xl border-2 border-dashed border-[#C4CDD8] bg-[#F8FAFC] p-12 text-center">
+            <div className="mt-4 rounded-xl border-2 border-dashed border-[#BCC7D6] bg-[#F5F7FB] p-12 text-center">
               <Search className="mx-auto mb-2 text-[#667085]" size={24} />
               <p className="text-sm font-semibold text-[#111827]">
-                No tokenized stocks found matching &quot;{stockSearch}&quot;
+                {stockSearch.trim()
+                  ? `No tokenized stocks found matching "${stockSearch}"`
+                  : !data.allBaseStocks || data.allBaseStocks.length === 0
+                  ? 'No tokenized stocks loaded. Refresh telemetry to re-fetch catalog.'
+                  : `No stocks found in ${selectedSector === 'all' ? 'current view' : selectedSector} for ${
+                      screenerMode === 'aave' ? 'Aave V4 Collateral' : screenerMode === 'minted' ? 'Minted Onchain' : 'All Catalog'
+                    }.`}
               </p>
               <p className="mt-1 text-xs text-[#667085]">
-                Try adjusting your search query or switching sector filters.
+                {stockSearch.trim()
+                  ? 'Try adjusting your search query or switching sector filters.'
+                  : 'Try selecting "All Sectors" or switching between Aave, Minted, and All Catalog tabs.'}
               </p>
             </div>
           ) : layoutView === 'grid' ? (
@@ -1509,7 +1523,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                   <div
                     key={stock.contractAddress || stock.symbol}
                     data-testid={`stock-card-${stock.symbol}`}
-                    className="group relative flex flex-col justify-between rounded-xl border-2 border-[#C4CDD8] bg-white p-4 shadow-xs transition-all duration-150 hover:border-[#0000FF] hover:shadow-[0_6px_16px_rgba(0,0,255,0.08)] hover:-translate-y-0.5"
+                    className="group relative flex flex-col justify-between rounded-xl border-2 border-[#BCC7D6] bg-white p-4 shadow-[0_1px_3px_0_rgba(15,23,42,0.04)] transition-all duration-200 ease-out hover:border-[#0000FF] hover:shadow-[0_10px_25px_-5px_rgba(0,0,255,0.08),0_8px_10px_-6px_rgba(0,0,0,0.04)] hover:-translate-y-1 cursor-pointer"
                   >
                     <div>
                       {/* Top row: Icon + Ticker + Badge */}
@@ -1520,7 +1534,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                             <img
                               src={stock.iconUrl}
                               alt=""
-                              className="h-8 w-8 shrink-0 rounded-full border border-[#D9E0E8] bg-[#F8FAFC] object-contain p-0.5"
+                              className="h-8 w-8 shrink-0 rounded-full border border-[#E2E8F0] bg-[#F5F7FB] object-contain p-0.5"
                             />
                           ) : (
                             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#0000FF]/30 bg-[#0000FF]/10 font-mono text-xs font-bold text-[#0000FF]">
@@ -1547,15 +1561,15 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                             Minted
                           </span>
                         ) : (
-                          <span className="shrink-0 rounded-md border border-[#D9E0E8] bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-medium text-[#667085]">
+                          <span className="shrink-0 rounded-md border border-[#E2E8F0] bg-[#F5F7FB] px-2 py-0.5 text-[10px] font-medium text-[#667085]">
                             Catalog
                           </span>
                         )}
                       </div>
 
                       {/* Sector & Contract Row */}
-                      <div className="mt-3 flex items-center justify-between border-t border-[#D9E0E8] pt-2 text-[11px]">
-                        <span className="rounded-md border border-[#D9E0E8] bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-medium text-[#667085]">
+                      <div className="mt-3 flex items-center justify-between border-t border-[#E2E8F0] pt-2 text-[11px]">
+                        <span className="rounded-md border border-[#E2E8F0] bg-[#F5F7FB] px-2 py-0.5 text-[10px] font-medium text-[#667085]">
                           {stock.sector}
                         </span>
                         <div className="flex items-center gap-1 font-mono text-[11px] text-[#667085]">
@@ -1582,7 +1596,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                       </div>
 
                       {/* Metrics Box */}
-                      <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-2.5">
+                      <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg border border-[#E2E8F0] bg-[#F5F7FB] p-2.5">
                         <div>
                           <span className="block text-[10px] font-medium uppercase tracking-wider text-[#667085]">Price</span>
                           <span className="font-mono text-xs font-bold text-[#111827] tabular-nums">
@@ -1601,11 +1615,11 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                     </div>
 
                     {/* Actions Footer */}
-                    <div className="mt-4 flex items-center gap-1.5 border-t border-[#D9E0E8] pt-3">
+                    <div className="mt-4 flex items-center gap-1.5 border-t border-[#E2E8F0] pt-3">
                       <button
                         type="button"
                         onClick={() => void handleAddToWallet(stock)}
-                        className="flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#C4CDD8] bg-white py-1.5 text-center text-xs font-medium text-[#111827] transition-all duration-150 hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF]"
+                        className="flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#BCC7D6] bg-white py-1.5 text-center text-xs font-medium text-[#111827] transition-all duration-200 ease-out hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF]"
                         title="Add token to MetaMask or Coinbase Wallet"
                       >
                         <Plus size={11} />
@@ -1616,7 +1630,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                         href={`https://aerodrome.finance/swap?from=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&to=${stock.contractAddress}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#C4CDD8] bg-white py-1.5 text-center text-xs font-medium text-[#0000FF] transition-all duration-150 hover:border-[#0000FF] hover:bg-[#0000FF]/[0.06] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF]"
+                        className="flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#BCC7D6] bg-white py-1.5 text-center text-xs font-medium text-[#0000FF] transition-all duration-200 ease-out hover:border-[#0000FF] hover:bg-[#0000FF]/[0.06] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF]"
                         title="Trade on Aerodrome DEX"
                       >
                         <span>DEX</span>
@@ -1629,7 +1643,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                           setSimStock(stock.symbol);
                           window.scrollTo({ top: 380, behavior: 'smooth' });
                         }}
-                        className="flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#0000FF] bg-[#0000FF] py-1.5 text-center text-xs font-semibold text-white transition-all duration-150 hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_2px_8px_rgba(0,0,255,0.22)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF]"
+                        className="flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#0000FF] bg-[#0000FF] py-1.5 text-center text-xs font-semibold text-white transition-all duration-200 ease-out hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_2px_8px_rgba(0,0,255,0.22)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF]"
                         title="Load into What-If Simulator"
                       >
                         <Zap size={11} />
@@ -1642,10 +1656,10 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
             </div>
           ) : (
             /* Screener Table View */
-            <div className="mt-4 overflow-hidden rounded-xl border border-[#C4CDD8] bg-white">
+            <div className="mt-4 overflow-hidden rounded-xl border-2 border-[#BCC7D6] bg-white shadow-[0_1px_3px_0_rgba(15,23,42,0.04)]">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#C4CDD8] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wider text-[#667085]">
+                  <thead className="border-b border-[#BCC7D6] bg-[#F5F7FB] text-[11px] font-semibold uppercase tracking-wider text-[#667085]">
                     <tr>
                       <th scope="col" className="px-4 py-3 min-w-[180px]">Asset</th>
                       <th scope="col" className="px-4 py-3 min-w-[130px]">Sector</th>
@@ -1656,14 +1670,14 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                       <th scope="col" className="px-4 py-3 min-w-[220px] whitespace-nowrap">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#D9E0E8]">
+                  <tbody className="divide-y divide-[#E2E8F0]">
                     {paginatedStocks.map((stock) => {
                       const isCopied = copiedAddress === stock.contractAddress;
                       const isAdded = walletAddedSymbol === stock.symbol;
                       const isAaveActive = stock.isAaveReserve;
 
                       return (
-                        <tr key={stock.contractAddress || stock.symbol} className="transition-colors duration-150 hover:bg-[#0000FF]/[0.03]">
+                        <tr key={stock.contractAddress || stock.symbol} className="transition-colors duration-150 hover:bg-[#F5F7FB]/80">
                           {/* Asset */}
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-3">
@@ -1672,7 +1686,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                                 <img
                                   src={stock.iconUrl}
                                   alt=""
-                                  className="h-8 w-8 rounded-full border border-[#D9E0E8] bg-white object-contain p-0.5"
+                                  className="h-8 w-8 rounded-full border border-[#E2E8F0] bg-white object-contain p-0.5"
                                 />
                               ) : (
                                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#0000FF]/30 bg-[#0000FF]/10 font-mono text-xs font-bold text-[#0000FF]">
@@ -1697,7 +1711,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
 
                           {/* Sector */}
                           <td className="px-4 py-3">
-                            <span className="rounded-md border border-[#D9E0E8] bg-[#F8FAFC] px-2 py-0.5 text-[11px] font-medium text-[#667085]">
+                            <span className="rounded-md border border-[#E2E8F0] bg-[#F5F7FB] px-2 py-0.5 text-[11px] font-medium text-[#667085]">
                               {stock.sector}
                             </span>
                           </td>
@@ -1752,7 +1766,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                               <button
                                 type="button"
                                 onClick={() => void handleAddToWallet(stock)}
-                                className="flex items-center gap-1 whitespace-nowrap rounded-lg border border-[#C4CDD8] bg-white px-2.5 py-1 text-[11px] font-medium text-[#111827] transition-all duration-150 hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04] active:scale-[0.98]"
+                                className="flex items-center gap-1 whitespace-nowrap rounded-lg border border-[#BCC7D6] bg-white px-2.5 py-1 text-[11px] font-medium text-[#111827] transition-all duration-200 ease-out hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04] active:scale-[0.98]"
                                 title="Add token to MetaMask or Coinbase Wallet"
                               >
                                 <Plus size={11} />
@@ -1764,7 +1778,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                                 href={`https://aerodrome.finance/swap?from=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&to=${stock.contractAddress}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex items-center gap-1 whitespace-nowrap rounded-lg border border-[#C4CDD8] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0000FF] transition-all duration-150 hover:border-[#0000FF] hover:bg-[#0000FF]/[0.06] active:scale-[0.98]"
+                                className="flex items-center gap-1 whitespace-nowrap rounded-lg border border-[#BCC7D6] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0000FF] transition-all duration-200 ease-out hover:border-[#0000FF] hover:bg-[#0000FF]/[0.06] active:scale-[0.98]"
                                 title="Trade on Aerodrome DEX"
                               >
                                 <span>DEX</span>
@@ -1778,7 +1792,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                                   setSimStock(stock.symbol);
                                   window.scrollTo({ top: 400, behavior: 'smooth' });
                                 }}
-                                className="flex items-center gap-1 whitespace-nowrap rounded-lg border border-[#0000FF] bg-[#0000FF] px-2.5 py-1 text-[11px] font-semibold text-white transition-all duration-150 hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_2px_8px_rgba(0,0,255,0.22)] active:scale-[0.98]"
+                                className="flex items-center gap-1 whitespace-nowrap rounded-lg border border-[#0000FF] bg-[#0000FF] px-2.5 py-1 text-[11px] font-semibold text-white transition-all duration-200 ease-out hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_2px_8px_rgba(0,0,255,0.22)] active:scale-[0.98]"
                                 title="Load into What-If Simulator"
                               >
                                 <Zap size={11} />
@@ -1797,7 +1811,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
 
           {/* Clean Pagination Bar */}
           {displayedStocks.length > 0 && (
-            <div className="mt-5 flex flex-col items-center justify-between gap-3 border-t border-[#D9E0E8] pt-4 sm:flex-row">
+            <div className="mt-5 flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] pt-4 sm:flex-row">
               <div className="text-xs text-[#667085]">
                 Showing <span className="font-semibold text-[#111827]">{(currentPage - 1) * ITEMS_PER_PAGE + 1}</span>–
                 <span className="font-semibold text-[#111827]">
@@ -1811,7 +1825,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
-                  className="flex items-center gap-1 rounded-lg border border-[#C4CDD8] bg-white px-3 py-1.5 text-xs font-semibold text-[#111827] transition-all duration-150 hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40"
+                  className="flex items-center gap-1 rounded-lg border border-[#BCC7D6] bg-white px-3 py-1.5 text-xs font-semibold text-[#111827] transition-all duration-200 ease-out hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40"
                 >
                   <ChevronLeft size={14} />
                   <span>Previous</span>
@@ -1829,10 +1843,10 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                         key={pageNum}
                         type="button"
                         onClick={() => setCurrentPage(pageNum)}
-                        className={`h-8 w-8 rounded-lg text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
+                        className={`h-8 w-8 rounded-lg text-xs font-semibold transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
                           currentPage === pageNum
                             ? 'border-2 border-[#0000FF] bg-[#0000FF] text-white shadow-xs'
-                            : 'border border-[#C4CDD8] bg-white text-[#111827] hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04]'
+                            : 'border border-[#BCC7D6] bg-white text-[#111827] hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04]'
                         }`}
                       >
                         {pageNum}
@@ -1848,7 +1862,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={currentPage === totalPages}
-                  className="flex items-center gap-1 rounded-lg border border-[#C4CDD8] bg-white px-3 py-1.5 text-xs font-semibold text-[#111827] transition-all duration-150 hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40"
+                  className="flex items-center gap-1 rounded-lg border border-[#BCC7D6] bg-white px-3 py-1.5 text-xs font-semibold text-[#111827] transition-all duration-200 ease-out hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40"
                 >
                   <span>Next</span>
                   <ChevronRight size={14} />
@@ -1862,43 +1876,78 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
       {/* ── Mid Section: HF Histogram + Private Position Self-Check ──────── */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* HF Distribution Histogram */}
-        <section aria-labelledby="hist-heading" className="rounded-xl border-2 border-[#C4CDD8] bg-white p-6 shadow-xs lg:col-span-7">
-          <div className="flex items-center justify-between border-b border-[#D9E0E8] pb-3.5">
+        <section aria-labelledby="hist-heading" className="rounded-xl border-2 border-[#BCC7D6] bg-white p-6 shadow-[0_1px_3px_0_rgba(15,23,42,0.04)] lg:col-span-7">
+          <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
             <div>
               <h2 id="hist-heading" className="text-base font-bold text-[#111827]">
                 Aave V4 Borrower Health Factor Distribution
               </h2>
               <p className="mt-0.5 text-xs text-[#667085]">
-                Aggregated across {data.borrowerTelemetryAnonymized.activeBorrowers} active Spoke borrowers. Zero third-party wallet addresses published.
+                {data.borrowerTelemetryAnonymized.activeBorrowers > 0
+                  ? `Aggregated across ${data.borrowerTelemetryAnonymized.activeBorrowers} active Spoke borrowers. Zero third-party wallet addresses published.`
+                  : 'Borrower telemetry status: awaiting active positions or indexer sync.'}
               </p>
             </div>
             <Activity size={18} className="text-[#0000FF]" />
           </div>
 
+          {data.borrowerTelemetryAnonymized.activeBorrowers > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="rounded-md border border-[#0000FF]/30 bg-[#0000FF]/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0000FF]">
+                {data.borrowerTelemetryAnonymized.activeBorrowers} Active Borrowers
+              </span>
+              <span className="rounded-md border border-[#15803D]/30 bg-[#15803D]/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#15803D]">
+                ${(data.borrowerTelemetryAnonymized.totalUsdcDebt / 1e6).toFixed(2)}M USDC Debt
+              </span>
+              {data.borrowerTelemetryAnonymized.medianHf != null && (
+                <span className="rounded-md border border-[#BCC7D6] bg-[#F5F7FB] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#111827]">
+                  Median HF: {data.borrowerTelemetryAnonymized.medianHf.toFixed(2)}
+                </span>
+              )}
+              {under130 > 0 && (
+                <span className="rounded-md border border-[#B45309]/30 bg-[#B45309]/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#B45309]">
+                  {under130} At-Risk (HF &lt; 1.30)
+                </span>
+              )}
+            </div>
+          )}
+
           <div className="mt-4 h-64 w-full">
             {mounted ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis dataKey="bucket" tick={{ fill: '#667085', fontSize: 11 }} />
-                  <YAxis tick={{ fill: '#667085', fontSize: 11 }} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#FFFFFF',
-                      border: '2px solid #C4CDD8',
-                      borderRadius: '8px',
-                      color: '#111827',
-                      boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <Bar dataKey="count" name="Active Borrowers" radius={[4, 4, 0, 0]}>
-                    {chartData.map((entry) => (
-                      <Cell key={entry.bucket} fill={entry.color} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+              data.borrowerTelemetryAnonymized.activeBorrowers > 0 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={chartData} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis dataKey="bucket" tick={{ fill: '#667085', fontSize: 11 }} />
+                    <YAxis tick={{ fill: '#667085', fontSize: 11 }} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#FFFFFF',
+                        border: '2px solid #BCC7D6',
+                        borderRadius: '10px',
+                        color: '#111827',
+                        boxShadow: '0 8px 24px -4px rgba(0,0,0,0.1)',
+                        fontSize: '12px',
+                      }}
+                    />
+                    <Bar dataKey="count" name="Active Borrowers" radius={[4, 4, 0, 0]}>
+                      {chartData.map((entry) => (
+                        <Cell key={entry.bucket} fill={entry.color} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="flex h-full flex-col items-center justify-center rounded-lg border border-dashed border-[#BCC7D6] bg-[#F5F7FB] p-6 text-center">
+                  <Activity size={24} className="mb-2 text-[#667085]" />
+                  <p className="text-xs font-semibold text-[#111827]">
+                    No Active Borrowers or Telemetry Sync Pending
+                  </p>
+                  <p className="mt-1 max-w-sm text-[11px] text-[#667085]">
+                    Borrower health-factor distribution is computed from Base Mainnet Spoke event logs. Telemetry updates periodically or upon new borrow activity.
+                  </p>
+                </div>
+              )
             ) : (
               <div className="flex h-full items-center justify-center text-xs text-[#667085]">
                 Loading distribution chart…
@@ -1908,9 +1957,9 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
         </section>
 
         {/* Private Position Self-Check */}
-        <section aria-labelledby="lookup-heading" className="flex flex-col justify-between rounded-xl border-2 border-[#C4CDD8] bg-white p-6 shadow-xs lg:col-span-5">
+        <section aria-labelledby="lookup-heading" className="flex flex-col justify-between rounded-xl border-2 border-[#BCC7D6] bg-white p-6 shadow-[0_1px_3px_0_rgba(15,23,42,0.04)] lg:col-span-5">
           <div>
-            <div className="flex items-center justify-between border-b border-[#D9E0E8] pb-3.5">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
               <h2 id="lookup-heading" className="text-base font-bold text-[#111827]">
                 Private Position Self-Check
               </h2>
@@ -1924,16 +1973,19 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
 
             <form onSubmit={handleLookupSubmit} className="mt-4 flex gap-2">
               <input
+                id="radar-lookup-input"
+                name="radarLookupAddress"
+                aria-label="Borrower wallet address or Basename"
                 type="text"
                 value={lookupInput}
                 onChange={(e) => setLookupInput(e.target.value)}
                 placeholder="0x… or name.base.eth"
-                className="flex-1 rounded-lg border border-[#C4CDD8] bg-white px-3.5 py-2 font-mono text-xs text-[#111827] transition-all duration-150 hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
+                className="flex-1 rounded-lg border border-[#BCC7D6] bg-white px-3.5 py-2 font-mono text-xs text-[#111827] transition-all duration-200 hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
               />
               <button
                 type="submit"
                 disabled={lookupLoading}
-                className="inline-flex shrink-0 items-center justify-center rounded-lg border-2 border-[#0000FF] bg-[#0000FF] px-4 py-2 text-xs font-semibold text-white transition-all duration-150 hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_12px_rgba(0,0,255,0.22)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none"
+                className="inline-flex shrink-0 items-center justify-center rounded-lg border-2 border-[#0000FF] bg-[#0000FF] px-4 py-2 text-xs font-semibold text-white transition-all duration-200 ease-out hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_16px_rgba(0,0,255,0.24)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none"
               >
                 {lookupLoading ? 'Scanning…' : 'Inspect'}
               </button>
@@ -1946,9 +1998,9 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
             )}
 
             {lookupResult ? (
-              <div className="mt-4 rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-4">
+              <div className="mt-4 rounded-xl border border-[#BCC7D6] bg-[#F5F7FB] p-4">
                 {resolvedBasename && (
-                  <div className="mb-2.5 flex items-center justify-between border-b border-[#D9E0E8] pb-2">
+                  <div className="mb-2.5 flex items-center justify-between border-b border-[#E2E8F0] pb-2">
                     <span className="flex items-center gap-1.5 rounded-md border border-[#0000FF]/30 bg-[#0000FF]/10 px-2 py-0.5 font-mono text-[11px] font-bold text-[#0000FF]">
                       <span className="h-1.5 w-1.5 rounded-full bg-[#0000FF]" />
                       {resolvedBasename}
@@ -1971,13 +2023,13 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                 </div>
 
                 <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                  <div className="rounded-lg border border-[#D9E0E8] bg-white p-2.5">
+                  <div className="rounded-lg border border-[#E2E8F0] bg-white p-2.5">
                     <span className="block text-[10px] text-[#667085]">USDC Debt</span>
                     <span className="mt-0.5 block font-mono font-bold text-[#111827] tabular-nums">
                       {Number(lookupResult.spoke.usdcDebt).toFixed(2)} USDC
                     </span>
                   </div>
-                  <div className="rounded-lg border border-[#D9E0E8] bg-white p-2.5">
+                  <div className="rounded-lg border border-[#E2E8F0] bg-white p-2.5">
                     <span className="block text-[10px] text-[#667085]">Wallet Idle USDC</span>
                     <span className="mt-0.5 block font-mono font-bold text-[#111827] tabular-nums">
                       {Number(lookupResult.wallet.usdcBalance).toFixed(2)} USDC
@@ -2005,7 +2057,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
 
                 <Link
                   href="/guard"
-                  className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border-2 border-[#0000FF] bg-[#0000FF] py-2 text-xs font-semibold text-white transition-all duration-150 hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_12px_rgba(0,0,255,0.22)] active:scale-[0.98]"
+                  className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border-2 border-[#0000FF] bg-[#0000FF] py-2 text-xs font-semibold text-white transition-all duration-200 ease-out hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_16px_rgba(0,0,255,0.24)] active:scale-[0.98]"
                 >
                   <Shield size={13} />
                   <span>Configure 1-Click Defense Shield</span>
@@ -2013,7 +2065,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                 </Link>
               </div>
             ) : (
-              <p className="mt-4 rounded-lg border border-dashed border-[#C4CDD8] bg-[#F8FAFC] p-4 text-center text-xs text-[#667085]">
+              <p className="mt-4 rounded-xl border border-dashed border-[#BCC7D6] bg-[#F5F7FB] p-5 text-center text-xs text-[#667085]">
                 Connect your wallet or enter an address above to inspect debt and health.
               </p>
             )}

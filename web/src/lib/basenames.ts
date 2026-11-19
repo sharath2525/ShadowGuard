@@ -1,4 +1,4 @@
-import { createPublicClient, http, isAddress, namehash } from 'viem';
+import { createPublicClient, fallback, http, isAddress, namehash } from 'viem';
 import { base } from 'viem/chains';
 
 export const BASE_L2_RESOLVER_ADDRESS = '0xC6d566A56A1aFf6508b41f6c90ff131615583BCD';
@@ -28,7 +28,12 @@ export async function resolveBasename(name: string): Promise<string | null> {
   try {
     const client = createPublicClient({
       chain: base,
-      transport: http(process.env.BASE_RPC_URL || 'https://mainnet.base.org'),
+      transport: fallback([
+        http(process.env.BASE_RPC_URL || 'https://mainnet.base.org', { timeout: 10_000, retryCount: 2 }),
+        http('https://base-rpc.publicnode.com', { timeout: 10_000, retryCount: 2 }),
+        http('https://1rpc.io/base', { timeout: 10_000, retryCount: 2 }),
+        http('https://base.llamarpc.com', { timeout: 10_000, retryCount: 2 }),
+      ]),
     });
 
     const node = namehash(clean);
