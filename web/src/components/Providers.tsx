@@ -10,10 +10,11 @@ const wagmiConfig = createConfig({
   connectors: [injected()],
   transports: {
     [base.id]: fallback([
-      http('https://mainnet.base.org'),
+      http('https://base.drpc.org'),
       http('https://base-rpc.publicnode.com'),
-      http('https://1rpc.io/base'),
-      http('https://base.llamarpc.com'),
+      http('https://base-mainnet.public.blastapi.io'),
+      http('https://base.gateway.tenderly.co'),
+      http('https://mainnet.base.org'),
     ]),
   },
   ssr: true,

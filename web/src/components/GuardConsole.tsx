@@ -199,13 +199,23 @@ export function GuardConsole({
       const res = await fetch(`/api/simulate/${encodeURIComponent(addressToQuery)}`);
       const json = await res.json();
       if (!res.ok) {
-        setSimError(json.error || 'Simulation failed');
+        let msg = json.error || 'Simulation failed';
+        if (
+          msg.includes('fetch failed') ||
+          msg.includes('HTTP request failed') ||
+          msg.includes('RPC') ||
+          msg.includes('timeout') ||
+          msg.includes('Details:')
+        ) {
+          msg = 'Base Mainnet RPC query timed out. Alternate public endpoints have been activated—click Retry to re-query.';
+        }
+        setSimError(msg);
         setSimData(null);
       } else {
         setSimData(json as SimulationPayload);
       }
     } catch {
-      setSimError('Failed to query /api/simulate for this address.');
+      setSimError('Network connection error querying /api/simulate. Please click Retry.');
     } finally {
       setSimLoading(false);
     }
@@ -550,8 +560,16 @@ export function GuardConsole({
           </form>
 
           {simError ? (
-            <div id="guard-error" role="alert" className="mb-3 rounded-lg border border-[#B42318]/40 bg-[#B42318]/10 p-3 text-xs font-medium text-[#B42318] break-words [overflow-wrap:anywhere]">
-              {simError}
+            <div id="guard-error" role="alert" className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-[#B42318]/40 bg-[#B42318]/10 p-3 text-xs font-medium text-[#B42318] break-words [overflow-wrap:anywhere]">
+              <span>{simError}</span>
+              <button
+                type="button"
+                onClick={() => void loadSimulation(targetAddress)}
+                disabled={simLoading}
+                className="shrink-0 rounded border border-[#B42318] bg-white px-2 py-1 text-[11px] font-semibold text-[#B42318] hover:bg-[#B42318] hover:text-white transition-colors"
+              >
+                Retry
+              </button>
             </div>
           ) : null}
 

@@ -92,16 +92,17 @@ export function getServerPublicClient() {
   const endpoints = Array.from(
     new Set([
       primary,
-      'https://mainnet.base.org',
+      'https://base.drpc.org',
       'https://base-rpc.publicnode.com',
-      'https://1rpc.io/base',
-      'https://base.llamarpc.com',
+      'https://base-mainnet.public.blastapi.io',
+      'https://base.gateway.tenderly.co',
+      'https://mainnet.base.org',
     ])
   );
   return createPublicClient({
     chain: base,
     transport: fallback(
-      endpoints.map((url) => http(url, { retryCount: 2, timeout: 8_000 })),
+      endpoints.map((url) => http(url, { retryCount: 3, timeout: 7_000 })),
       { rank: false }
     ),
   });

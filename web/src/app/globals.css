@@ -3,26 +3,29 @@
 @tailwind utilities;
 
 /* ═══════════════════════════════════════════════════════════════
-   BASE NETWORK DESIGN SYSTEM (OFFICIAL WHITE & BLUE MODE)
-   Primary: #0052FF (Official Base Blue)
-   Canvas:  #F7F9FC / #FFFFFF (Crisp White / Light Slate)
-   Cards:   #FFFFFF with 1px #E2E8F0 border + subtle shadow
-   Text:    #0A0B0D / #475569 / #64748B (High-contrast Coinbase typography)
+   WARM EDITORIAL FINTECH DESIGN SYSTEM (SHADOWGUARD V2)
+   Canvas:   #FBF3E1 (Warm off-white editorial parchment)
+   Surfaces: #FFFAF0 (Floral warm white card surface)
+   Ink:      #15120F (High-contrast deep ink)
+   Borders:  #15120F (2px solid black/ink borders with offset shadows)
+   Dividers: #E6DAC4 (1px warm subtle dividers)
+   Primary:  #0000FF (Base Blue for CTAs, active states, focus)
+   Status:   #0E9A52 (Success) / #E0353A (Danger) / #FFC83D (Warning)
    ═══════════════════════════════════════════════════════════════ */
 
 :root {
   color-scheme: light;
 
-  /* Core Base-inspired backgrounds */
-  --bg:            #F5F7FB;
-  --bg-subtle:     #FFFFFF;
-  --surface:       #FFFFFF;
-  --surface-hover: #F8FAFC;
-  --elevated:      #F5F7FB;
+  /* Warm off-white canvas & card surfaces */
+  --bg:            #FBF3E1;
+  --bg-subtle:     #F8F1E3;
+  --surface:       #FFFAF0;
+  --surface-hover: #F5EEDB;
+  --elevated:      #FFFAF0;
 
-  /* Borders: crisp Base standard */
-  --border:        #E2E8F0;
-  --border-strong: #BCC7D6;
+  /* Borders: solid black ink & subtle inner dividers */
+  --border:        #E6DAC4;
+  --border-strong: #15120F;
   --border-blue:   rgba(0, 0, 255, 0.35);
 
   /* Primary Base Blue */
@@ -31,23 +34,23 @@
   --blue-muted:    rgba(0, 0, 255, 0.08);
   --blue-subtle:   rgba(0, 0, 255, 0.04);
 
-  /* High contrast text */
-  --text:          #111827;
-  --text-secondary:#667085;
-  --text-muted:    #94A3B8;
+  /* High contrast ink text */
+  --text:          #15120F;
+  --text-secondary:#6D6558;
+  --text-muted:    #8E8473;
 
   /* Semantic status colors */
-  --success:       #15803D;
-  --success-bg:    rgba(21, 128, 61, 0.08);
-  --success-border:rgba(21, 128, 61, 0.25);
+  --success:       #0E9A52;
+  --success-bg:    rgba(14, 154, 82, 0.08);
+  --success-border:rgba(14, 154, 82, 0.25);
 
-  --warning:       #B45309;
-  --warning-bg:    rgba(180, 83, 9, 0.08);
-  --warning-border:rgba(180, 83, 9, 0.25);
+  --warning:       #FFC83D;
+  --warning-bg:    rgba(255, 200, 61, 0.12);
+  --warning-border:rgba(21, 18, 15, 0.25);
 
-  --danger:        #B42318;
-  --danger-bg:     rgba(180, 35, 24, 0.08);
-  --danger-border: rgba(180, 35, 24, 0.25);
+  --danger:        #E0353A;
+  --danger-bg:     rgba(224, 53, 58, 0.08);
+  --danger-border: rgba(224, 53, 58, 0.25);
 
   --focus-ring:    #0000FF;
 }
@@ -534,3 +537,15 @@ main [id] { scroll-margin-top: 150px; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ─── Warm Editorial Fintech Helpers ─────────────────────────── */
+.shadow-ink-sm {
+  box-shadow: 2px 2px 0 #15120F;
+}
+.shadow-ink-md {
+  box-shadow: 4px 4px 0 #15120F;
+}
+.shadow-ink-lift {
+  box-shadow: 6px 6px 0 #15120F, 0 10px 20px rgba(21, 18, 15, 0.10);
+}
+

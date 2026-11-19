@@ -29,10 +29,11 @@ export async function resolveBasename(name: string): Promise<string | null> {
     const client = createPublicClient({
       chain: base,
       transport: fallback([
-        http(process.env.BASE_RPC_URL || 'https://mainnet.base.org', { timeout: 10_000, retryCount: 2 }),
-        http('https://base-rpc.publicnode.com', { timeout: 10_000, retryCount: 2 }),
-        http('https://1rpc.io/base', { timeout: 10_000, retryCount: 2 }),
-        http('https://base.llamarpc.com', { timeout: 10_000, retryCount: 2 }),
+        http('https://base.drpc.org', { timeout: 8_000, retryCount: 2 }),
+        http('https://base-rpc.publicnode.com', { timeout: 8_000, retryCount: 2 }),
+        http('https://base-mainnet.public.blastapi.io', { timeout: 8_000, retryCount: 2 }),
+        http('https://base.gateway.tenderly.co', { timeout: 8_000, retryCount: 2 }),
+        http(process.env.BASE_RPC_URL || 'https://mainnet.base.org', { timeout: 8_000, retryCount: 2 }),
       ]),
     });
 

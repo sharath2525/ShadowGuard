@@ -24,7 +24,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className="flex min-h-screen flex-col bg-[#F5F7FB] text-[#111827] antialiased">
+      <body className="flex min-h-screen flex-col bg-[#FBF3E1] text-[#15120F] antialiased">
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
@@ -33,11 +33,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
             {children}
           </main>
-          <footer className="mt-auto border-t-2 border-[#BCC7D6] bg-white">
+          <footer className="mt-auto border-t-2 border-[#15120F] bg-[#FFFAF0]">
             <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 {/* Left: Disclaimer */}
-                <p className="max-w-2xl text-xs leading-relaxed text-[#667085] m-0">
+                <p className="max-w-2xl text-xs leading-relaxed text-[#6D6558] m-0">
                   ShadowGuard is experimental, non-custodial open-source risk tooling on Base (8453). Not financial,
                   legal, or investment advice. Zero affiliation or endorsement from Base, Coinbase, Aave Labs, or
                   underlying equity issuers. B20 tokens convey no shareholder voting rights. Use at your own risk.
@@ -68,8 +68,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   >
                     USDC ↗
                   </a>
-                  <span className="text-[#D9E0E8]">|</span>
-                  <span className="text-[#667085]">Zero Custody · Zero Fees · ERC-8021</span>
+                  <span className="text-[#E6DAC4]">|</span>
+                  <span className="text-[#6D6558]">Zero Custody · Zero Fees · ERC-8021</span>
                 </div>
               </div>
             </div>

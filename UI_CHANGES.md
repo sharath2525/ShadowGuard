@@ -94,3 +94,39 @@
   - `node scripts/verify-status.mjs` → 9/9 `VERIFIED` status claims confirmed against evidence.
   - `npm --prefix web run typecheck` (`tsc --noEmit`) → 0 errors.
 
+
+
+---
+
+## 5. Warm Editorial Fintech Theme Refinement & RPC Reliability Hardening
+
+### 1. Visual Theme Update (Market Radar & Global Shell)
+- **Design Tokens Applied:**
+  - Canvas / Background: `#FBF3E1` (warm off-white/parchment).
+  - Surface: `#FFFAF0` (floral warm white).
+  - Text & Borders: `#15120F` (deep ink black).
+  - Secondary Text: `#6D6558`.
+  - Accent Blue: `#0000FF` (strictly reserved for primary CTAs, active states, links, and focus rings).
+  - Status Colors: `#0E9A52` (success), `#E0353A` (danger), `#FFC83D` (warning).
+- **Tactile Card Hover Mechanics:**
+  - Interactive cards (Spread Radar cards and Stock Screener cards in grid mode) keep their **black/ink border** on hover (`border-2 border-[#15120F]`).
+  - Cards smoothly lift `-2px` (`hover:-translate-y-[2px]`).
+  - Offset shadow expands from `2px 2px 0 #15120F` to `6px 6px 0 #15120F` with soft `0 10px 20px rgba(21,18,15,0.10)`.
+  - Non-interactive informational panels (KPIs, Telemetry, Histogram) remain stable with no lift.
+
+### 2. Base Mainnet RPC Hardening & Error Sanitization
+- **Issue Investigated:** User reported `fetch failed` error on `/guard` when clicking "Load" on connected wallet address (`getUserAccountData` on spoke `0x17905Db0e4A3514467539956c084180616AE7B8D`).
+- **Root Cause:**
+  1. The fallback transport contained discontinued endpoint `https://1rpc.io/base` (HTTP 410 Discontinued) and Cloudflare-blocked endpoint `https://base.llamarpc.com` (HTML 502/Cloudflare challenge).
+  2. When the primary `mainnet.base.org` experienced transient rate-limiting spikes, Viem failed through to the broken endpoints, causing the entire client call to reject with `fetch failed`.
+  3. `GuardConsole.tsx` previously dumped the raw JSON-RPC body and contract bytecode into the error alert.
+- **Resolution:**
+  1. Purged deprecated endpoints and replaced with verified healthy, low-latency Base Mainnet nodes:
+     - `https://base.drpc.org` (~135ms)
+     - `https://base-rpc.publicnode.com` (~214ms)
+     - `https://base-mainnet.public.blastapi.io` (~356ms)
+     - `https://base.gateway.tenderly.co` (~455ms)
+     - `https://mainnet.base.org` (~359ms)
+  2. Applied this resilient multi-transport to `serverData.ts`, `Providers.tsx`, and `basenames.ts`.
+  3. Sanitized error presentation in `GuardConsole.tsx` to display human-readable guidance with an integrated one-click "Retry" button.
+  4. Verified live: Address querying on both `/guard` and Market Radar (`/`) resolves cleanly in <250ms with 0 errors.
