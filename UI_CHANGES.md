@@ -148,3 +148,17 @@
   - **Stock Comparison Table:** Outer `2px #15120F` border + `2px 2px 0 #15120F` shadow, `#FBF3E1` header row, `1px #E6DAC4` row dividers, `#FBF3E1/75` row hover, crisp single-line badges, aligned tabular figures across all 3 pricing layers, missing-feed honesty (`—` / `NO PRICE DATA`), contract copy action, Base Blue `Simulate Gap` CTA, and responsive horizontal scroll on small viewports while fitting 100% cleanly within 1440px desktop (`1151px` container).
   - **Stock Grid View:** Warm `#FFFAF0` cards with `2px #15120F` ink borders, `2px 2px 0 #15120F` resting shadow, `-2px` upward hover lift with `6px 6px 0 #15120F` shadow (border remains black `#15120F`), 3-layer price wells, contract copy button, `Simulate Gap` button, and reduced-motion support.
   - **Empty/Missing States & Pagination:** Dashed `#15120F` empty states for both Table and Grid views plus Market Radar-matching numbered pagination bar.
+
+
+---
+
+## 7. Page 3 (Phase 1): Guard Console (`/guard`) UI Upgrade
+
+### 1. Summary of Changes
+- **File Modified:** `web/src/components/GuardConsole.tsx` (Pages 1 & 2 and all smart contract/Wagmi write hooks left untouched).
+- **Theme Alignment with Pages 1 & 2:**
+  - **Header & Configuration Alert:** Added Market Radar header badges (`BASE 8453`, `YOUR POSITION · YOUR LIMITS`, dynamic Guard status pill) and `2px #15120F` ink-bordered configuration notice (`bg-[#FFC83D]/20`).
+  - **Borrower Inspection & Decision Explainer:** Upgraded to `#FFFAF0` panels with `2px #15120F` borders, `2px 2px 0 #15120F` offset shadows, `#FBF3E1` Coverage Capacity wells, `#E0353A` alert banners with integrated **Retry** button, tabular stats cards (`Current HF`, `Needed USDC`, `Executable Now`), and dashed `#15120F` empty states.
+  - **3-Step Onboarding & ERC-5792 Acceleration:** Added inline disabled-state explanations, `#FBF3E1` atomic acceleration banner with dark terminal JSON payload inspector, and explicit step status badges (`COMPLETED` in `#0E9A52`, `STEP 1/2/3`, `CONFIGURED`).
+  - **1-Click Risk Presets & Curve Optimizer:** Converted preset cards into keyboard-accessible buttons matching Market Radar card lift (`-2px`, `6px 6px 0 #15120F` hover shadow, border stays `#15120F`) with Base Blue `ACTIVE` states; upgraded optimizer inputs, range slider, debt presets, 3 dynamic outcome cards (`Survivable Flash Crash`, `Required Pre-Authorized Buffer`, `Active Capital Efficiency`), and `Apply to Configuration` CTA.
+  - **Manual Actions, Flash-Unwind & Alert Prototype:** Updated buttons with `2px #15120F` borders, offset shadows, clear unavailable tooltips/pills, preserved all `UNVERIFIED` prototype disclaimers, and styled Chainlink Automation adapter telemetry in `#FBF3E1`.

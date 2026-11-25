@@ -49,3 +49,10 @@ Final presentation edit validation initially FAILED with TS1002: Unterminated st
 - TypeScript check (`npm --prefix web run typecheck`), emoji scan (`node scripts/find-emojis.mjs`), status check (`node scripts/verify-status.mjs`), and live browser verification at `1440x900`, `768x1024`, and `390x844` via Chrome DevTools MCP passed cleanly.
 - Production build (`npm --prefix web run build`) stalled at `Creating an optimized production build ...` (`build-diagnostics.json`: `buildStage: "compile"`, `useBuildWorker: "true"`) in both sandboxed and unsandboxed Windows shell invocations and was canceled; local production build output remains unverified from this session.
 - Earlier `VERIFIED` rows (`C-01`..`C-08`, `C-12`) remain untouched and point to existing evidence files under `evidence/`.
+
+
+## Page 3 (Phase 1) Guard Console UI Upgrade (/guard) — 2026-11-25
+
+- Scope: Updated ONLY `web/src/components/GuardConsole.tsx` to match Market Radar and Stock Prices warm editorial fintech theme. Market Radar (`/`), Stock Prices (`/architecture`), Gap Log (`/spreads`), Security (`/security`), Docs (`/docs`), and all contract/calculation/API logic remain unchanged.
+- Verified via Chrome DevTools MCP (`1440x900`, `768x1024`, `390x844`): invalid-address error banner, live Base address load (`0x9fb5B47901c9AD427b1ea9bb96c182eDD0EEAFc5`), preset card hover lift & selection, Curve Optimizer calibration + Apply to Steps 2 & 3, Thanksgiving 2026 schedule preset, ERC-5792 payload inspector, flash-unwind illustrative check, and alert prototype save.
+- Earlier `VERIFIED` rows (`C-01`..`C-08`, `C-12`) remain untouched and valid.

@@ -74,3 +74,15 @@ ShadowGuard connects exclusively to public Base Mainnet (8453) read-only nodes w
    - Rows (`tbody`): `divide-y divide-[#E6DAC4] bg-[#FFFAF0]`, row hover `hover:bg-[#FBF3E1]/75 transition-colors duration-150`.
    - Tabular figures (`font-mono tabular-nums`), `whitespace-nowrap` on contract hashes, prices, status pills, and primary Base Blue action CTAs.
    - Honest missing-price indicators (`—` and `NO PRICE DATA` / `No oracle feed`) when upstream feed data is unavailable.
+
+---
+
+## 6. Guard Workstation Patterns (Page 3 Standard)
+
+1. **Interactive Risk Profile Cards:**
+   - Implemented as native `<button type="button">` cards with `aria-pressed` states (`Conservative Armor`, `Standard Defense`, `Degen Parachute`).
+   - Unselected: `border-2 border-[#15120F] bg-[#FFFAF0] shadow-[2px_2px_0_#15120F]` with `-translate-y-[2px]` and `6px 6px 0 #15120F` shadow on hover (border stays black `#15120F`).
+   - Selected: `bg-[#FBF3E1] shadow-[4px_4px_0_#15120F] ring-2 ring-[#0000FF]` + `ACTIVE` badge in `#0000FF`.
+2. **Explicit Onboarding Step Badges & Disabled Explanations:**
+   - Step counters distinguish completed (`#0E9A52` + Check), active (`#0000FF`), and pending (`#FBF3E1` + `#15120F` border) states alongside status pills (`COMPLETED`, `STEP 1`, `CONFIGURED`).
+   - Wallet-gated / contract-gated panels display inline context banners (`Connect your Base wallet in the header to sign or revoke permissions.` / `Guard contract is not yet deployed...`) so disabled states remain immediately understandable.
