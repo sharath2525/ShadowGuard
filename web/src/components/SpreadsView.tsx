@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   CartesianGrid,
@@ -13,20 +13,10 @@ import {
   YAxis,
 } from 'recharts';
 import {
-  Activity,
-  AlertTriangle,
   ArrowRight,
-  BarChart3,
-  Check,
-  CheckCircle2,
-  Clock,
   Play,
-  RotateCcw,
   Shield,
-  ShieldAlert,
   Sliders,
-  TrendingDown,
-  TrendingUp,
   Zap,
 } from 'lucide-react';
 import type { SpreadsPayload } from '@/lib/serverData';
@@ -91,7 +81,11 @@ const HISTORICAL_CRASH_EVENTS: HistoricalEvent[] = [
 
 function formatUsd(val: number | null | undefined): string {
   if (val == null || !Number.isFinite(val)) return '—';
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(val);
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 2,
+  }).format(val);
 }
 
 export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
@@ -99,7 +93,6 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
 
   // Feature 1: Historical Crash Replayer State
   const [selectedEventId, setSelectedEventId] = useState<string>('deepseek-2025');
-  const [replayCollateralStock, setReplayCollateralStock] = useState('NVDAc');
   const [replayCollateralValue, setReplayCollateralValue] = useState(12000);
   const [replayDebtUsdc, setReplayDebtUsdc] = useState(7500);
   const [replayTargetHf, setReplayTargetHf] = useState(1.20);
@@ -157,7 +150,6 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
     const hf = Math.max(1.01, userHealthFactor);
     const maxDropTolerancePct = (1 - 1 / hf) * 100;
 
-    // Empirical cumulative distribution based on Gate 0 data
     let liquidationProbPct = 0;
     let riskTier = 'LOW';
     let freqLabel = 'Extremely Rare (> 1 in 200 weekends)';
@@ -184,8 +176,7 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
       freqLabel = '1 in 550 weekends';
     }
 
-    // Recommended defense buffer for a standard $10,000 position
-    const recommendedBufferUsdc = Math.max(50, Math.round((1 - (hf / 1.35)) * 10000));
+    const recommendedBufferUsdc = Math.max(50, Math.round((1 - hf / 1.35) * 10000));
 
     return {
       maxDropTolerancePct,
@@ -196,20 +187,22 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
     };
   }, [userHealthFactor]);
 
-  // Chart data
+  // Chart data (only actual available snapshots)
   const chartPoints = (initialData.liveSpreads?.snapshots || []).map((snap) => {
     const nvda = snap.items.find((i) => i.symbol === 'NVDAc');
     const aapl = snap.items.find((i) => i.symbol === 'AAPLc');
     const tsla = snap.items.find((i) => i.symbol === 'TSLAc');
     return {
-      time: new Date(snap.timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      time: new Date(snap.timestamp).toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }),
       NVDAc: nvda?.offchainVsChainlinkPct ?? nvda?.dexVsChainlinkPct ?? null,
       AAPLc: aapl?.offchainVsChainlinkPct ?? aapl?.dexVsChainlinkPct ?? null,
       TSLAc: tsla?.offchainVsChainlinkPct ?? tsla?.dexVsChainlinkPct ?? null,
     };
   });
-
-  const latestSnap = initialData.liveSpreads?.snapshots?.[initialData.liveSpreads.snapshots.length - 1];
 
   const filteredCatalog = useMemo(() => {
     if (catalogFilter === 'All') return HISTORICAL_CRASH_EVENTS;
@@ -217,72 +210,73 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
   }, [catalogFilter]);
 
   return (
-    <div className="space-y-6 pb-12">
-      {/* ── Top Bar: Title & Status ──────────────────────────────────────── */}
-      <section aria-labelledby="spreads-heading" className="space-y-2 border-b border-[#D9E0E8] pb-4">
-        <div className="flex items-center gap-2">
-          <span className="inline-block h-2 w-2 rounded-full bg-[#0000FF] animate-pulse" />
-          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#0000FF]">
-            RESEARCH ENGINE · EMPIRICAL VALUE-AT-RISK · CRASH REPLAY
+    <div className="flex flex-col gap-6 pb-12">
+      {/* ── A. Page Header matching Market Radar ──────────────────────────── */}
+      <section aria-labelledby="spreads-heading" className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-md border-2 border-[#15120F] bg-[#FFFAF0] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0000FF] shadow-[2px_2px_0_#15120F]">
+              BASE 8453
+            </span>
+            <span className="rounded-md border-2 border-[#15120F] bg-[#FFFAF0] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#15120F] shadow-[2px_2px_0_#15120F]">
+              RESEARCH ENGINE · n=1,575 WEEKENDS
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-md border-2 border-[#15120F] bg-[#FFFAF0] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0E9A52] shadow-[2px_2px_0_#15120F]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#0E9A52] animate-pulse" />
+              Empirical VaR &amp; Crash Replay
+            </span>
+          </div>
+          <h1 id="spreads-heading" className="mt-2 text-2xl font-bold tracking-tight text-[#15120F] sm:text-3xl">
+            Historical Opening Gap Engine &amp; Value-at-Risk
+          </h1>
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#6D6558]">
+            Quantify single-block liquidation probability using 5 years of empirical MAG7 weekend and holiday gap data (n=1,575 weekends, 350 holidays).
           </p>
         </div>
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 id="spreads-heading" className="text-2xl font-bold tracking-tight text-[#111827] sm:text-3xl">
-              Historical Opening Gap Engine &amp; Value-at-Risk
-            </h1>
-            <p className="mt-1 text-xs text-[#667085]">
-              Quantify single-block liquidation probability using 5 years of empirical MAG7 weekend and holiday gap data (n=1,575 weekends).
-            </p>
-          </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <Link
-              href="/guard"
-              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#0000FF] bg-[#0000FF] px-4 py-2 text-xs font-semibold text-white transition-all duration-150 hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_12px_rgba(0,0,255,0.22)] active:scale-[0.98]"
-            >
-              <Shield size={14} />
-              <span>Configure Defense</span>
-            </Link>
-          </div>
-        </div>
+        <Link
+          href="/guard"
+          className="inline-flex shrink-0 items-center gap-1.5 self-start sm:self-auto rounded-lg border-2 border-[#15120F] bg-[#0000FF] px-4 py-2 text-xs font-bold text-white shadow-[2px_2px_0_#15120F] hover:shadow-[4px_4px_0_#15120F] hover:bg-[#0000DD] active:translate-x-[1px] active:translate-y-[1px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] focus-visible:ring-offset-2"
+        >
+          <Shield size={14} />
+          <span>Configure Defense</span>
+        </Link>
       </section>
 
-      {/* ── FEATURE 1: Interactive Historical Crash Replayer ──────────────── */}
-      <section aria-labelledby="replayer-heading" className="rounded-xl border-2 border-[#C4CDD8] bg-white p-6 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#D9E0E8] pb-4">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#0000FF]/30 bg-[#0000FF]/10 text-[#0000FF]">
-              <Play size={16} />
+      {/* ── B. Interactive Historical Gap Crash Replayer ──────────────────── */}
+      <section aria-labelledby="replayer-heading" className="rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] p-6 shadow-[2px_2px_0_#15120F]">
+        <div className="flex flex-col gap-3 border-b border-[#E6DAC4] pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-[#15120F] bg-[#FBF3E1] text-[#0000FF] shadow-[2px_2px_0_#15120F]">
+              <Play size={15} />
             </span>
             <div>
-              <h2 id="replayer-heading" className="text-base font-bold text-[#111827]">
+              <h2 id="replayer-heading" className="text-base font-bold text-[#15120F]">
                 Interactive Historical Gap Crash Replayer
               </h2>
-              <p className="text-xs text-[#667085]">
+              <p className="text-xs text-[#6D6558]">
                 Replay actual market crash events against your debt position and quantify exact capital saved by ShadowGuard.
               </p>
             </div>
           </div>
 
-          <span className="rounded-md border border-[#15803D]/30 bg-[#15803D]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#15803D]">
+          <span className="self-start sm:self-auto rounded-md border border-[#15120F] bg-[#0E9A52] px-2.5 py-1 font-mono text-[11px] font-bold text-white">
             Empirical Backtest Mode
           </span>
         </div>
 
-        {/* Controls & Configuration */}
-        <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Column: Event Selection & Inputs (5 cols) */}
-          <div className="flex flex-col gap-4 rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-4.5 lg:col-span-5">
+          <div className="flex flex-col gap-4 rounded-xl border border-[#15120F]/25 bg-[#FBF3E1] p-5 lg:col-span-5">
             <div>
-              <label htmlFor="event-select" className="mb-1 block text-xs font-semibold text-[#111827]">
+              <label htmlFor="event-select" className="mb-1.5 block text-xs font-bold text-[#15120F]">
                 Select Historic Market Event
               </label>
               <select
                 id="event-select"
                 value={selectedEventId}
                 onChange={(e) => setSelectedEventId(e.target.value)}
-                className="w-full rounded-lg border border-[#C4CDD8] bg-white p-2.5 text-xs font-medium text-[#111827] transition-all hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
+                className="w-full rounded-lg border-2 border-[#15120F] bg-[#FFFAF0] p-2.5 text-xs font-bold text-[#15120F] shadow-[2px_2px_0_#15120F] transition-all focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
               >
                 {HISTORICAL_CRASH_EVENTS.map((e) => (
                   <option key={e.id} value={e.id}>
@@ -290,15 +284,15 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
                   </option>
                 ))}
               </select>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-[#667085]">
+              <p className="mt-2 text-[11px] leading-relaxed text-[#6D6558]">
                 {activeEvent.description}
               </p>
             </div>
 
             {/* Position Inputs */}
-            <div className="grid grid-cols-2 gap-3 border-t border-[#D9E0E8] pt-3">
+            <div className="grid grid-cols-2 gap-3 border-t border-[#E6DAC4] pt-4">
               <div>
-                <label htmlFor="replay-collateral" className="mb-1 block text-xs font-semibold text-[#111827]">
+                <label htmlFor="replay-collateral" className="mb-1 block text-xs font-bold text-[#15120F]">
                   Collateral Value ($)
                 </label>
                 <input
@@ -308,12 +302,12 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
                   step="500"
                   value={replayCollateralValue}
                   onChange={(e) => setReplayCollateralValue(Math.max(500, Number(e.target.value)))}
-                  className="w-full rounded-lg border border-[#C4CDD8] bg-white p-2 font-mono text-xs font-bold text-[#111827] transition-all hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
+                  className="w-full rounded-lg border-2 border-[#15120F] bg-[#FFFAF0] p-2 font-mono text-xs font-bold text-[#15120F] shadow-[2px_2px_0_#15120F] transition-all focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
                 />
               </div>
 
               <div>
-                <label htmlFor="replay-debt" className="mb-1 block text-xs font-semibold text-[#111827]">
+                <label htmlFor="replay-debt" className="mb-1 block text-xs font-bold text-[#15120F]">
                   Borrowed Debt ($ USDC)
                 </label>
                 <input
@@ -323,18 +317,21 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
                   step="500"
                   value={replayDebtUsdc}
                   onChange={(e) => setReplayDebtUsdc(Math.max(500, Number(e.target.value)))}
-                  className="w-full rounded-lg border border-[#C4CDD8] bg-white p-2 font-mono text-xs font-bold text-[#111827] transition-all hover:border-[#667085] focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
+                  className="w-full rounded-lg border-2 border-[#15120F] bg-[#FFFAF0] p-2 font-mono text-xs font-bold text-[#15120F] shadow-[2px_2px_0_#15120F] transition-all focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
                 />
               </div>
             </div>
 
-            {/* Target HF Configuration */}
+            {/* Target HF Slider */}
             <div>
-              <div className="mb-1 flex items-center justify-between text-xs font-semibold text-[#111827]">
-                <span>ShadowGuard Target HF</span>
-                <span className="font-mono font-bold text-[#0000FF] tabular-nums">{replayTargetHf.toFixed(2)} HF</span>
+              <div className="mb-1 flex items-center justify-between text-xs font-bold text-[#15120F]">
+                <label htmlFor="replay-target-hf">ShadowGuard Target HF</label>
+                <span className="font-mono font-bold text-[#0000FF] tabular-nums">
+                  {replayTargetHf.toFixed(2)} HF
+                </span>
               </div>
               <input
+                id="replay-target-hf"
                 type="range"
                 min="1.10"
                 max="1.50"
@@ -343,72 +340,88 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
                 onChange={(e) => setReplayTargetHf(Number(e.target.value))}
                 className="w-full cursor-pointer accent-[#0000FF]"
               />
-              <span className="text-[10px] text-[#667085]">Auto-repayment restores loan to this threshold in Block 1.</span>
+              <span className="mt-1 block text-[10px] text-[#6D6558]">
+                Auto-repayment restores loan to this threshold in Block 1.
+              </span>
             </div>
 
             {/* Step Timeline Player */}
-            <div className="border-t border-[#D9E0E8] pt-3">
-              <span className="mb-2 block text-xs font-semibold text-[#111827]">Execution Timeline Stage</span>
-              <div className="grid grid-cols-3 gap-1.5">
+            <div className="border-t border-[#E6DAC4] pt-4">
+              <span className="mb-2 block text-xs font-bold text-[#15120F]">Execution Timeline Stage</span>
+              <div className="grid grid-cols-3 gap-2">
                 {[
-                  { step: 1, label: '1. Friday Close', sub: 'Healthy (HF ' + replayerCalc.initialHf.toFixed(2) + ')' },
+                  { step: 1, label: '1. Friday Close', sub: `HF ${replayerCalc.initialHf.toFixed(2)}` },
                   { step: 2, label: '2. Weekend Crash', sub: `DEX -${activeEvent.gapPct}%` },
                   { step: 3, label: '3. Monday Snap', sub: 'Block 1 Defense' },
-                ].map(({ step, label, sub }) => (
-                  <button
-                    key={step}
-                    type="button"
-                    onClick={() => setReplayStep(step)}
-                    className={`rounded-lg p-2.5 text-left transition-all duration-150 active:scale-[0.98] ${
-                      replayStep === step
-                        ? 'border-2 border-[#0000FF] bg-[#0000FF]/[0.06] shadow-xs'
-                        : 'border border-[#C4CDD8] bg-white hover:border-[#0000FF] hover:bg-[#0000FF]/[0.03]'
-                    }`}
-                  >
-                    <span className="block text-[11px] font-bold text-[#111827]">{label}</span>
-                    <span className="mt-0.5 block text-[9px] text-[#667085]">{sub}</span>
-                  </button>
-                ))}
+                ].map(({ step, label, sub }) => {
+                  const isActive = replayStep === step;
+                  return (
+                    <button
+                      key={step}
+                      type="button"
+                      onClick={() => setReplayStep(step)}
+                      aria-pressed={isActive}
+                      className={`rounded-lg p-2.5 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
+                        isActive
+                          ? 'border-2 border-[#15120F] bg-[#0000FF] text-white shadow-[2px_2px_0_#15120F]'
+                          : 'border border-[#15120F] bg-[#FFFAF0] text-[#15120F] hover:bg-[#F5EEDB] active:translate-x-[1px] active:translate-y-[1px]'
+                      }`}
+                    >
+                      <span className="block text-[11px] font-bold">{label}</span>
+                      <span
+                        className={`mt-0.5 block font-mono text-[9px] ${
+                          isActive ? 'text-white/90' : 'text-[#6D6558]'
+                        }`}
+                      >
+                        {sub}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
 
           {/* Right Column: Comparative Crash Simulation Results (7 cols) */}
-          <div className="flex flex-col justify-between gap-4 rounded-lg border border-[#D9E0E8] p-5 lg:col-span-7 bg-white">
+          <div className="flex flex-col justify-between gap-4 rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] p-5 shadow-[2px_2px_0_#15120F] lg:col-span-7">
             <div>
-              <div className="flex items-center justify-between border-b border-[#D9E0E8] pb-3">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#667085]">
-                  Crash Event Outcome: {activeEvent.name} (-{activeEvent.gapPct}%)
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6DAC4] pb-3">
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#6D6558]">
+                  Outcome · {activeEvent.name} ({activeEvent.stock})
                 </span>
-                <span className="font-mono text-xs font-bold text-[#B42318] tabular-nums">
+                <span className="rounded-md border border-[#15120F] bg-[#E0353A]/15 px-2.5 py-0.5 font-mono text-xs font-bold text-[#E0353A] tabular-nums">
                   Drop: -{activeEvent.gapPct.toFixed(1)}%
                 </span>
               </div>
 
-              {/* Dual Comparison Cards */}
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* WITHOUT SHADOWGUARD */}
-                <div className={`rounded-lg border p-4 ${
-                  replayerCalc.isLiquidated
-                    ? 'border-[#B42318]/40 bg-[#B42318]/10'
-                    : 'border-[#B45309]/40 bg-[#B45309]/10'
-                }`}>
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#B42318]">WITHOUT DEFENSE</span>
-                    <span className="font-mono text-sm font-bold text-[#B42318] tabular-nums">
+              {/* Dual Comparison Cards: Strong Visual Separation */}
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {/* WITHOUT DEFENSE */}
+                <div
+                  className={`rounded-xl border-2 border-[#15120F] p-4 shadow-[2px_2px_0_#15120F] ${
+                    replayerCalc.isLiquidated ? 'bg-[#E0353A]/12' : 'bg-[#FFC83D]/20'
+                  }`}
+                >
+                  <div className="flex items-center justify-between border-b border-[#15120F]/15 pb-2">
+                    <span className="rounded bg-[#E0353A] px-2 py-0.5 font-mono text-[10px] font-bold text-white border border-[#15120F]">
+                      WITHOUT DEFENSE
+                    </span>
+                    <span className="font-mono text-sm font-bold text-[#E0353A] tabular-nums">
                       HF {replayerCalc.shockedHf.toFixed(3)}
                     </span>
                   </div>
-                  <div className="mt-3 space-y-1.5 text-xs">
-                    <div className="flex justify-between text-[11px] text-[#B42318]">
-                      <span>Post-Shock Collateral:</span>
+                  <div className="mt-3 space-y-2 text-xs">
+                    <div className="flex justify-between text-[11px] text-[#15120F]">
+                      <span className="text-[#6D6558]">Post-Shock Collateral:</span>
                       <span className="font-mono font-bold tabular-nums">{formatUsd(replayerCalc.shockedCollateral)}</span>
                     </div>
-                    <div className="flex justify-between text-[11px] text-[#B42318]">
-                      <span>Liquidation Status:</span>
-                      <span className="font-semibold">{replayerCalc.isLiquidated ? 'LIQUIDATED (HF < 1.00)' : 'HIGH RISK'}</span>
+                    <div className="flex justify-between text-[11px] text-[#15120F]">
+                      <span className="text-[#6D6558]">Liquidation Status:</span>
+                      <span className="font-bold text-[#E0353A]">
+                        {replayerCalc.isLiquidated ? 'LIQUIDATED (HF < 1.00)' : 'HIGH RISK'}
+                      </span>
                     </div>
-                    <div className="flex justify-between border-t border-[#B42318]/30 pt-1.5 text-[11px] font-bold text-[#B42318]">
+                    <div className="flex justify-between border-t border-[#15120F]/15 pt-2 text-[11px] font-bold text-[#E0353A]">
                       <span>Liquidation Penalty Loss:</span>
                       <span className="font-mono tabular-nums">{formatUsd(replayerCalc.liquidationPenaltyUsd)}</span>
                     </div>
@@ -416,23 +429,27 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
                 </div>
 
                 {/* WITH SHADOWGUARD */}
-                <div className="rounded-lg border border-[#15803D]/40 bg-[#15803D]/10 p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#15803D]">WITH SHADOWGUARD</span>
-                    <span className="font-mono text-sm font-bold text-[#15803D] tabular-nums">
+                <div className="rounded-xl border-2 border-[#15120F] bg-[#0E9A52]/12 p-4 shadow-[2px_2px_0_#15120F]">
+                  <div className="flex items-center justify-between border-b border-[#15120F]/15 pb-2">
+                    <span className="rounded bg-[#0E9A52] px-2 py-0.5 font-mono text-[10px] font-bold text-white border border-[#15120F]">
+                      WITH SHADOWGUARD
+                    </span>
+                    <span className="font-mono text-sm font-bold text-[#0E9A52] tabular-nums">
                       HF {replayerCalc.protectedHf.toFixed(2)}
                     </span>
                   </div>
-                  <div className="mt-3 space-y-1.5 text-xs">
-                    <div className="flex justify-between text-[11px] text-[#15803D]">
-                      <span>GIVER Repay in Block 1:</span>
-                      <span className="font-mono font-bold text-[#0000FF] tabular-nums">{formatUsd(replayerCalc.requiredRepayUsdc)}</span>
+                  <div className="mt-3 space-y-2 text-xs">
+                    <div className="flex justify-between text-[11px] text-[#15120F]">
+                      <span className="text-[#6D6558]">GIVER Repay in Block 1:</span>
+                      <span className="font-mono font-bold text-[#0000FF] tabular-nums">
+                        {formatUsd(replayerCalc.requiredRepayUsdc)}
+                      </span>
                     </div>
-                    <div className="flex justify-between text-[11px] text-[#15803D]">
-                      <span>Liquidation Avoided:</span>
-                      <span className="font-semibold">100% PREVENTED</span>
+                    <div className="flex justify-between text-[11px] text-[#15120F]">
+                      <span className="text-[#6D6558]">Liquidation Avoided:</span>
+                      <span className="font-bold text-[#0E9A52]">100% PREVENTED</span>
                     </div>
-                    <div className="flex justify-between border-t border-[#15803D]/30 pt-1.5 text-[11px] font-bold text-[#15803D]">
+                    <div className="flex justify-between border-t border-[#15120F]/15 pt-2 text-[11px] font-bold text-[#0E9A52]">
                       <span>Capital Protected:</span>
                       <span className="font-mono tabular-nums">+{formatUsd(replayerCalc.dollarsSaved)}</span>
                     </div>
@@ -440,19 +457,47 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
                 </div>
               </div>
 
-              {/* Execution Summary Alert */}
-              <div className="mt-4 rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-3.5 text-xs leading-relaxed text-[#667085]">
-                <strong className="text-[#111827]">Mechanism Trace:</strong> On Monday 9:30 AM ET opening bell, Chainlink snapped from {formatUsd(replayCollateralValue)} to {formatUsd(replayerCalc.shockedCollateral)}. ShadowGuard detected health degradation and executed <code className="rounded bg-white border border-[#D9E0E8] px-1.5 py-0.5 font-mono font-bold text-[#0000FF]">repayOnBehalfOf({formatUsd(replayerCalc.requiredRepayUsdc)})</code> in the very first block, preserving the borrower&apos;s equity collateral.
+              {/* Mechanism Trace */}
+              <div className="mt-4 rounded-xl border border-[#15120F]/25 bg-[#FBF3E1] p-4 text-xs leading-relaxed text-[#6D6558]">
+                <span className="mr-1.5 inline-block rounded border border-[#15120F] bg-[#FFFAF0] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#15120F]">
+                  {replayStep === 1
+                    ? 'STAGE 1 · FRIDAY CLOSE'
+                    : replayStep === 2
+                    ? 'STAGE 2 · WEEKEND CRASH'
+                    : 'STAGE 3 · MONDAY SNAP'}
+                </span>
+                <strong className="text-[#15120F]">Mechanism Trace:</strong>{' '}
+                {replayStep === 1 ? (
+                  <>
+                    At Friday 4:00 PM ET settlement, collateral is valued at {formatUsd(replayCollateralValue)} with {formatUsd(replayDebtUsdc)} USDC debt (HF {replayerCalc.initialHf.toFixed(2)}). Pre-authorization is armed ahead of off-hours risk.
+                  </>
+                ) : replayStep === 2 ? (
+                  <>
+                    Over the weekend, Aerodrome 24/7 DEX reprices {activeEvent.stock} by -{activeEvent.gapPct.toFixed(1)}% toward {formatUsd(replayerCalc.shockedCollateral)} while Chainlink equity feeds remain frozen at Friday settlement.
+                  </>
+                ) : (
+                  <>
+                    On Monday 9:30 AM ET opening bell, Chainlink snapped from {formatUsd(replayCollateralValue)} to {formatUsd(replayerCalc.shockedCollateral)}. ShadowGuard detected health degradation and executed{' '}
+                    <code className="rounded border border-[#15120F] bg-[#FFFAF0] px-1.5 py-0.5 font-mono font-bold text-[#0000FF]">
+                      repayOnBehalfOf({formatUsd(replayerCalc.requiredRepayUsdc)})
+                    </code>{' '}
+                    in Block 1, preserving borrower collateral.
+                  </>
+                )}
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-[#D9E0E8] pt-3.5">
-              <span className="text-xs text-[#667085]">
-                Configure pre-authorization for <strong className="font-mono text-[#111827]">{formatUsd(replayerCalc.requiredRepayUsdc)} USDC</strong> on the Guard Console.
+            <div className="flex flex-col gap-3 border-t border-[#E6DAC4] pt-4 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-xs text-[#6D6558]">
+                Configure pre-authorization for{' '}
+                <strong className="font-mono font-bold text-[#15120F] tabular-nums">
+                  {formatUsd(replayerCalc.requiredRepayUsdc)} USDC
+                </strong>{' '}
+                on the Guard Console.
               </span>
               <Link
                 href="/guard"
-                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#0000FF] bg-[#0000FF] px-4 py-2 text-xs font-semibold text-white transition-all duration-150 hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_12px_rgba(0,0,255,0.22)] active:scale-[0.98]"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-[#15120F] bg-[#0000FF] px-4 py-2 text-xs font-bold text-white shadow-[2px_2px_0_#15120F] hover:shadow-[4px_4px_0_#15120F] hover:bg-[#0000DD] active:translate-x-[1px] active:translate-y-[1px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF]"
               >
                 <span>Shield in Guard Console</span>
                 <ArrowRight size={13} />
@@ -462,114 +507,129 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
         </div>
       </section>
 
-      {/* ── Base 200ms Canonical Block MEV Protection Architecture ───────── */}
-      <section aria-label="Base 200ms Block 1 MEV Protection Architecture" className="rounded-xl border-2 border-[#C4CDD8] bg-white p-6 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#D9E0E8] pb-4">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#0000FF]/30 bg-[#0000FF]/10 text-[#0000FF]">
+      {/* ── C. Automated Defense Execution (Base 200ms Block 1) ───────────── */}
+      <section
+        aria-label="Base 200ms Block 1 MEV Protection Architecture"
+        className="rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] p-6 shadow-[2px_2px_0_#15120F]"
+      >
+        <div className="flex flex-col gap-3 border-b border-[#E6DAC4] pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-[#15120F] bg-[#FBF3E1] text-[#0000FF] shadow-[2px_2px_0_#15120F]">
               <Zap size={16} />
             </span>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#0000FF]">
                   BASE CANONICAL ARCHITECTURE
                 </span>
-                <span className="rounded-md border border-[#15803D]/30 bg-[#15803D]/10 px-2 py-0.2 font-mono text-[10px] font-bold text-[#15803D]">
+                <span className="rounded-md border border-[#15120F] bg-[#0E9A52] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
                   5 Blocks / Sec (200ms)
                 </span>
               </div>
-              <h2 className="text-base font-bold text-[#111827] mt-0.5">
+              <h2 className="mt-1 text-base font-bold text-[#15120F]">
                 Why Automated Defense Must Execute in Base 200ms Block 1
               </h2>
             </div>
           </div>
-          <span className="text-xs text-[#667085] font-mono">
+          <span className="font-mono text-xs font-semibold text-[#6D6558]">
             Azul Upgrade Canonical Timing
           </span>
         </div>
 
-        <p className="mt-3 text-xs text-[#667085] leading-relaxed max-w-4xl">
+        <p className="mt-3.5 max-w-4xl text-xs leading-relaxed text-[#6D6558]">
           On Base, canonical blocks confirm every 200 milliseconds. When Wall Street opens Monday at 9:30:00 AM ET and Chainlink snaps, MEV searchers back-run the oracle update in the very same block. Manual borrower intervention is physically impossible in 200ms. ShadowGuard&apos;s pre-authorized GIVER integration preempts searchers in the first sub-block slot:
         </p>
 
-        {/* 200ms Canonical Block Timeline */}
-        <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          <div className="rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-4">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-[#111827]">T+0ms · Oracle Push</span>
-              <span className="font-mono text-[10px] text-[#667085]">Chainlink Node</span>
+        {/* 200ms Sequence Grid */}
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="rounded-xl border-2 border-[#15120F] bg-[#FBF3E1] p-4 shadow-[2px_2px_0_#15120F]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-xs font-bold text-[#15120F]">T+0ms · Oracle Push</span>
+              <span className="rounded border border-[#15120F]/30 bg-[#FFFAF0] px-2 py-0.5 font-mono text-[9px] font-bold text-[#6D6558]">
+                CHAINLINK NODE
+              </span>
             </div>
-            <p className="mt-1.5 text-[11px] text-[#667085] leading-relaxed">
+            <p className="mt-2 text-[11px] leading-relaxed text-[#6D6558]">
               Chainlink round update mined on Base Mainnet. Collateral value snaps down (-16.8%). Position HF degrades below 1.00.
             </p>
           </div>
 
-          <div className="rounded-lg border border-[#0000FF]/40 bg-[#0000FF]/[0.05] p-4">
-            <div className="flex items-center justify-between">
+          <div className="rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] p-4 shadow-[2px_2px_0_#15120F]">
+            <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-xs font-bold text-[#0000FF]">T+40ms · GIVER Repay</span>
-              <span className="rounded-md bg-[#0000FF] px-2 py-0.2 font-mono text-[9px] font-bold text-white">SHADOWGUARD</span>
+              <span className="rounded border border-[#15120F] bg-[#0000FF] px-2 py-0.5 font-mono text-[9px] font-bold text-white">
+                SHADOWGUARD
+              </span>
             </div>
-            <p className="mt-1.5 text-[11px] text-[#111827] leading-relaxed">
-              Keeper calls <code className="rounded bg-white border border-[#0000FF]/30 px-1 py-0.2 font-mono font-bold text-[#0000FF]">repayOnBehalfOf()</code>. Pre-authorized USDC restores HF to 1.35. Gas cost: &lt; $0.0004 USD.
+            <p className="mt-2 text-[11px] leading-relaxed text-[#15120F]">
+              Keeper calls{' '}
+              <code className="rounded border border-[#15120F]/25 bg-[#FBF3E1] px-1 py-0.5 font-mono font-bold text-[#0000FF]">
+                repayOnBehalfOf()
+              </code>
+              . Pre-authorized USDC restores HF to 1.35. Gas cost: &lt; $0.0004 USD.
             </p>
           </div>
 
-          <div className="rounded-lg border border-[#B42318]/40 bg-[#B42318]/10 p-4">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-[#B42318]">T+120ms · MEV Reverts</span>
-              <span className="rounded-md bg-[#B42318] px-2 py-0.2 font-mono text-[9px] font-bold text-white">SEARCHER</span>
+          <div className="rounded-xl border-2 border-[#15120F] bg-[#E0353A]/10 p-4 shadow-[2px_2px_0_#15120F]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-xs font-bold text-[#E0353A]">T+120ms · MEV Reverts</span>
+              <span className="rounded border border-[#15120F] bg-[#E0353A] px-2 py-0.5 font-mono text-[9px] font-bold text-white">
+                SEARCHER
+              </span>
             </div>
-            <p className="mt-1.5 text-[11px] text-[#B42318] leading-relaxed">
-              Searcher bot attempts <code className="rounded bg-white border border-[#B42318]/30 px-1 py-0.2 font-mono text-[#B42318]">liquidate()</code>. Transaction REVERTS because HF is already healthy. 5.0% penalty saved!
+            <p className="mt-2 text-[11px] leading-relaxed text-[#15120F]">
+              Searcher bot attempts{' '}
+              <code className="rounded border border-[#15120F]/25 bg-[#FFFAF0] px-1 py-0.5 font-mono font-bold text-[#E0353A]">
+                liquidate()
+              </code>
+              . Transaction REVERTS because HF is already healthy. 5.0% penalty saved!
             </p>
           </div>
         </div>
 
         {/* Economic Payoff Bar */}
-        <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg border border-[#15803D]/40 bg-[#15803D]/10 p-4 text-xs text-[#15803D]">
+        <div className="mt-4 flex flex-col gap-3 rounded-xl border-2 border-[#15120F] bg-[#0E9A52]/12 p-4 text-xs sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <strong className="block text-xs font-bold text-[#15803D]">
+            <strong className="block text-xs font-bold text-[#0E9A52]">
               Economic Comparison on Base: 5.0% Liquidation Penalty vs. $0.0004 Keeper Cost
             </strong>
-            <span className="text-[11px] text-[#15803D]">
+            <span className="mt-0.5 block text-[11px] text-[#15120F]">
               On a $12,000 collateral loan, standard Aave V4 liquidation seizes $600.00 in liquidation bonus. ShadowGuard keeper execution costs less than a tenth of a cent on Base.
             </span>
           </div>
-          <span className="shrink-0 rounded-md border border-[#15803D]/40 bg-white px-3 py-1 font-mono text-xs font-bold text-[#15803D]">
+          <span className="shrink-0 self-start sm:self-auto rounded-lg border-2 border-[#15120F] bg-[#FFFAF0] px-3 py-1.5 font-mono text-xs font-bold text-[#0E9A52] shadow-[2px_2px_0_#15120F]">
             99.9% Net Capital Saved
           </span>
         </div>
       </section>
 
-      {/* ── FEATURE 2: Statistical Value-at-Risk (VaR) Engine ─────────────── */}
-      <section aria-labelledby="var-heading" className="rounded-xl border-2 border-[#C4CDD8] bg-white p-6 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#D9E0E8] pb-4">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#B45309]/30 bg-[#B45309]/10 text-[#B45309]">
+      {/* ── D. Statistical Value-at-Risk (VaR) Engine ─────────────────────── */}
+      <section aria-labelledby="var-heading" className="rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] p-6 shadow-[2px_2px_0_#15120F]">
+        <div className="flex flex-col gap-2 border-b border-[#E6DAC4] pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-[#15120F] bg-[#FBF3E1] text-[#9E6A00] shadow-[2px_2px_0_#15120F]">
               <Sliders size={16} />
             </span>
             <div>
-              <h2 id="var-heading" className="text-base font-bold text-[#111827]">
+              <h2 id="var-heading" className="text-base font-bold text-[#15120F]">
                 Empirical Weekend Value-at-Risk (VaR) &amp; Liquidation Odds
               </h2>
-              <p className="text-xs text-[#667085]">
+              <p className="text-xs text-[#6D6558]">
                 Calculated dynamically from the 5-year MAG7 dataset of 1,575 weekend and 350 holiday opening intervals.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="rounded-md border border-[#D9E0E8] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#111827]">
-              n=1,575 Weekends
-            </span>
-          </div>
+          <span className="self-start sm:self-auto rounded-md border border-[#15120F] bg-[#FBF3E1] px-2.5 py-1 font-mono text-xs font-bold text-[#15120F]">
+            n=1,575 Weekends
+          </span>
         </div>
 
-        <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Slider Input Column (5 cols) */}
-          <div className="rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-4.5 lg:col-span-5 space-y-4">
+          <div className="space-y-4 rounded-xl border border-[#15120F]/25 bg-[#FBF3E1] p-5 lg:col-span-5">
             <div>
-              <div className="flex items-center justify-between text-xs font-bold text-[#111827] mb-1">
+              <div className="mb-1.5 flex items-center justify-between text-xs font-bold text-[#15120F]">
                 <label htmlFor="hf-slider">Your Current Position Health Factor</label>
                 <span className="font-mono text-base font-bold text-[#0000FF] tabular-nums">
                   {userHealthFactor.toFixed(2)} HF
@@ -585,7 +645,7 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
                 onChange={(e) => setUserHealthFactor(Number(e.target.value))}
                 className="w-full cursor-pointer accent-[#0000FF]"
               />
-              <div className="flex justify-between text-[10px] text-[#667085] mt-1 font-mono">
+              <div className="mt-1 flex justify-between font-mono text-[10px] text-[#6D6558]">
                 <span>1.05 (Extreme Risk)</span>
                 <span>1.35 (Safe)</span>
                 <span>2.00 (Fortress)</span>
@@ -593,7 +653,7 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
             </div>
 
             {/* Quick Presets */}
-            <div className="flex flex-wrap gap-1.5 border-t border-[#D9E0E8] pt-3">
+            <div className="flex flex-wrap gap-1.5 border-t border-[#E6DAC4] pt-3">
               {[
                 { label: 'HF 1.10 (Borderline)', val: 1.10 },
                 { label: 'HF 1.18 (Spoke Median)', val: 1.18 },
@@ -604,10 +664,10 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
                   key={label}
                   type="button"
                   onClick={() => setUserHealthFactor(val)}
-                  className={`rounded-md px-2.5 py-1 text-[11px] transition-all duration-150 active:scale-[0.98] ${
+                  className={`rounded-md px-2.5 py-1 text-[11px] transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
                     userHealthFactor === val
-                      ? 'border-2 border-[#0000FF] bg-[#0000FF] text-white font-semibold shadow-xs'
-                      : 'border border-[#C4CDD8] bg-white font-medium text-[#667085] hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04]'
+                      ? 'border-2 border-[#15120F] bg-[#0000FF] font-bold text-white shadow-[2px_2px_0_#15120F]'
+                      : 'border border-[#15120F] bg-[#FFFAF0] font-semibold text-[#15120F] hover:bg-[#F5EEDB]'
                   }`}
                 >
                   {label}
@@ -615,50 +675,74 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
               ))}
             </div>
 
-            <div className="rounded-lg border border-[#0000FF]/30 bg-[#0000FF]/[0.05] p-3 text-xs text-[#111827]">
-              <strong>Equation:</strong> Maximum survivable gap drop is <code className="font-mono font-semibold text-[#0000FF]">1 - (1 / HF) = -{varStats.maxDropTolerancePct.toFixed(1)}%</code>. Any opening drop greater than this triggers liquidation.
+            <div className="rounded-lg border border-[#15120F]/25 bg-[#FFFAF0] p-3 text-xs leading-relaxed text-[#15120F]">
+              <strong>Equation:</strong> Maximum survivable gap drop is{' '}
+              <code className="font-mono font-bold text-[#0000FF] tabular-nums">
+                1 - (1 / HF) = -{varStats.maxDropTolerancePct.toFixed(1)}%
+              </code>
+              . Any opening drop greater than this triggers liquidation.
             </div>
           </div>
 
           {/* Statistical Output Cards (7 cols) */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 lg:col-span-7">
-            <div className="rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-4">
-              <span className="text-[11px] font-medium text-[#667085] block">Max Gap Tolerance</span>
-              <span className="font-mono text-xl font-bold text-[#B42318] block mt-1 tabular-nums">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 lg:col-span-7">
+            <div className="rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] p-4 shadow-[2px_2px_0_#15120F]">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#6D6558]">
+                Max Gap Tolerance
+              </span>
+              <span className="mt-1.5 block font-mono text-xl font-bold text-[#E0353A] tabular-nums">
                 -{varStats.maxDropTolerancePct.toFixed(1)}%
               </span>
-              <span className="text-[10px] text-[#667085] block mt-1">Before liquidation</span>
+              <span className="mt-1 block text-[10px] text-[#6D6558]">Before liquidation</span>
             </div>
 
-            <div className="rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-4">
-              <span className="text-[11px] font-medium text-[#667085] block">Liquidation Probability</span>
-              <span className={`font-mono text-xl font-bold block mt-1 tabular-nums ${
-                varStats.liquidationProbPct > 10 ? 'text-[#B42318]' : varStats.liquidationProbPct > 3 ? 'text-[#B45309]' : 'text-[#15803D]'
-              }`}>
+            <div className="rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] p-4 shadow-[2px_2px_0_#15120F]">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#6D6558]">
+                Liquidation Probability
+              </span>
+              <span
+                className={`mt-1.5 block font-mono text-xl font-bold tabular-nums ${
+                  varStats.liquidationProbPct > 10
+                    ? 'text-[#E0353A]'
+                    : varStats.liquidationProbPct > 3
+                    ? 'text-[#9E6A00]'
+                    : 'text-[#0E9A52]'
+                }`}
+              >
                 {varStats.liquidationProbPct.toFixed(1)}%
               </span>
-              <span className="text-[10px] text-[#667085] block mt-1">Any given weekend</span>
+              <span className="mt-1 block text-[10px] text-[#6D6558]">
+                {varStats.riskTier} · Any given weekend
+              </span>
             </div>
 
-            <div className="rounded-lg border border-[#D9E0E8] bg-[#F8FAFC] p-4">
-              <span className="text-[11px] font-medium text-[#667085] block">Historical Frequency</span>
-              <span className="font-mono text-xs font-semibold text-[#111827] block mt-2">
+            <div className="rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] p-4 shadow-[2px_2px_0_#15120F]">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#6D6558]">
+                Historical Frequency
+              </span>
+              <span className="mt-2 block font-mono text-xs font-bold text-[#15120F]">
                 {varStats.freqLabel}
               </span>
-              <span className="text-[10px] text-[#667085] block mt-1">5-year MAG7 basis</span>
+              <span className="mt-1 block text-[10px] text-[#6D6558]">5-year MAG7 basis</span>
             </div>
 
-            <div className="rounded-lg border border-[#0000FF]/30 bg-[#0000FF]/[0.05] p-4 sm:col-span-3">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="rounded-xl border-2 border-[#15120F] bg-[#FBF3E1] p-4 shadow-[2px_2px_0_#15120F] sm:col-span-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <span className="text-xs font-bold text-[#111827]">Recommended Pre-Authorized Buffer</span>
-                  <p className="text-xs text-[#667085] mt-0.5">
-                    Pre-authorizing <strong className="font-mono text-[#0000FF]">{formatUsd(varStats.recommendedBufferUsdc)} USDC</strong> reduces weekend liquidation risk below 0.1%.
+                  <span className="text-xs font-bold text-[#15120F]">
+                    Recommended Pre-Authorized Buffer
+                  </span>
+                  <p className="mt-0.5 text-xs text-[#6D6558]">
+                    Pre-authorizing{' '}
+                    <strong className="font-mono font-bold text-[#0000FF] tabular-nums">
+                      {formatUsd(varStats.recommendedBufferUsdc)} USDC
+                    </strong>{' '}
+                    reduces weekend liquidation risk below 0.1%.
                   </p>
                 </div>
                 <Link
                   href="/guard"
-                  className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#0000FF] bg-[#0000FF] px-4 py-2 text-xs font-semibold text-white transition-all duration-150 hover:bg-[#0000DD] hover:border-[#0000DD] hover:shadow-[0_4px_12px_rgba(0,0,255,0.22)] active:scale-[0.98] shrink-0"
+                  className="inline-flex shrink-0 items-center gap-1.5 self-start sm:self-auto rounded-lg border-2 border-[#15120F] bg-[#0000FF] px-4 py-2 text-xs font-bold text-white shadow-[2px_2px_0_#15120F] hover:shadow-[4px_4px_0_#15120F] hover:bg-[#0000DD] active:translate-x-[1px] active:translate-y-[1px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF]"
                 >
                   <span>Pre-Authorize ${varStats.recommendedBufferUsdc}</span>
                   <ArrowRight size={13} />
@@ -669,26 +753,28 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
         </div>
       </section>
 
-      {/* ── FEATURE 3: Filterable Historical Event Matrix ─────────────────── */}
-      <section aria-labelledby="catalog-heading" className="rounded-xl border-2 border-[#C4CDD8] bg-white p-6 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#D9E0E8] pb-4">
+      {/* ── E. Historical MAG7 Crash Catalog & Event Log ──────────────────── */}
+      <section aria-labelledby="catalog-heading" className="rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] p-6 shadow-[2px_2px_0_#15120F]">
+        <div className="flex flex-col gap-3 border-b border-[#E6DAC4] pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 id="catalog-heading" className="text-base font-bold text-[#111827]">
+            <h2 id="catalog-heading" className="text-base font-bold text-[#15120F]">
               Historical MAG7 Crash Catalog &amp; Event Log
             </h2>
-            <p className="text-xs text-[#667085] mt-0.5">
+            <p className="mt-0.5 text-xs text-[#6D6558]">
               Filter recorded market events and simulate how your loan survives each specific drop.
             </p>
           </div>
 
-          <div className="flex rounded-lg border border-[#C4CDD8] bg-[#F8FAFC] p-1">
+          <div className="flex flex-wrap rounded-lg border-2 border-[#15120F] bg-[#FBF3E1] p-1 shadow-xs">
             {(['All', 'Crisis', 'Earnings', 'Macro'] as const).map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setCatalogFilter(cat)}
-                className={`rounded-md px-3 py-1 text-xs font-semibold transition-all duration-150 ${
-                  catalogFilter === cat ? 'bg-[#0000FF] text-white shadow-xs' : 'text-[#667085] hover:text-[#0000FF] hover:bg-white'
+                className={`rounded-md px-3 py-1.5 text-xs font-bold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] ${
+                  catalogFilter === cat
+                    ? 'border border-[#15120F] bg-[#0000FF] text-white shadow-xs'
+                    : 'text-[#6D6558] hover:bg-[#FFFAF0] hover:text-[#15120F]'
                 }`}
               >
                 {cat}
@@ -697,125 +783,142 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
           </div>
         </div>
 
-        <div className="mt-4 overflow-hidden rounded-xl border border-[#C4CDD8] bg-white">
+        <div className="mt-4 overflow-hidden rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] shadow-[2px_2px_0_#15120F]">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#C4CDD8] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wider text-[#667085]">
+              <thead className="border-b-2 border-[#15120F] bg-[#FBF3E1] text-[10px] font-bold uppercase tracking-wider text-[#15120F]">
                 <tr>
-                  <th className="px-4 py-3">Event Date</th>
-                  <th className="px-4 py-3">Historical Incident</th>
-                  <th className="px-4 py-3">Category</th>
-                  <th className="px-4 py-3">Asset</th>
-                  <th className="px-4 py-3 text-right">Opening Gap Drop</th>
-                  <th className="px-4 py-3 text-center">Liquidation Threshold</th>
-                  <th className="px-4 py-3 text-right">Action</th>
+                  <th scope="col" className="px-4 py-3 whitespace-nowrap">Event Date</th>
+                  <th scope="col" className="px-4 py-3">Historical Incident</th>
+                  <th scope="col" className="px-4 py-3 whitespace-nowrap">Category</th>
+                  <th scope="col" className="px-4 py-3 whitespace-nowrap">Asset</th>
+                  <th scope="col" className="px-4 py-3 text-right whitespace-nowrap">Opening Gap Drop</th>
+                  <th scope="col" className="px-4 py-3 text-center whitespace-nowrap">Liquidation Threshold</th>
+                  <th scope="col" className="px-4 py-3 text-right whitespace-nowrap">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D9E0E8]">
-                {filteredCatalog.map((item) => (
-                  <tr key={item.id} className="transition-colors duration-150 hover:bg-[#0000FF]/[0.03]">
-                    <td className="px-4 py-3 font-mono text-[11px] text-[#667085]">{item.date}</td>
-                    <td className="px-4 py-3">
-                      <span className="font-bold text-[#111827] block">{item.name}</span>
-                      <span className="text-[11px] text-[#667085]">{item.description}</span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="rounded-md border border-[#D9E0E8] bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-semibold text-[#667085]">
-                        {item.category}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 font-mono font-bold text-[#0000FF]">{item.stock}</td>
-                    <td className="px-4 py-3 text-right font-mono font-bold text-[#B42318] tabular-nums">
-                      -{item.gapPct.toFixed(1)}%
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <span className="font-mono text-xs font-semibold text-[#B45309] tabular-nums">
-                        HF &lt; {(1 / (1 - item.gapPct / 100)).toFixed(2)}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedEventId(item.id);
-                          window.scrollTo({ top: 120, behavior: 'smooth' });
-                        }}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#C4CDD8] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#111827] transition-all duration-150 hover:border-[#0000FF] hover:bg-[#0000FF] hover:text-white active:scale-[0.98]"
-                      >
-                        <Play size={10} />
-                        <span>Replay</span>
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+              <tbody className="divide-y divide-[#E6DAC4] bg-[#FFFAF0]">
+                {filteredCatalog.map((item) => {
+                  const isSelected = selectedEventId === item.id;
+                  return (
+                    <tr
+                      key={item.id}
+                      className={`transition-colors duration-150 ${
+                        isSelected ? 'bg-[#FBF3E1]' : 'hover:bg-[#FBF3E1]/75'
+                      }`}
+                    >
+                      <td className="px-4 py-3.5 font-mono text-[11px] font-medium text-[#6D6558] whitespace-nowrap">
+                        {item.date}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <span className="block font-bold text-[#15120F]">{item.name}</span>
+                        <span className="mt-0.5 block text-[11px] text-[#6D6558]">{item.description}</span>
+                      </td>
+                      <td className="px-4 py-3.5 whitespace-nowrap">
+                        <span className="rounded-md border border-[#15120F]/30 bg-[#FBF3E1] px-2 py-0.5 font-mono text-[10px] font-bold text-[#6D6558]">
+                          {item.category}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 font-mono font-bold text-[#0000FF] whitespace-nowrap">
+                        {item.stock}
+                      </td>
+                      <td className="px-4 py-3.5 text-right font-mono font-bold text-[#E0353A] tabular-nums whitespace-nowrap">
+                        -{item.gapPct.toFixed(1)}%
+                      </td>
+                      <td className="px-4 py-3.5 text-center whitespace-nowrap">
+                        <span className="rounded-md border border-[#15120F]/25 bg-[#FFC83D]/25 px-2 py-0.5 font-mono text-xs font-bold text-[#9E6A00] tabular-nums">
+                          HF &lt; {(1 / (1 - item.gapPct / 100)).toFixed(2)}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedEventId(item.id);
+                            window.scrollTo({ top: 120, behavior: 'smooth' });
+                          }}
+                          className={`inline-flex items-center gap-1 rounded-lg border-2 border-[#15120F] px-3 py-1.5 text-[11px] font-bold shadow-[1px_1px_0_#15120F] transition-all duration-150 active:translate-x-[1px] active:translate-y-[1px] ${
+                            isSelected
+                              ? 'bg-[#0000FF] text-white'
+                              : 'bg-[#FFFAF0] text-[#15120F] hover:bg-[#0000FF] hover:text-white'
+                          }`}
+                        >
+                          <Play size={10} />
+                          <span>{isSelected ? 'Selected' : 'Replay'}</span>
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      {/* ── FEATURE 4: Live DEX vs Chainlink Spread Monitor (Preserved) ───── */}
-      <section aria-labelledby="live-spreads-heading" className="rounded-xl border-2 border-[#C4CDD8] bg-white p-6 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#D9E0E8] pb-4">
+      {/* ── F. Live DEX vs Chainlink Spread Timeline ──────────────────────── */}
+      <section aria-labelledby="live-spreads-heading" className="rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] p-6 shadow-[2px_2px_0_#15120F]">
+        <div className="flex flex-col gap-3 border-b border-[#E6DAC4] pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 id="live-spreads-heading" className="text-base font-bold text-[#111827]">
+            <h2 id="live-spreads-heading" className="text-base font-bold text-[#15120F]">
               Live Off-Hours DEX vs. Chainlink Spread Timeline
             </h2>
-            <p className="text-xs text-[#667085] mt-0.5">
+            <p className="mt-0.5 text-xs text-[#6D6558]">
               Continuously logged percentage divergence between Aerodrome DEX pool pricing and frozen Chainlink oracles.
             </p>
           </div>
 
           {/* Series Toggles */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {[
-              { label: 'NVDAc', show: showNvda, toggle: () => setShowNvda(!showNvda), color: '#15803D' },
+              { label: 'NVDAc', show: showNvda, toggle: () => setShowNvda(!showNvda), color: '#0E9A52' },
               { label: 'AAPLc', show: showAapl, toggle: () => setShowAapl(!showAapl), color: '#0000FF' },
-              { label: 'TSLAc', show: showTsla, toggle: () => setShowTsla(!showTsla), color: '#B45309' },
+              { label: 'TSLAc', show: showTsla, toggle: () => setShowTsla(!showTsla), color: '#9E6A00' },
             ].map(({ label, show, toggle, color }) => (
               <button
                 key={label}
                 type="button"
+                aria-pressed={show}
                 onClick={toggle}
-                className="flex items-center gap-1.5 rounded-lg border-2 px-3 py-1 text-xs font-semibold transition-all duration-150 active:scale-[0.98]"
-                style={{
-                  borderColor: show ? color : '#C4CDD8',
-                  color: show ? color : '#667085',
-                  backgroundColor: show ? '#FFFFFF' : '#F8FAFC',
-                }}
+                className={`flex items-center gap-1.5 rounded-lg border-2 border-[#15120F] px-3 py-1.5 font-mono text-xs font-bold transition-all duration-150 active:translate-x-[1px] active:translate-y-[1px] ${
+                  show
+                    ? 'bg-[#FBF3E1] text-[#15120F] shadow-[2px_2px_0_#15120F]'
+                    : 'bg-[#FFFAF0] text-[#6D6558] opacity-60 hover:opacity-100'
+                }`}
               >
-                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: show ? color : '#94A3B8' }} />
+                <span className="h-2.5 w-2.5 rounded-full border border-[#15120F]" style={{ backgroundColor: show ? color : '#E6DAC4' }} />
                 <span>{label}</span>
               </button>
             ))}
           </div>
         </div>
 
-        <div className="mt-4 h-64 w-full">
+        <div className="mt-4 h-72 w-full rounded-xl border border-[#15120F]/25 bg-[#FBF3E1] p-4">
           {mounted && chartPoints.length > 0 ? (
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={chartPoints} margin={{ top: 8, right: 16, left: -12, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="time" tick={{ fill: '#667085', fontSize: 11 }} />
-                <YAxis unit="%" tick={{ fill: '#667085', fontSize: 11 }} />
+              <LineChart data={chartPoints} margin={{ top: 10, right: 16, left: -8, bottom: 4 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E6DAC4" />
+                <XAxis dataKey="time" tick={{ fill: '#6D6558', fontSize: 11, fontWeight: 600 }} stroke="#15120F" />
+                <YAxis unit="%" tick={{ fill: '#6D6558', fontSize: 11, fontWeight: 600 }} stroke="#15120F" />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#FFFFFF',
-                    border: '2px solid #C4CDD8',
-                    borderRadius: '8px',
-                    color: '#111827',
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
+                    backgroundColor: '#FFFAF0',
+                    border: '2px solid #15120F',
+                    borderRadius: '10px',
+                    color: '#15120F',
+                    boxShadow: '4px 4px 0 #15120F',
                     fontSize: '12px',
+                    fontWeight: 600,
                   }}
                 />
-                <Legend />
-                {showNvda ? <Line type="monotone" dataKey="NVDAc" stroke="#15803D" strokeWidth={2} dot /> : null}
-                {showAapl ? <Line type="monotone" dataKey="AAPLc" stroke="#0000FF" strokeWidth={2} dot /> : null}
-                {showTsla ? <Line type="monotone" dataKey="TSLAc" stroke="#B45309" strokeWidth={2} dot /> : null}
+                <Legend wrapperStyle={{ fontSize: '12px', fontWeight: 700, paddingTop: '6px' }} />
+                {showNvda ? <Line type="monotone" dataKey="NVDAc" stroke="#0E9A52" strokeWidth={2.5} dot={{ r: 4 }} /> : null}
+                {showAapl ? <Line type="monotone" dataKey="AAPLc" stroke="#0000FF" strokeWidth={2.5} dot={{ r: 4 }} /> : null}
+                {showTsla ? <Line type="monotone" dataKey="TSLAc" stroke="#9E6A00" strokeWidth={2.5} dot={{ r: 4 }} /> : null}
               </LineChart>
             </ResponsiveContainer>
           ) : (
-            <div className="flex h-full items-center justify-center rounded-lg border border-dashed border-[#C4CDD8] bg-[#F8FAFC] text-xs text-[#667085]">
+            <div className="flex h-full items-center justify-center rounded-lg border-2 border-dashed border-[#15120F]/40 bg-[#FFFAF0] p-6 text-center text-xs font-semibold text-[#6D6558]">
               {!mounted ? 'Loading spread chart…' : 'Spread monitoring active. Real-time timeline populating from onchain DEX telemetry.'}
             </div>
           )}
