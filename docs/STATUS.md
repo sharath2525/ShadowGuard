@@ -41,3 +41,11 @@ Local check evidence has baseBlockNumber: null and explicitly marks chain contex
 See PROJECT_STATUS.md, docs/PRODUCT_AUDIT.md, docs/HACKATHON_STRATEGY.md, and ROADMAP.md for delivered changes and remaining work. Production readiness and accessibility conformance remain UNVERIFIED.
 
 Final presentation edit validation initially FAILED with TS1002: Unterminated string literal in SpreadsView.tsx. Failure output is preserved in evidence/review-web-types-edit-failure.json. The table markup was repaired directly; the revised-source check is recorded separately in evidence/review-web-types.json.
+
+
+## Page 2 UI Redesign (/architecture) — 2026-11-25
+
+- Scope: Updated ONLY Page 2 (`web/src/app/architecture/page.tsx` and `web/src/components/StockPriceTerminal.tsx`) to match Market Radar's warm editorial fintech theme (`#FBF3E1` / `#FFFAF0` / `#15120F` / `#0000FF`). Zero changes to Market Radar, other pages, calculations, APIs, or smart contracts.
+- TypeScript check (`npm --prefix web run typecheck`), emoji scan (`node scripts/find-emojis.mjs`), status check (`node scripts/verify-status.mjs`), and live browser verification at `1440x900`, `768x1024`, and `390x844` via Chrome DevTools MCP passed cleanly.
+- Production build (`npm --prefix web run build`) stalled at `Creating an optimized production build ...` (`build-diagnostics.json`: `buildStage: "compile"`, `useBuildWorker: "true"`) in both sandboxed and unsandboxed Windows shell invocations and was canceled; local production build output remains unverified from this session.
+- Earlier `VERIFIED` rows (`C-01`..`C-08`, `C-12`) remain untouched and point to existing evidence files under `evidence/`.

@@ -9,30 +9,36 @@ export default async function ArchitecturePage() {
   const data = await getRadarData();
 
   return (
-    <div className="space-y-6">
-      {/* Clean Institutional Header */}
-      <section aria-labelledby="arch-page-heading" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#D9E0E8] pb-4">
+    <div className="flex flex-col gap-6 pb-12">
+      {/* Editorial Fintech Page Header matching Market Radar */}
+      <section
+        aria-labelledby="arch-page-heading"
+        className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+      >
         <div>
-          <div className="flex items-center gap-2">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#0000FF] animate-pulse" />
-            <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#0000FF]">
-              REAL-TIME PRICING TERMINAL · 24/7 DEX VS 24/5 WALL ST
-            </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-md border-2 border-[#15120F] bg-[#FFFAF0] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0000FF] shadow-[2px_2px_0_#15120F]">
+              BASE 8453
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-md border-2 border-[#15120F] bg-[#FFFAF0] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0E9A52] shadow-[2px_2px_0_#15120F]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#0E9A52] animate-pulse" />
+              24/7 DEX vs 24/5 Wall St Pricing
+            </span>
           </div>
           <h1
             id="arch-page-heading"
-            className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111827] mt-1"
+            className="mt-2 text-2xl font-bold tracking-tight text-[#15120F] sm:text-3xl"
           >
             24/7 vs. 24/5 Tokenized Stock Prices
           </h1>
-          <p className="text-xs text-[#667085] mt-0.5 max-w-2xl">
-            Track real onchain DEX prices (24/7/365) against traditional Wall Street closing prices (24/5) and frozen Aave V4 oracles.
+          <p className="mt-1 max-w-2xl text-xs text-[#6D6558]">
+            Track real onchain DEX prices (24/7/365) against traditional Wall Street closing prices (24/5) and frozen Aave V4 oracles across {data.allBaseStocks?.length || 0} tokenized equities.
           </p>
         </div>
 
         <Link
           href="/docs"
-          className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#C4CDD8] bg-white px-3.5 py-2 text-xs font-semibold text-[#111827] transition-all duration-150 hover:border-[#0000FF] hover:text-[#0000FF] hover:bg-[#0000FF]/[0.04] hover:shadow-xs active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] shrink-0"
+          className="inline-flex shrink-0 items-center gap-1.5 self-start sm:self-auto rounded-lg border-2 border-[#15120F] bg-[#FFFAF0] px-3.5 py-2 text-xs font-bold text-[#15120F] shadow-[2px_2px_0_#15120F] hover:shadow-[4px_4px_0_#15120F] hover:bg-[#FBF3E1] active:translate-x-[1px] active:translate-y-[1px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] focus-visible:ring-offset-2"
         >
           <BookOpen size={14} />
           <span>Read Architecture Docs →</span>

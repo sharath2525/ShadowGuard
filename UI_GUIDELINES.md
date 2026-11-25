@@ -59,3 +59,18 @@ ShadowGuard connects exclusively to public Base Mainnet (8453) read-only nodes w
 5. `https://mainnet.base.org` (Base official node)
 
 *Note: Discontinued endpoints (`1rpc.io/base`) and Cloudflare-blocked endpoints (`base.llamarpc.com`) are strictly purged from all client/server transports.*
+
+---
+
+## 5. Comparison Tables & Telemetry Strips (Page 2 Standard)
+
+1. **Telemetry Status Grid (Non-Interactive):**
+   - Outer panel: `rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] p-5 shadow-[2px_2px_0_#15120F]`.
+   - Sub-blocks: 4-column responsive grid (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 border-t border-[#E6DAC4] pt-4`), each well styled with `rounded-lg border border-[#15120F]/20 bg-[#FBF3E1] px-3.5 py-2.5`.
+   - No hover lift or clickable affordance on static telemetry panels.
+2. **Data Comparison Tables:**
+   - Frame: `overflow-hidden rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] shadow-[2px_2px_0_#15120F]` with `overflow-x-auto` wrapper.
+   - Header (`thead`): `border-b-2 border-[#15120F] bg-[#FBF3E1] text-[10px] font-bold uppercase tracking-wider text-[#15120F]`.
+   - Rows (`tbody`): `divide-y divide-[#E6DAC4] bg-[#FFFAF0]`, row hover `hover:bg-[#FBF3E1]/75 transition-colors duration-150`.
+   - Tabular figures (`font-mono tabular-nums`), `whitespace-nowrap` on contract hashes, prices, status pills, and primary Base Blue action CTAs.
+   - Honest missing-price indicators (`—` and `NO PRICE DATA` / `No oracle feed`) when upstream feed data is unavailable.

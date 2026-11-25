@@ -130,3 +130,21 @@
   2. Applied this resilient multi-transport to `serverData.ts`, `Providers.tsx`, and `basenames.ts`.
   3. Sanitized error presentation in `GuardConsole.tsx` to display human-readable guidance with an integrated one-click "Retry" button.
   4. Verified live: Address querying on both `/guard` and Market Radar (`/`) resolves cleanly in <250ms with 0 errors.
+
+
+---
+
+## 6. Page 2: 24/7 vs. 24/5 Tokenized Stock Prices (`/architecture`) Redesign
+
+### 1. Summary of Changes
+- **Files Modified:**
+  - `web/src/app/architecture/page.tsx`
+  - `web/src/components/StockPriceTerminal.tsx`
+- **Design Alignment with Market Radar:**
+  - Unified page header (`BASE 8453` badge, `24/7 DEX vs 24/5 Wall St Pricing` live badge, bold `#15120F` typography, ink-bordered `Read Architecture Docs →` button).
+  - Non-interactive **Live 24/7 vs 24/5 Telemetry** panel with `2px #15120F` border, `2px 2px 0 #15120F` shadow, live ET clock + Monday countdown pill, and 4 separated `#FBF3E1` status wells (Wall Street Session, Layer 1 · 24/7 DEX, Layer 2 · TradFi Market, Layer 3 · Aave V4 Oracle).
+  - **Oracle Mechanics** strip matching Market Radar's gas telemetry HUD (`ORACLE MECHANICS` pill, `24 Hours` heartbeat, `0.50%` deviation, Monday opening bell note).
+  - **Stock Category Tabs & Filters:** Dynamic asset counts (`Minted on Base (72)`, `Aave V4 Collateral (8)`, `All Equities (358)`), Market Radar segmented tab bar, Grid/Table toggle, ink-bordered search input, and sector chips (`All Sectors`, `AI & Chips`, `Tech Giants`, `Crypto & Disruptive`, `Consumer & EV`, `Healthcare`).
+  - **Stock Comparison Table:** Outer `2px #15120F` border + `2px 2px 0 #15120F` shadow, `#FBF3E1` header row, `1px #E6DAC4` row dividers, `#FBF3E1/75` row hover, crisp single-line badges, aligned tabular figures across all 3 pricing layers, missing-feed honesty (`—` / `NO PRICE DATA`), contract copy action, Base Blue `Simulate Gap` CTA, and responsive horizontal scroll on small viewports while fitting 100% cleanly within 1440px desktop (`1151px` container).
+  - **Stock Grid View:** Warm `#FFFAF0` cards with `2px #15120F` ink borders, `2px 2px 0 #15120F` resting shadow, `-2px` upward hover lift with `6px 6px 0 #15120F` shadow (border remains black `#15120F`), 3-layer price wells, contract copy button, `Simulate Gap` button, and reduced-motion support.
+  - **Empty/Missing States & Pagination:** Dashed `#15120F` empty states for both Table and Grid views plus Market Radar-matching numbered pagination bar.
