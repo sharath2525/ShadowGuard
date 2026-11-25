@@ -56,3 +56,10 @@ Final presentation edit validation initially FAILED with TS1002: Unterminated st
 - Scope: Updated ONLY `web/src/components/GuardConsole.tsx` to match Market Radar and Stock Prices warm editorial fintech theme. Market Radar (`/`), Stock Prices (`/architecture`), Gap Log (`/spreads`), Security (`/security`), Docs (`/docs`), and all contract/calculation/API logic remain unchanged.
 - Verified via Chrome DevTools MCP (`1440x900`, `768x1024`, `390x844`): invalid-address error banner, live Base address load (`0x9fb5B47901c9AD427b1ea9bb96c182eDD0EEAFc5`), preset card hover lift & selection, Curve Optimizer calibration + Apply to Steps 2 & 3, Thanksgiving 2026 schedule preset, ERC-5792 payload inspector, flash-unwind illustrative check, and alert prototype save.
 - Earlier `VERIFIED` rows (`C-01`..`C-08`, `C-12`) remain untouched and valid.
+
+
+## Pages 4 & 5 UI Upgrade (/spreads, /security) — 2026-11-26
+
+- Scope: Updated ONLY `web/src/components/SpreadsView.tsx` (Page 4) and `web/src/components/SecurityAuditTerminal.tsx` (Page 5) to match the warm editorial fintech design of Pages 1–3. Zero changes to Pages 1–3 (`/` Market Radar, `/architecture` Stock Prices, `/guard` Guard Console) or business/contract/API logic.
+- Verified `/spreads` and `/security` interactively and across `1440x900`, `768x1024`, and `390x844` via Chrome DevTools MCP (0 console errors, `overflowX: false`, live `/api/block` probe block `#62,226,692`, threat card hover lift `-2px`, per-row contract copy fix).
+- Earlier `VERIFIED` rows (`C-01`..`C-08`, `C-12`) remain untouched and valid.

@@ -162,3 +162,18 @@
   - **3-Step Onboarding & ERC-5792 Acceleration:** Added inline disabled-state explanations, `#FBF3E1` atomic acceleration banner with dark terminal JSON payload inspector, and explicit step status badges (`COMPLETED` in `#0E9A52`, `STEP 1/2/3`, `CONFIGURED`).
   - **1-Click Risk Presets & Curve Optimizer:** Converted preset cards into keyboard-accessible buttons matching Market Radar card lift (`-2px`, `6px 6px 0 #15120F` hover shadow, border stays `#15120F`) with Base Blue `ACTIVE` states; upgraded optimizer inputs, range slider, debt presets, 3 dynamic outcome cards (`Survivable Flash Crash`, `Required Pre-Authorized Buffer`, `Active Capital Efficiency`), and `Apply to Configuration` CTA.
   - **Manual Actions, Flash-Unwind & Alert Prototype:** Updated buttons with `2px #15120F` borders, offset shadows, clear unavailable tooltips/pills, preserved all `UNVERIFIED` prototype disclaimers, and styled Chainlink Automation adapter telemetry in `#FBF3E1`.
+
+
+---
+
+## 8. Page 4 (Gap Log) & Page 5 (Security) UI Upgrades
+
+### Page 4: Gap Log (`/spreads` — `SpreadsView.tsx`)
+- **Header & Replayer:** Aligned header badges (`BASE 8453`, `RESEARCH ENGINE · n=1,575 WEEKENDS`), Base Blue `Configure Defense` CTA, `#FFFAF0` / `#FBF3E1` replayer container, `2px #15120F` inputs, stage timeline buttons, strongly separated `WITHOUT DEFENSE` (`#E0353A`) vs `WITH SHADOWGUARD` (`#0E9A52`) outcome cards, and stage-aware mechanism trace.
+- **200ms Block 1 Sequence & VaR Engine:** Styled 3-step `T+0ms / T+40ms / T+120ms` cards, `99.9% Net Capital Saved` payoff bar, VaR slider & presets, 3 metric cards, and `Pre-Authorize` CTA.
+- **Crash Catalog & Spread Timeline:** Upgraded table to `2px #15120F` outer border + `#FBF3E1` header + row hover + selected-event highlighting; styled Recharts `LineChart` with `#FBF3E1` well, `#E6DAC4` gridlines, `#FFFAF0` ink-shadowed tooltip, and series toggles.
+
+### Page 5: Security (`/security` — `SecurityAuditTerminal.tsx`)
+- **Header & Prober Banner:** Added Market Radar badge cluster (`BASE 8453`, `AUDIT WORKSTATION · INVARIANT PROBER`, live RPC probe indicator), Base Blue `Run Live Onchain Audit` CTA, and honest RPC/block status summary with `CHECKING` / `UNAVAILABLE` states on `/api/block` failure.
+- **Invariant Prober & Threat Sandbox:** Styled INV-1 to INV-4 cards as non-interactive `#FBF3E1` ink-bordered panels with `2px 2px 0 #15120F` shadows; converted Threat Vector cards into interactive lifted buttons (`-2px` hover lift, `#15120F` border) paired with `#0A0D14` `ILLUSTRATIVE EVM EXECUTION TRACE (SANDBOX)` terminal (`Illustrative Trace · Not a Live Tx`).
+- **Gas Profiler & Contracts Directory:** Styled 4 gas metric cards (`2,100–2,600 gas`), `~48,500 gas` summary bar, and verified contract table (`ShadowGuard.sol` honestly marked `UNVERIFIED ON MAINNET` / `Foundry Local` when undeployed, fixed per-row copy checkmark bug, `VERIFIED` + Basescan links for `MAG7_SPOKE`, `GIVER_POSITION_MANAGER`, and `USDC`).

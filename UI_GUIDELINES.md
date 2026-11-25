@@ -86,3 +86,14 @@ ShadowGuard connects exclusively to public Base Mainnet (8453) read-only nodes w
 2. **Explicit Onboarding Step Badges & Disabled Explanations:**
    - Step counters distinguish completed (`#0E9A52` + Check), active (`#0000FF`), and pending (`#FBF3E1` + `#15120F` border) states alongside status pills (`COMPLETED`, `STEP 1`, `CONFIGURED`).
    - Wallet-gated / contract-gated panels display inline context banners (`Connect your Base wallet in the header to sign or revoke permissions.` / `Guard contract is not yet deployed...`) so disabled states remain immediately understandable.
+
+---
+
+## 7. Research Comparisons & Security Trace Patterns (Pages 4 & 5 Standards)
+
+1. **Dual Outcome & Sequence Panels (Page 4):**
+   - Side-by-side outcome cards (`WITHOUT DEFENSE` vs `WITH SHADOWGUARD`) use `rounded-xl border-2 border-[#15120F] shadow-[2px_2px_0_#15120F]` with semantic backgrounds (`bg-[#E0353A]/12` vs `bg-[#0E9A52]/12`) and crisp header badges.
+   - Execution timeline stages and chart series toggles use `border-2 border-[#15120F]` with `aria-pressed`, active Base Blue `#0000FF` or raised `#FBF3E1` states.
+2. **Audit Workstation & Trace Sandbox (Page 5):**
+   - Informational Invariant cards remain static (`rounded-xl border-2 border-[#15120F] bg-[#FBF3E1] shadow-[2px_2px_0_#15120F]`) with honest status badges (`VERIFIED`, `CHECKING`, `FAILED`, `UNAVAILABLE`).
+   - Interactive Threat Vector cards lift `-2px` with `6px 6px 0 #15120F` shadow on hover while keeping `#15120F` ink borders, paired with a `#0A0D14` terminal trace clearly labeled `Illustrative Trace · Not a Live Tx`.
