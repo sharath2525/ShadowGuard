@@ -1,159 +1,183 @@
 # ShadowGuard: Non-Custodial Liquidation Defense for Tokenized Stocks on Base
 
 > **"Markets close. Your debt stays open."**
-> 
-> ShadowGuard is the first programmable risk engine and non-custodial liquidation guardrail designed specifically for tokenized equity money markets on Base. Built for the **Base StocksMaxxing Hackathon** (**Programmable Stock Markets** Track).
+>
+> ShadowGuard is a non-custodial programmable risk engine and automated USDC debt guardrail for tokenized US equities on Base Mainnet (Chain ID `8453`), targeting the **Aave V4 MAG7 Equities Spoke**. Built for the **Base StocksMaxxing Hackathon** (**Programmable Stock Markets** Track).
 
-[![Base Mainnet](https://img.shields.io/badge/Network-Base%20Mainnet-blue)](https://base.org)
-[![Aave V4 Spoke](https://img.shields.io/badge/Aave%20V4-MAG7%20Spoke-purple)](https://aave.com)
-[![Next.js 15](https://img.shields.io/badge/Frontend-Next.js%2015-black)](https://nextjs.org)
-[![Foundry](https://img.shields.io/badge/Contracts-Foundry-orange)](https://getfoundry.sh)
-[![Evidence Verified](https://img.shields.io/badge/Onchain%20Evidence-9%20Claims%20Verified-success)](docs/STATUS.md)
-
----
-
-## 1. The Core Problem: The 24/7 vs. 24/5 Liquidation Asymmetry
-
-On Base, decentralized lending markets (such as Aave V4 MAG7 Spoke `0x9fb5...AFc5`) allow borrowers to deposit tokenized US stocks (`NVDAc`, `AAPLc`, `TSLAc`) and borrow USDC.
-
-However, tokenized equities operate under an unprecedented **three-layer temporal friction**:
-
-```
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                               THE 3-LAYER MARKET REALITY                               │
-├───────────────────────────────┬───────────────────────────────┬────────────────────────┤
-│ Layer 1: Base DEX (24/7)      │ Layer 2: Wall St TradFi (24/5)│ Layer 3: Aave V4 Spoke │
-├───────────────────────────────┼───────────────────────────────┼────────────────────────┤
-│ • Aerodrome AMM Pools         │ • NASDAQ / NYSE / DTCC        │ • MAG7 Spoke Contract  │
-│ • Continuous trading (24/7/365│ • Mon-Fri 9:30 AM - 4:00 PM ET│ • Chainlink Feeds      │
-│ • Reprices on weekend news    │ • Trading halts Friday 4 PM ET│ • FROZEN over weekend  │
-│ • Thin off-hours liquidity    │ • Swiss bank custody (T+1)    │ • 1-Block Monday snap  │
-└───────────────────────────────┴───────────────────────────────┴────────────────────────┘
-```
-
-### The Monday Morning Liquidation Cliff
-1. **The Weekend Freeze (61.5 Hours):** To prevent low-liquidity flash-loan manipulation on weekend DEXes, Aave V4 freezes Chainlink equity price feeds from Friday 8:00 PM ET to Monday 9:30 AM ET.
-2. **The Weekend Repricing:** When geopolitical events, weekend earnings, or macro news occur, token prices drop -10% or -20% on continuous DEX pools.
-3. **The Single-Block Snap:** At 9:30 AM ET on Monday, Chainlink updates the oracle price in a **single block**. Borrowers with Health Factors below 1.25 are instantly liquidated before they can open a wallet or submit a transaction.
-
-On Base alone, **308 single-USDC borrowers** currently hold **$7,070,866.47 in debt**, with **62 accounts** residing in the dangerous $HF < 1.30$ zone.
+[![Base Mainnet](https://img.shields.io/badge/Network-Base%20Mainnet%208453-0000FF)](https://base.org)
+[![Aave V4 Spoke](https://img.shields.io/badge/Aave%20V4-MAG7%20Spoke-15120F)](https://basescan.org/address/0x17905Db0e4A3514467539956c084180616AE7B8D)
+[![Next.js 15](https://img.shields.io/badge/Frontend-Next.js%2015-15120F)](https://nextjs.org)
+[![Foundry](https://img.shields.io/badge/Contracts-Foundry%200.8.28-15120F)](https://getfoundry.sh)
+[![Evidence Verified](https://img.shields.io/badge/Onchain%20Evidence-9%20Claims%20Verified-0E9A52)](docs/STATUS.md)
 
 ---
 
-## 2. The Defensive Feature Suite
+## 1. The Core Problem: 24/7 DeFi vs. 24/5 Wall Street
 
-ShadowGuard provides an end-to-end protective ecosystem for tokenized stock borrowers and protocol risk managers:
+On Base Mainnet, Aave V4's MAG7 Equities Spoke (`0x17905Db0e4A3514467539956c084180616AE7B8D`) lets borrowers deposit Backed Finance B20 ERC-8056 tokenized equities (`NVDAc`, `AAPLc`, `TSLAc`, `MSFTc`, `GOOGLc`, `AMZNc`, `METAc`, `SPCXc`) and borrow native USDC (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`).
 
-### 1. 24/7 vs. 24/5 Stock Price Terminal ([`/architecture`](http://localhost:3000/architecture))
-* **Real-Time 3-Layer Comparison:** Displays Layer 1 (24/7 DEX Price), Layer 2 (NYSE Friday Close), and Layer 3 (Aave Spoke Frozen Oracle) side-by-side.
-* **Spread Divergence Radar:** Automatically calculates DEX vs. Oracle spread percentage and flags divergence with warning badges (`CRITICAL DIVERGENCE`, `WATCH`, `IN SYNC`).
-* **Genuine Token Logos:** Loads verified Coinbase/Backed token metadata logos (`stock.iconUrl`) for all Base tokenized equities.
-* **Base Contract Copy:** 1-click clipboard copy of Base token contracts.
-* **Scope Filters:** Toggle between `Minted Onchain (72)`, `Aave V4 Collateral (8)`, and `All Equities (358)` with 12-item pagination and table/grid views.
+However, tokenized stocks live across three mismatched time layers:
 
-### 2. Multi-Asset Portfolio Stress Tester ([`/`](http://localhost:3000))
-* **Multi-Collateral Modeling:** Configure multi-asset baskets (e.g. 50 `NVDAc` + 20 `TSLAc` + $8,000 USDC debt).
-* **Historical Macro Shock Replays:**
-  * **August 2024 Yen Carry-Trade Shock (-8.5%):** Global margin squeeze.
-  * **January 2025 DeepSeek AI Shock (-14.2%):** Semiconductor sector drawdown.
-  * **October 1987 Black Monday Shock (-22.6%):** Worst single-day market crash.
-  * **March 2020 COVID Crash (-12.4%):** Severe liquidity contraction.
-* **Real-Time Survival Score:** Instant 0–100% solvency score and exact USDC top-up requirement.
+| Layer | Venue / Contract | Trading Schedule | Risk Dynamic |
+| :--- | :--- | :--- | :--- |
+| **Layer 1: Onchain DEX** | Aerodrome / Base ERC-20s (`24/7/365`) | Continuous 200ms Base blocks | Reprices immediately on weekend/holiday news; shallower off-hours liquidity (`$465k–$1.92M`) |
+| **Layer 2: TradFi Custody** | NASDAQ / NYSE / DTCC (`24/5`) | Mon–Fri 9:30 AM – 4:00 PM ET | Trading and Swiss bank mint/burn (`T+1`) halt over weekends & US market holidays |
+| **Layer 3: Lending Oracle** | Aave V4 MAG7 Spoke + Chainlink 24/5 feeds | Paused Fri 8:00 PM ET – Mon 9:30 AM ET (`61.5h`) | Valuations stay frozen all weekend, then snap in a **single canonical block** at Monday open |
 
-### 3. 1-Click Shield Presets on Guard Console ([`/guard`](http://localhost:3000/guard))
-* **Conservative Armor:** Auto-sets defense trigger at **1.35 HF** for maximum treasury safety.
-* **Standard Defense:** Triggers at **1.20 HF** for optimal capital balance.
-* **Degenerate Edge:** Triggers at **1.08 HF** to maximize leverage while preventing terminal liquidation.
-* Automatically sets GIVER authorizations and computed defense buffers with one click.
+When weekend macro news pushes Layer 1 DEX prices down `-8%` to `-22%`, Layer 3 Chainlink feeds catch up in Block 1 at Monday open (`9:30 AM ET`), liquidating borrowers under `HF < 1.30` with up to a `5.0%` liquidation bonus penalty before manual intervention is possible.
 
-### 4. Non-Custodial GIVER Repayment Router (`foundry/src/ShadowGuard.sol`)
-* **Zero Escrow Custody (`INV-1`):** ShadowGuard holds zero user funds; USDC moves atomically from borrower wallet to the Aave pool during execution.
-* **Strict Allowance Caps (`INV-2`):** Keepers can never draw more than the pre-authorized cap configured by the user.
-* **Single-USDC Scope (`INV-3`):** Eliminates multi-collateral debt contagion.
-* **Execution Cooldowns (`INV-4`):** Rate-limiting prevents rapid-fire keeper transactions.
-
-### 5. In-App Protocol Whitepaper & Architecture Center ([`/docs`](http://localhost:3000/docs))
-* Embedded high-resolution vector architecture diagrams with 1-click **SVG** and **PNG** downloads.
-* Full mathematical solvency equations ($\Delta P_{\max}$, $D_{\text{repay}}$, Account Health Factor).
-* Formally verified security invariants and protocol FAQ.
+On Base, onchain Spoke telemetry captured **308 single-USDC borrowers** holding **$7,070,866.47 USDC** in debt, with **62 accounts** below `HF 1.30`.
 
 ---
 
-## 3. Architecture & Verification Guarantees
+## 2. Complete Platform & Feature Suite
+
+ShadowGuard spans a **6-page Next.js App Router web terminal** (styled in a unified warm editorial fintech system: `#FBF3E1` canvas, `#FFFAF0` cards, `2px #15120F` ink borders, offset shadows, `#0000FF` primary actions), **9 API endpoints**, **3 Solidity smart contracts**, and a **standalone TypeScript keeper/indexer worker**.
+
+### Web Terminal Modules (`web/src/app/` & `web/src/components/`)
+
+1. **Market Radar (`/`, `RadarView.tsx`)**
+   - **Base L2 Gas & Keeper Telemetry HUD:** Real-time gas floor, compressed calldata footprint (`~180B`), and sub-cent L2 keeper execution estimates vs Ethereum L1.
+   - **4 Live Protocol KPIs:** Aave V4 USDC debt & utilization bar (`$9.12M` supplied / `$7.07M` debt), single-USDC borrower count (`308 / 308`), high-risk account exposure (`62 < 1.30 HF`), and autonomous token universe (`72 Minted Onchain` / `358 Total Catalog` / `8 Aave V4 Collateral`).
+   - **Monday Open Gap & Multi-Asset Stress Simulator:** Toggle between **Single-Asset** and **Multi-Asset Portfolio** baskets with `-1%` to `-40%` gap sliders, Health Factor gauge, and 1-click historical crash presets (**Aug 2024 Yen Carry -8.5%**, **Jan 2025 DeepSeek -14.2%**, **Mar 2020 COVID -12.4%**, **Oct 1987 Black Monday -22.6%**).
+   - **Off-Hours DEX vs. Oracle Spread Radar:** Asset cards showing DEX spot vs Chainlink oracle divergence with 1-click **Test in Simulator** injection.
+   - **358-Stock Base Screener:** Filterable across `All Catalog (358)`, `Minted Onchain (72)`, and `Aave V4 Collateral (8)` with Grid/Table views, sector chips, instant search, genuine Coinbase/Backed logos, and 1-click contract copy.
+   - **Borrower Health Factor Distribution & Private Self-Check:** 5-bucket Recharts histogram + metric pills, plus zero-wallet inspection supporting both `0x...` addresses and **Basenames (`name.base.eth`)**.
+
+2. **24/7 vs. 24/5 Tokenized Stock Prices (`/architecture`, `StockPriceTerminal.tsx`)**
+   - **Live Market Clock & Monday Open Countdown:** Classifies active NYSE/NASDAQ session (`REGULAR TRADING`, `PRE-MARKET`, `AFTER-HOURS`, `WEEKEND MARKET CLOSED`) in ET with ticking countdown to Monday 9:30 AM ET oracle unfreeze.
+   - **3-Layer Equity Comparison Terminal:** Side-by-side Layer 1 (Aerodrome 24/7 spot), Layer 2 (Wall Street close), and Layer 3 (Chainlink Spoke oracle) prices with divergence badges (`CRITICAL DIVERGENCE`, `WATCH`, `IN SYNC`) and honest `NO PRICE DATA` states when a feed is absent.
+   - **Table & Grid Modes:** Sector chips, scope tabs, 12-item pagination, contract copy, and 1-click `Simulate Gap` jump links.
+
+3. **Guard Console (`/guard`, `GuardConsole.tsx`)**
+   - **Read-Only Position Inspector & Decision Explainer:** Queries live Spoke balances, GIVER authorization status, USDC allowance, Coverage Capacity wells, and `previewRepay()` across all 10 Solidity reason codes (`0..9`), with human-readable RPC error banners & Retry button.
+   - **3-Step Non-Custodial Onboarding + ERC-5792 Atomic Batch Inspector:**
+     1. Authorize `GIVER_POSITION_MANAGER` (`0x9E81...5F08`) on `MAG7_SPOKE`
+     2. Approve bounded USDC allowance to `ShadowGuard`
+     3. Configure `setConfig()` window/target parameters (with `WEEKEND_DEFAULT` & `THANKSGIVING_2026` presets), plus JSON payload inspector for Coinbase Smart Wallet `wallet_sendCalls` batching and `ox/erc8021` builder attribution.
+   - **1-Click Risk Presets & Curve Optimizer:** `Conservative Armor (1.35 HF)`, `Standard Defense (1.20 HF)`, and `Degenerate Edge (1.08 HF)` presets, paired with an interactive gap/debt Calibration Optimizer that applies parameters directly to Steps 2 & 3.
+   - **Manual Overrides, Flash-Unwind Preview & Alerts:** `Skip Next Window`, `Disable Guard`, illustrative `ShadowGuardFlashRepay` calculator (labeled `UNVERIFIED`), Chainlink Automation Adapter telemetry, and webhook alert preference prototype (`/api/alerts`).
+
+4. **Gap Log (`/spreads`, `SpreadsView.tsx`)**
+   - **Historical Crash Replayer:** Step-by-step comparative simulation contrasting `WITHOUT DEFENSE` (`5.0%` liquidation penalty) vs `WITH SHADOWGUARD` across shock scenarios.
+   - **Base 200ms Canonical Fast-Block MEV Sequence:** `T+0ms` Oracle Push -> `T+40ms` GIVER Repay -> `T+120ms` Searcher Liquidation Reverts (`99.9% Net Capital Saved`).
+   - **Empirical VaR Engine & Crash Catalog:** Analyzes `n=1,575` historical weekends and `350` US market holidays alongside a live Recharts `LineChart` spread timeline with toggleable series.
+
+5. **Security (`/security`, `SecurityAuditTerminal.tsx`)**
+   - **Live RPC Block & Status Prober:** Queries `/api/block` & `/api/status` with explicit `CHECKING` / `UNAVAILABLE` / live block states.
+   - **Onchain Invariant Cards (`INV-1` to `INV-4`) & Interactive EVM Threat Sandbox:** Explores 4 hostile attack vectors (USDC Drain, Overdraw, Off-Window Execution, 200ms Sandwich) in an illustrative EVM execution trace console (`Illustrative Trace · Not a Live Tx`).
+   - **Gas Profiler & Contract Directory:** Opcode breakdown (`~48,520 gas`, `$0.00024` at `0.005 Gwei`) and Base contract table (honestly showing `ShadowGuard.sol` as `UNVERIFIED ON MAINNET` / `Foundry Local` unless configured via env).
+
+6. **Protocol Documentation (`/docs`, `web/src/app/docs/page.tsx`)**
+   - 10 structured whitepaper chapters covering the 24/7 vs 24/5 conflict, mathematical equations, invariants, `/architecture-3-layer.svg` diagram with SVG & PNG downloads, 7-dimension comparison matrix, cross-linked Tooling Suite cards, Empirical Onchain Evidence table (`C-01`–`C-12`), FAQ, Base native architecture, autonomous discovery pipeline, and reference link to `docs/COMPLETE_ARCHITECTURE_AND_FEATURES.md`.
+
+---
+
+## 3. Repository Structure & Verified Base Contracts
 
 ```
-web/
-├── src/app/
-│   ├── page.tsx               # Market Radar & Multi-Asset Stress Tester
-│   ├── architecture/page.tsx  # 24/7 vs. 24/5 Tokenized Stock Price Terminal
-│   ├── docs/page.tsx          # Technical Documentation & Vector Architecture Diagrams
-│   ├── guard/page.tsx         # Guard Console & 1-Click Shield Presets
-│   ├── spreads/page.tsx       # Historical 5-Year Weekend Gap Research
-│   ├── security/page.tsx      # Onchain Verification Claims & Security Invariants
-│   └── api/                   # Server endpoints (/radar, /simulate, /alerts, /block)
-foundry/
-└── src/
-    └── ShadowGuard.sol        # Non-custodial Aave V4 GIVER router
+d:\BaseStock\
+├── web/                              # Next.js 15 App Router frontend & API routes
+│   ├── next.config.ts                # Splits .next-dev (dev) vs .next-build (prod)
+│   └── src/
+│       ├── app/
+│       │   ├── page.tsx              # /             Market Radar & Stress Tester
+│       │   ├── architecture/page.tsx # /architecture 24/7 vs 24/5 Stock Prices
+│       │   ├── guard/page.tsx        # /guard        Guard Console & ERC-5792 Setup
+│       │   ├── spreads/page.tsx      # /spreads      Gap Log, Replayer & VaR
+│       │   ├── security/page.tsx     # /security     Audit Workstation & Threat Sandbox
+│       │   ├── docs/page.tsx         # /docs         Protocol Whitepaper & Diagrams
+│       │   └── api/                  # 9 Next.js route handlers (radar, block, position,
+│       │                             # simulate, spreads, status, keeper/status,
+│       │                             # resolve-basename/[name], alerts)
+│       ├── components/               # RadarView, StockPriceTerminal, GuardConsole,
+│       │                             # SpreadsView, SecurityAuditTerminal, SiteHeader, Providers
+│       └── lib/                      # serverData.ts, contracts.ts, basenames.ts, erc8021.ts
+├── foundry/
+│   ├── src/
+│   │   ├── ShadowGuard.sol                  # Non-custodial GIVER USDC guardrail router
+│   │   ├── ShadowGuardAutomationAdapter.sol # Chainlink Automation batch keeper adapter
+│   │   └── ShadowGuardFlashRepay.sol        # ERC-3156 self-deleveraging zero-idle-USDC module
+│   ├── script/DeployShadowGuard.s.sol
+│   └── test/                         # Unit, invariant, and fork tests
+├── worker/                           # Standalone TypeScript daemon (--once / --catalog-sync)
+│   ├── index.ts                      # Keeper tick (1m), spreads (60m), catalog sync (60m)
+│   ├── cache.ts & constants.ts
+├── scripts/                          # verify-status.mjs, find-emojis.mjs, review-check.mjs, gate*.mjs
+├── data/                             # Coinbase 358-stock catalog, Gate 0/1/3 datasets
+├── evidence/                         # Empirical verification JSONs backing docs/STATUS.md
+└── docs/                             # STATUS.md, COMPLETE_ARCHITECTURE_AND_FEATURES.md, screenshots
 ```
 
-### Empirical Onchain Evidence Matrix
-In compliance with project operating guidelines, all claims are verified against raw onchain JSON dumps under `evidence/`:
+### Canonical Base Mainnet (Chain ID 8453) Addresses (`web/src/lib/contracts.ts`)
 
-| Claim ID | Verified Fact | Base Onchain Source | Status |
+| Component | Base Mainnet Address | Status |
+| :--- | :--- | :--- |
+| **MAG7_SPOKE (Aave V4)** | `0x17905Db0e4A3514467539956c084180616AE7B8D` | Verified on Base |
+| **GIVER_POSITION_MANAGER** | `0x9E81c2fDE4E34CAB3AB1667ca3c932dBAED95F08` | Verified on Base |
+| **TAKER_POSITION_MANAGER** | `0x8481204E528735aF2F3391AD98f36E757A56D695` | Verified on Base |
+| **MAG7_SPOKE_ORACLE** | `0xaBaf048fD7675Ea34a84332371ffd5D55E322A47` | Verified on Base |
+| **Native USDC (Reserve 7)** | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | Verified on Base |
+| **B20_REGISTRY** | `0x3f3E8cf41cdd3b1D118c16471aB0113DfDDd5CaD` | Verified on Base |
+| **Basenames L2Resolver** | `0xC6d566A56A1aFf6508b41f6c90ff131615583BCD` | Verified on Base |
+| **ShadowGuard.sol** | Configured via `SHADOW_GUARD_ADDRESS` | Foundry Local / Not yet deployed on Mainnet |
+
+### Empirical Onchain Evidence Matrix ([docs/STATUS.md](file:///d:/BaseStock/docs/STATUS.md))
+
+| Claim ID | Verified Fact | Evidence File | Status |
 | :--- | :--- | :--- | :---: |
-| **C-01** | Core Base Mainnet addresses verified | Spoke & GIVER bytecodes | **VERIFIED** |
-| **C-02** | GIVER Position Manager active | Spoke configuration | **VERIFIED** |
-| **C-03** | MAG7_SPOKE registered on GIVER | GIVER Position Manager | **VERIFIED** |
-| **C-04** | 9 Chainlink 24/5 feeds observed | Spoke Oracle contracts | **VERIFIED** |
-| **C-05** | 308 Live borrowers, 100% single-USDC debt | Spoke account telemetry | **VERIFIED** |
-| **C-06** | Borrower Health Factor distribution across 5 tiers | Aggregate telemetry | **VERIFIED** |
-| **C-07** | 5-Year MAG7 weekend gap dataset ($n=1,575$) | Historical TradFi closes | **VERIFIED** |
-| **C-08** | Aerodrome DEX pool liquidity confirmed | Aerodrome AMM pool queries | **VERIFIED** |
-| **C-12** | Direct onchain reads take precedence over MCP | Base RPC consensus | **VERIFIED** |
+| **C-01** | Core Base Mainnet contract bytecodes verified | `evidence/gate1-summary.json` | **VERIFIED** |
+| **C-02** | `GIVER_POSITION_MANAGER` active on `MAG7_SPOKE` | `evidence/gate1-summary.json` | **VERIFIED** |
+| **C-03** | `MAG7_SPOKE` registered on `GIVER_POSITION_MANAGER` | `evidence/gate1-summary.json` | **VERIFIED** |
+| **C-04** | Oracle freshness schedule and 9 Chainlink 24/5 feeds observed | `evidence/gate1-summary.json` | **VERIFIED** |
+| **C-05** | 308 live borrowers, 100% single-USDC debt (`$7,070,866.47`) | `evidence/gate1-summary.json` | **VERIFIED** |
+| **C-06** | Borrower Health Factor distribution across 5 tiers | `evidence/gate1-summary.json` | **VERIFIED** |
+| **C-07** | 5-Year MAG7 weekend (`n=1,575`) & holiday (`n=350`) gap dataset | `evidence/gate0-gaps.json` | **VERIFIED** |
+| **C-08** | Aerodrome DEX pool liquidity (`$465k–$1.92M`) confirmed | `evidence/gate3-dex-liquidity.json` | **VERIFIED** |
+| **C-12** | Direct onchain RPC precedence confirmed over third-party MCPs | `evidence/gate1-summary.json` | **VERIFIED** |
 
 ---
 
 ## 4. Local Development & Verification
 
 ### Prerequisites
-* Node.js v20+
-* Windows / macOS / Linux
+- Node.js v20+
+- Optional `.env` copied from `.env.example` (`BASE_RPC_URL`, optional `SHADOW_GUARD_ADDRESS` / `NEXT_PUBLIC_SHADOW_GUARD_ADDRESS`, `NEXT_PUBLIC_BASE_BUILDER_CODE`)
 
-### Run Status Verification
-To verify that all 9 empirical claims match evidence files on disk:
+### Run Web Terminal (Recommended)
 ```bash
-node scripts/verify-status.mjs
+npm --prefix web run dev
+```
+Open [http://localhost:3000](http://localhost:3000).
+*(Note: [`web/next.config.ts`](file:///d:/BaseStock/web/next.config.ts) uses `.next-dev` for `dev` and `.next-build` for `build`/`start`. `npm start` requires a completed production `.next-build`, and bare `next build` requires running via `npm --prefix web run build` rather than globally in `PATH`. On Windows, `next build` has previously stalled at `Creating an optimized production build ...` — use `npm --prefix web run dev` for local execution.)*
+
+### Run Worker Sync (Read-Only Modes)
+```bash
+npm --prefix worker run catalog-sync   # Sync Coinbase 358-stock catalog + Aave Spoke reserves
+npm --prefix worker run once           # Run 1 pass of catalog, indexer, spreads & preview check
+npm --prefix worker run typecheck
 ```
 
-### Audit for Emojis (Institutional Visual Standards)
-To verify that zero consumer emojis exist across the codebase:
+### Run Verification Checks
 ```bash
-node scripts/find-emojis.mjs
+node scripts/verify-status.mjs         # Validates all 9 VERIFIED claims against evidence/
+node scripts/find-emojis.mjs           # Ensures 0 consumer emojis across web/src
+npm --prefix web run typecheck         # TypeScript check (tsc --noEmit)
 ```
-
-### Typecheck & Build
-```bash
-npm --prefix web run typecheck
-npm --prefix web run build
-```
-
-### Start Production Server
-```bash
-npm --prefix web run start
-```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## 5. Hackathon Track Alignment
-
-* **Contest:** Base StocksMaxxing Hackathon
-* **Target Track:** **Programmable Stock Markets** ($20,000 Prize Pool)
-* **Track Scope:** *"Create net-new stock market primitives, e.g., custom portfolios, indexes, structured products, financing tools, prediction markets, and market infrastructure."*
-* **ShadowGuard Deliverable:** A net-new programmable market primitive — non-custodial off-hours liquidation defense and portfolio stress-testing for tokenized equities.
+## 5. Additional Documentation Map
+- [FEATURES.md](file:///d:/BaseStock/FEATURES.md) — Complete page-by-page & API feature register
+- [ARCHITECTURE.md](file:///d:/BaseStock/ARCHITECTURE.md) — 3-layer mechanics, contracts, APIs, worker & math
+- [PROJECT_STATUS.md](file:///d:/BaseStock/PROJECT_STATUS.md) — Current build, verification, and UI completion status
+- [CHANGELOG.md](file:///d:/BaseStock/CHANGELOG.md) — Chronological record of releases, hotfixes & UI upgrades
+- [KNOWN_ISSUES.md](file:///d:/BaseStock/KNOWN_ISSUES.md) — Honest ledger of open limits & unresolved Windows build constraints
+- [UI_GUIDELINES.md](file:///d:/BaseStock/UI_GUIDELINES.md) & [UI_CHANGES.md](file:///d:/BaseStock/UI_CHANGES.md) — Warm editorial fintech design system & all 6-page UI changes
+- [docs/COMPLETE_ARCHITECTURE_AND_FEATURES.md](file:///d:/BaseStock/docs/COMPLETE_ARCHITECTURE_AND_FEATURES.md) — Full 13-chapter whitepaper specification
 
 ---
 
 ## 6. Disclaimer
 
-ShadowGuard is independent experimental risk tooling. It does not provide financial or legal advice. All onchain smart contract interactions should be reviewed independently before mainnet capital deployment.
+ShadowGuard is experimental, non-custodial open-source risk tooling on Base (`8453`). It does not provide financial, legal, or investment advice. Backed Finance B20 tokens convey no shareholder voting rights, and mainnet deployments of `ShadowGuard.sol` should undergo an independent external audit prior to capital exposure.

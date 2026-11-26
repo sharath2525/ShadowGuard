@@ -177,3 +177,17 @@
 - **Header & Prober Banner:** Added Market Radar badge cluster (`BASE 8453`, `AUDIT WORKSTATION · INVARIANT PROBER`, live RPC probe indicator), Base Blue `Run Live Onchain Audit` CTA, and honest RPC/block status summary with `CHECKING` / `UNAVAILABLE` states on `/api/block` failure.
 - **Invariant Prober & Threat Sandbox:** Styled INV-1 to INV-4 cards as non-interactive `#FBF3E1` ink-bordered panels with `2px 2px 0 #15120F` shadows; converted Threat Vector cards into interactive lifted buttons (`-2px` hover lift, `#15120F` border) paired with `#0A0D14` `ILLUSTRATIVE EVM EXECUTION TRACE (SANDBOX)` terminal (`Illustrative Trace · Not a Live Tx`).
 - **Gas Profiler & Contracts Directory:** Styled 4 gas metric cards (`2,100–2,600 gas`), `~48,500 gas` summary bar, and verified contract table (`ShadowGuard.sol` honestly marked `UNVERIFIED ON MAINNET` / `Foundry Local` when undeployed, fixed per-row copy checkmark bug, `VERIFIED` + Basescan links for `MAG7_SPOKE`, `GIVER_POSITION_MANAGER`, and `USDC`).
+
+---
+
+## 9. Page 6: Protocol Documentation (`/docs`) UI Upgrade
+
+### File Modified
+- `web/src/app/docs/page.tsx` (Pages 1–5 left untouched; existing chapters, equations, architecture SVGs, and empirical claims preserved).
+
+### Visual & Layout Upgrades
+- **Header & Navigation Badges:** Added editorial badge row (`BASE 8453`, `PROTOCOL WHITEPAPER · SPECIFICATIONS · EVIDENCE`, `9 Onchain Claims Verified` with `#0E9A52` indicator) and interactive `Security Workstation ->` button matching Pages 1–5 (`2px #15120F` border, `2px 2px 0 #15120F` shadow, `-2px` hover lift).
+- **Interactive Document Outline (`#FFFAF0` panel, `2px #15120F` border):** Converted chapter jump cards (`data-testid="docs-nav-*"`) into tactile `#FBF3E1` cards with `2px #15120F` borders, resting `2px 2px 0 #15120F` shadow, and `-2px` lift + `6px 6px 0 #15120F` hover shadow while keeping borders strictly `#15120F`.
+- **Chapters 1–10 Warm Surfaces & Spacing:** Updated chapter shells to `#FFFAF0` with numbered `#15120F` chapter badges, subtle `#E6DAC4` dividers, `#FBF3E1` inner callouts and monospace formula blocks, valid Tailwind `p-5` padding across all chapter cards, and `bg-[#0E9A52]/10` / `bg-[#E0353A]/10` tinted callouts.
+- **Diagrams, Tables & Tooling Cards:** Preserved `/architecture-3-layer.svg` diagram with `SVG` and `PNG` download actions inside a crisp `#FBF3E1` frame; upgraded Section 4 comparison matrix and Section 6 Empirical Onchain Evidence table (`2px #15120F` frame, `#FBF3E1` sticky/bordered headers, `#0E9A52` highlight column, verified block/hash provenance); styled Section 5 tooling suite cards as lifted links to `/architecture`, `/`, `/spreads`, and `/guard`.
+- **CTA Footer:** Applied Base Blue (`#0000FF`) action band with `2px #15120F` border, `4px 4px 0 #15120F` offset shadow, and high-contrast `#FFFAF0` navigation buttons back to Market Radar and 3-Layer Architecture.

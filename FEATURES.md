@@ -1,85 +1,111 @@
 # ShadowGuard Feature Register & Functional Specifications
 
-This document catalogs every user-facing feature, mathematical simulator, and smart contract capability implemented in ShadowGuard for the Base **Programmable Stock Markets** track.
+Complete inventory of every implemented user-facing module, interactive simulator, API endpoint, worker pipeline, verification script, and smart contract primitive in ShadowGuard (Base Chain ID `8453`).
 
 ---
 
-## Complete Feature Matrix
+## 1. Complete Feature Matrix
 
-| Feature | Category | Route | User Benefit | Status |
-| :--- | :--- | :--- | :--- | :---: |
-| **24/7 vs. 24/5 Stock Price Terminal** | Market Terminal | `/architecture` | Real-time price tracking comparing 24/7 DEX, 24/5 NYSE close, and frozen Aave Spoke oracles with live divergence badges. | **COMPLETE** |
-| **Off-Hours DEX vs Oracle Spread Radar** | Risk Radar | `/` & `/architecture` | Early warning system alerting borrowers to weekend divergence before Monday opening liquidations. | **COMPLETE** |
-| **Multi-Asset Portfolio Stress Tester** | Risk Simulator | `/` | Model multi-collateral portfolios (e.g. 50 NVDAc + 20 TSLAc + $8k debt) against historical macro shocks with survival scores. | **COMPLETE** |
-| **1-Click Shield Presets** | Liquidation Defense | `/guard` | Instant preset buttons (Conservative Armor, Standard Defense, Degenerate Edge) that auto-configure HF thresholds and USDC caps. | **COMPLETE** |
-| **Interactive Monday Open Gap Simulator** | Risk Simulator | `/` & `/guard` | Real-time slider simulating -2% to -40% price gaps, showing post-gap HF and exact USDC defense requirement. | **COMPLETE** |
-| **358 Tokenized Equities Screener** | Market Screener | `/` & `/architecture` | Full catalog of Base tokenized stocks with pagination, sector chips, search, Base contract copy, and genuine token logos. | **COMPLETE** |
-| **Non-Custodial USDC Guardrail Router** | Smart Contract | `foundry/src/` | Pure repayment router via Aave V4 GIVER Position Manager (`0x9E81...5F08`) with zero escrow custody. | **COMPLETE** |
-| **Protocol Documentation & Diagrams** | Documentation | `/docs` | Complete technical whitepaper with embedded SVG/PNG architecture diagrams, invariants, formulas, and verified claims. | **COMPLETE** |
-| **Historical Gap Research & Distributions** | Market Research | `/spreads` | 5-year empirical distribution of 1,575 weekend and 350 holiday opening gaps across MAG7 equities. | **COMPLETE** |
-| **Atomic Smart Wallet Onboarding** | Smart Wallet | `/guard` | One-click transaction bundling via ERC-7821 for supported smart wallets (GIVER authorization + approval + guard setup). | **COMPLETE** |
-| **Automated Risk Alerts & Webhooks** | Alerting | `/api/alerts` | Webhook preferences for weekend close notifications and imminent danger alerts when HF < 1.15. | **COMPLETE** |
-| **Security Disclosures & Invariants** | Security | `/security` | Live verification status of 9 empirical onchain claims and formal definitions of INV-1 through INV-4. | **COMPLETE** |
+| Module / Feature | Route / Location | Key Capabilities | Status |
+| :--- | :--- | :--- | :---: |
+| **Warm Editorial Fintech Design System & Shell** | `SiteHeader.tsx`, `globals.css`, `layout.tsx` | Unified `#FBF3E1` canvas, `#FFFAF0` cards, `2px #15120F` borders, offset shadows + `-2px` lift, `#0000FF` primary actions, 15s live `/api/block` ticker, Base 8453 wallet switcher, mobile nav drawer, zero emojis | **COMPLETE** |
+| **Market Radar & Stress Terminal** | `/` (`RadarView.tsx`) | Base L2 gas HUD, 4 Spoke KPIs, Single & Multi-Asset Monday Gap Simulator, 4 historical shock presets, Off-Hours Spread Radar, 358-Stock Screener (Grid/Table), 5-bucket Borrower HF Distribution (`308` accounts), Basenames self-check | **COMPLETE** |
+| **24/7 vs. 24/5 Stock Price Terminal** | `/architecture` (`StockPriceTerminal.tsx`) | Live ET Wall Street session clock, Monday Open countdown, Oracle Mechanics strip, 3-layer equity price comparison (Aerodrome 24/7 vs TradFi Close vs Chainlink Oracle), sector/scope filters, honest `NO PRICE DATA` fallback | **COMPLETE** |
+| **Guard Console & ERC-5792 Wizard** | `/guard` (`GuardConsole.tsx`) | Live Spoke & USDC inspector, 10-code `previewRepay()` Decision Explainer, 3-step onboarding, `wallet_sendCalls` JSON batch inspector, 1-click shield presets (`1.35`/`1.20`/`1.08`), Curve Optimizer, Thanksgiving/weekend schedules, manual overrides, Flash-Unwind illustrative estimator, Chainlink adapter telemetry, alerts prototype | **COMPLETE** |
+| **Gap Log & Historical Research** | `/spreads` (`SpreadsView.tsx`) | Interactive Historical Crash Replayer (`WITHOUT DEFENSE` vs `WITH SHADOWGUARD`), Base 200ms Block-1 MEV timeline (`T+0ms/40ms/120ms`), Empirical VaR Engine (`n=1,575` weekends, `350` holidays), interactive Crash Catalog, Recharts Spread Timeline | **COMPLETE** |
+| **Security & Audit Workstation** | `/security` (`SecurityAuditTerminal.tsx`) | Live `/api/block` & `/api/status` RPC Prober, `INV-1`–`INV-4` Invariant Cards, Interactive EVM Threat Sandbox (`4` vectors + illustrative trace console), Opcode Gas Profiler (`~48,520 gas`), Base Contract Directory | **COMPLETE** |
+| **Protocol Whitepaper & Diagrams** | `/docs` (`app/docs/page.tsx`) | 10-chapter documentation hub, interactive Outline jump cards, `/architecture-3-layer.svg` diagram with SVG & PNG downloads, 7-dimension comparison matrix, formulas, linked Tooling Suite cards, Empirical Evidence table | **COMPLETE** |
+| **Smart Contract Suite** | `foundry/src/*.sol` | `ShadowGuard.sol`, `ShadowGuardAutomationAdapter.sol`, `ShadowGuardFlashRepay.sol` (Foundry local/fork tested; mainnet deployment configurable via `SHADOW_GUARD_ADDRESS`) | **FOUNDRY TESTED** |
+| **Multi-RPC Failover & Root-Safe Loader** | `serverData.ts`, `Providers.tsx`, `basenames.ts` | 5 healthy Base Mainnet RPC fallbacks, sanitized user-facing error handling, dynamic `resolveRootDir()`, non-zero telemetry preservation | **COMPLETE** |
+| **Autonomous Worker & Discovery Pipeline** | `worker/index.ts` | 1m borrower indexer & keeper simulation/execution tick, 60m spread logger, 60m Coinbase API + Spoke reserve catalog sync | **COMPLETE** |
+| **9 Server API Endpoints** | `web/src/app/api/*` | `/radar`, `/block`, `/position/[address]`, `/simulate/[address]`, `/spreads`, `/status`, `/keeper/status`, `/resolve-basename/[name]`, `/alerts` | **COMPLETE** |
 
 ---
 
-## Detailed Feature Specifications
+## 2. Detailed Feature Specifications by Page & Layer
 
-### 1. 24/7 vs. 24/5 Tokenized Stock Price Terminal (`/architecture`)
-* **Core Purpose:** Visualizes the temporal friction between continuous onchain markets and traditional banking hours.
-* **Key Capabilities:**
-  * Displays all 3 price layers side-by-side: **Layer 1** (Aerodrome/Uniswap DEX 24/7 price), **Layer 2** (Wall Street Friday close), and **Layer 3** (Aave V4 Spoke Chainlink frozen oracle).
-  * Calculates real-time **DEX vs. Oracle Spread %**.
-  * Dynamic divergence status badges: `CRITICAL DIVERGENCE` (spread $\ge 5\%$), `WATCH` ($2\% \le \text{spread} < 5\%$), and `IN SYNC` ($\text{spread} < 2\%$).
-  * Genuine token logos (`stock.iconUrl`) from Coinbase/Backed asset metadata with monogram fallbacks.
-  * Base token contract address with 1-click clipboard copy.
-  * 1-Click `Simulate Gap` CTA directly injecting selected asset parameters into the risk simulator.
-  * Scope filters: `Minted Onchain (72)`, `Aave V4 Collateral (8)`, `All Equities (358)`.
-  * Grid and Table view toggles with 12-item pagination and instant ticker search.
+### Global Navigation, Shell & Data Layer (`SiteHeader.tsx`, `Providers.tsx`, `serverData.ts`, `basenames.ts`, `erc8021.ts`)
+- **6-Page Navigation & Live Block Header:** Displays the Base `8453` indicator, routes (`/`, `/architecture`, `/guard`, `/spreads`, `/security`, `/docs`), real-time block number and block age (`(Xs)`) polled every 15s from `/api/block`, stale/error indicator when `age > 30s`, wallet connect button, wrong-chain switcher, and responsive mobile menu drawer.
+- **Basenames ENSIP-19 Resolution (`basenames.ts`):** Forward-resolves `.base.eth` and `.eth` domains via Base `L2Resolver` (`0xC6d566A56A1aFf6508b41f6c90ff131615583BCD`) in position lookup forms.
+- **ERC-8021 Calldata Builder Attribution (`erc8021.ts`):** Attaches `ox/erc8021` Schema 0 suffixes per write call via `withAttribution()` when `NEXT_PUBLIC_BASE_BUILDER_CODE` is set.
+- **Hardened Base RPC Transport:** Uses ordered fallback across `https://base.drpc.org`, `https://base-rpc.publicnode.com`, `https://base-mainnet.public.blastapi.io`, `https://base.gateway.tenderly.co`, and `https://mainnet.base.org` (or custom `BASE_RPC_URL`).
 
-### 2. Multi-Asset Portfolio Stress Tester (`/`)
-* **Core Purpose:** Empowers borrowers to stress-test complex, multi-collateral lending portfolios against real-world market crashes.
-* **Key Capabilities:**
-  * Add and remove multiple tokenized stock collateral holdings (e.g. 50 `NVDAc` + 20 `TSLAc` + 10 `AAPLc`) with custom USDC debt.
-  * **Historical Macro Shock Replays:**
-    * **August 2024 Yen Carry-Trade Shock (-8.5%):** Nikkei crash and global margin contraction.
-    * **January 2025 DeepSeek AI Shock (-14.2%):** Major tech and semiconductor sell-off.
-    * **October 1987 Black Monday Shock (-22.6%):** Worst single-day market collapse in modern history.
-    * **March 2020 COVID Market Crash (-12.4%):** Global liquidity squeeze.
-  * Computes **Post-Shock Health Factor** and visual **Survival Score (0%–100%)**.
-  * Shows exact liquidation threshold and required USDC buffer to maintain solvency.
+---
 
-### 3. 1-Click Shield Presets on Guard Console (`/guard`)
-* **Core Purpose:** Eliminates manual solvency math by offering institutional risk profiles with a single click.
-* **Preset Profiles:**
-  * **Conservative Armor:** Pre-authorizes repayment if HF drops below **1.35**. Provides a wide safety margin suitable for institutional treasuries and risk-averse borrowers.
-  * **Standard Defense:** Triggers at **1.20 HF**. The optimal balance of capital efficiency and weekend liquidation protection.
-  * **Degenerate Edge:** Triggers at **1.08 HF**. Maximum capital leverage; only intervenes to prevent final collateral seizure.
-* Automatically updates target Health Factor, repayment buffer, and USDC allowance cap in the guard setup workflow.
+### Page 1: Market Radar (`/` — `RadarView.tsx`)
+1. **Base L2 Gas & Keeper Telemetry HUD:** Surfaces L2 execution gas metrics (~180B compressed calldata footprint, base fee floor, sub-cent keeper execution comparison vs Ethereum L1).
+2. **Macro Spoke KPI Grid (4 Non-Interactive Cards):**
+   - Total Aave V4 USDC Debt (`$7,070,866.47` across `$9,116,958.40` supply with utilization bar)
+   - Active Borrowers (`308 / 308` `100%` single-USDC debt isolation)
+   - High-Risk Accounts (`62` positions with `HF < 1.30`)
+   - Tokenized Equities Universe (`72` Minted Onchain / `358` Total Catalog / `8` Aave V4 Collateral) with 60m worker sync indicator.
+3. **Monday Open Gap & Multi-Asset Stress Simulator:**
+   - Toggle between **Single-Asset** and **Multi-Asset Portfolio** basket modes (add/remove MAG7 stocks with custom shares and USDC debt).
+   - Gap severity slider (`-1%` to `-40%`) with preset scenario buttons and 4 historical macro crash cards (**Aug 2024 Yen Carry -8.5%**, **Jan 2025 DeepSeek AI -14.2%**, **Mar 2020 COVID -12.4%**, **Oct 1987 Black Monday -22.6%**).
+   - Outputs live post-gap Health Factor gauge, max survivable gap %, survival score, and exact USDC defensive repayment required (`target HF 1.20`).
+4. **Off-Hours DEX vs. Oracle Spread Radar:** Interactive lifted asset cards comparing Aerodrome spot price vs Chainlink Spoke feed with divergence badges and 1-click **Test in Simulator** injection.
+5. **Base Tokenized Stocks Screener & Markets (`358` Equities):**
+   - Scope filters: `All Catalog (358)`, `Minted Onchain (72)`, `Aave V4 Collateral (8)`.
+   - Sector filter chips (`AI & Chips`, `Tech Giants`, `Crypto & Disruptive`, `Consumer & EV`, `Healthcare`, etc.), live search input, **Grid** and **Table** toggles, genuine Coinbase/Backed logos (`stock.iconUrl`), 1-click Base contract copy, and pagination (`12`/page Grid, `15`/page Table).
+6. **Aave V4 Borrower Health Factor Distribution:** Aggregated Recharts histogram (`< 1.05` `[1]`, `1.05–1.15` `[17]`, `1.15–1.30` `[44]`, `1.30–1.50` `[44]`, `> 1.50` `[202]`), summary pills (`308 Active Borrowers`, `$7.07M USDC Debt`, `Median HF: 1.68`, `62 At-Risk`), accessible data table alternative, and explicit pending/error state if telemetry is syncing.
+7. **Private Position Self-Check:** Read-only lookup supporting `0x...` hex addresses and `name.base.eth` Basenames, rendering live Health Factor, USDC debt, wallet coverage buffer, and a direct CTA to `/guard`.
 
-### 4. Interactive Monday Open Gap Simulator (`/` and `/guard`)
-* **Core Purpose:** Models the single-block oracle snap when Wall Street opens at 9:30 AM ET on Monday.
-* **Key Capabilities:**
-  * Interactive price gap slider from **-2% to -40%**.
-  * Real-time calculation of post-gap account Health Factor.
-  * Instant calculation of the exact defensive repayment ($D_{\text{repay}}$) required to restore HF to safe territory ($HF \ge 1.20$).
-  * Dynamic visual health gauge transitioning from green (Safe) to amber (Warning) to red (Liquidatable).
+---
 
-### 5. Non-Custodial USDC Guardrail Router (`foundry/src/ShadowGuard.sol`)
-* **Core Purpose:** Automates partial debt repayment on Monday opening without requiring custodial escrow of borrower assets.
-* **Architectural Guarantees:**
-  * Interacts with Aave V4's native `GIVER_POSITION_MANAGER` (`0x9E81...5F08`).
-  * Enforces **INV-1 (Zero Custody)**: USDC is transferred atomically from borrower wallet to the Spoke pool. ShadowGuard never retains a token balance.
-  * Enforces **INV-2 (Bounded Cap)**: Repayment amount is strictly capped by the borrower's pre-approved limit.
-  * Enforces **INV-3 (Single-USDC Scope)**: Only single-debt USDC borrowers are routed, preventing multi-asset liquidation contagion.
-  * Enforces **INV-4 (Rate-Limiting Cooldown)**: Enforces cooldown intervals between consecutive executions to prevent execution spam.
+### Page 2: 24/7 vs. 24/5 Tokenized Stock Prices (`/architecture` — `StockPriceTerminal.tsx`)
+1. **Live Wall Street Session Clock & Countdown:** Computes current US Eastern Time session (`REGULAR TRADING`, `PRE-MARKET`, `AFTER-HOURS`, `WEEKEND MARKET CLOSED`) and live ticking countdown (`Xd Xh Xm to Monday Open (9:30 AM ET)`).
+2. **4-Column Session Wells & Oracle Mechanics Strip:** Explains current Wall Street status alongside Layer 1 (`24/7 DEX`), Layer 2 (`TradFi Market`), Layer 3 (`Aave V4 Oracle`), plus Chainlink heartbeat (`24h`) and deviation threshold (`0.50%`).
+3. **3-Layer Stock Price Directory (`358` Assets):**
+   - Compares **Layer 1 (Aerodrome 24/7 Spot)**, **Layer 2 (TradFi Close)**, and **Layer 3 (Chainlink Oracle)** with spread divergence badges (`CRITICAL DIVERGENCE >= 5%`, `WATCH >= 2%`, `IN SYNC`).
+   - Displays honest `—` / `NO PRICE DATA` states for assets without active onchain DEX pools or Chainlink oracle feeds rather than fabricating numbers.
+   - Includes scope tabs (`Minted on Base`, `Aave V4 Collateral`, `All Equities`), sector chips, ticker/company search, Grid & Table toggle, 1-click contract copy, pagination, and `Simulate Gap` shortcut to `/`.
 
-### 6. Protocol Documentation & Embedded Vector Architecture (`/docs`)
-* **Core Purpose:** Institutional technical transparency and whitepaper reference.
-* **Content:**
-  * Embedded high-resolution vector architecture diagrams with 1-click SVG and PNG downloads.
-  * Full 7-dimension comparison matrix across all 3 layers.
-  * Formal mathematical equations for Health Factor, maximum survivable gap ($\Delta P_{\max}$), and repayment requirement ($D_{\text{repay}}$).
-  * Smart contract security invariants (`INV-1` to `INV-4`).
-  * Complete empirical onchain evidence table with verified claim IDs (`C-01` to `C-12`).
-  * Protocol FAQ addressing flash-loan immunity and non-custodial safety.
+---
+
+### Page 3: Guard Console (`/guard` — `GuardConsole.tsx`)
+1. **Read-Only Borrower Inspector & Decision Explainer:** Loads any `0x...` or `.base.eth` account via `/api/position/[address]`, renders Coverage Capacity wells, USDC debt/allowance/GIVER status, all 10 `previewRepay()` Solidity reason codes (`0..9`), and a sanitized RPC error notice with a **Retry** button on transport timeout.
+2. **3-Step Non-Custodial Onboarding & ERC-5792 Batch Inspector:**
+   - **Step 1:** `MAG7_SPOKE.setUserPositionManager(GIVER_POSITION_MANAGER, true)`
+   - **Step 2:** `USDC.approve(ShadowGuard, maxAllowance)`
+   - **Step 3:** `ShadowGuard.setConfig(...)` supporting weekly schedules (`WEEKEND_DEFAULT`) and holiday windows (`THANKSGIVING_2026`).
+   - **ERC-5792 Payload Inspector:** Displays formatted `wallet_sendCalls` atomic 3-call JSON payload for Coinbase Smart Wallet passkey signing and Base Paymaster sponsorship compatibility.
+3. **1-Click Risk Presets & Curve Optimizer:**
+   - Keyboard-accessible lifted cards for **Conservative Armor (`1.35 HF`)**, **Standard Defense (`1.20 HF`)**, and **Degenerate Edge (`1.08 HF`)**.
+   - **Curve Optimizer:** Interactive gap slider (`-2%` to `-40%`), debt preset selector, survivable flash-crash telemetry, required pre-authorized USDC buffer, capital efficiency score, and **Apply to Configuration** sync back into Steps 2 & 3.
+4. **Manual Actions, Flash-Unwind Prototype & Alerts:**
+   - Manual `executeRepay()`, `skipNextWindow()`, and `disable()` controls (disabled cleanly when `ShadowGuard` address is unset, with inline explanation).
+   - **Flash-Unwind (`ShadowGuardFlashRepay`) Estimator:** Explicitly marked `UNVERIFIED` / illustrative for `$0` idle USDC scenarios.
+   - **Chainlink Automation Adapter & Alerts Prototype:** Displays adapter monitoring telemetry from `/api/keeper/status` and volatile webhook preference form backed by `/api/alerts`.
+
+---
+
+### Page 4: Gap Log (`/spreads` — `SpreadsView.tsx`)
+1. **Interactive Historical Crash Replayer:** Step-by-step stage timeline contrasting `WITHOUT DEFENSE` (`5.0%` liquidation bonus penalty + forced seizure) vs `WITH SHADOWGUARD` across shock scenarios, with stage-aware mechanism trace.
+2. **Base 200ms Canonical Fast-Block MEV Timeline:** `T+0ms` (Oracle push) -> `T+40ms` (GIVER `executeRepay()`) -> `T+120ms` (Searcher liquidation reverts) highlighting `99.9% Net Capital Saved`.
+3. **Empirical VaR Risk Engine:** Configurable confidence/target HF slider calibrated against 5-year historical equity gaps (`n=1,575` weekends, `350` US market holidays).
+4. **Crash Catalog & Recharts Spread Timeline:** Interactive row-selectable historical crash table and Recharts `LineChart` with series toggles and accessible table readout.
+
+---
+
+### Page 5: Security (`/security` — `SecurityAuditTerminal.tsx`)
+1. **Live Onchain RPC & Block Prober:** Manual `Run Live Onchain Audit` trigger calling `/api/block` & `/api/status` with `CHECKING`, `UNAVAILABLE`, and live block indicators.
+2. **Protocol Security Invariants (`INV-1` to `INV-4`):** Non-interactive ink-bordered cards detailing Zero Custody, Bounded Cap, Single-USDC Scope, and Cooldown & Window checks.
+3. **Interactive EVM Threat Sandbox (`4` Vectors):** Clickable lifted cards for Unauthorized USDC Drain, Overdraw Exploitation, Off-Window Execution, and 200ms Fast-Block Sandwich, paired with a `#0A0D14` execution trace console clearly marked `Illustrative Trace · Not a Live Tx`.
+4. **Gas Profiler & Contract Directory:** Opcode cost breakdown (`~48,520 gas`, `$0.00024` at `0.005 Gwei`) and Base contract table with Basescan links, per-row copy checkmark feedback, and honest `UNVERIFIED ON MAINNET` / `Foundry Local` status for `ShadowGuard.sol` when undeployed.
+
+---
+
+### Page 6: Protocol Documentation (`/docs` — `web/src/app/docs/page.tsx`)
+1. **10-Chapter Whitepaper Hub & Interactive Outline:** Lifted jump cards (`data-testid="docs-nav-*"`) navigating chapters 1–10 (`#problem-statement` through `#master-architecture`).
+2. **Vector Architecture Diagram & Matrix:** Embeds `/architecture-3-layer.svg` with direct **SVG** and **PNG** download buttons plus a 7-dimension 3-Layer comparison matrix.
+3. **Linked Tooling Cards, Evidence Matrix & Base Specs:** Interactive links to `/architecture`, `/`, `/spreads`, and `/guard`, the 9-claim Empirical Evidence table (`C-01`–`C-12`), protocol FAQ, Base L2 + autonomous 60m token discovery deep-dives, and cross-reference to `docs/COMPLETE_ARCHITECTURE_AND_FEATURES.md`.
+
+---
+
+## 3. Smart Contracts (`foundry/`) & Background Worker (`worker/`)
+
+- **`ShadowGuard.sol`:** Non-custodial, zero-fee, reentrancy-guarded USDC debt guardrail with packed 3-slot `GuardConfig`, weekly/holiday schedule math, dust check (`MIN_REPAY = 10e6`), `previewRepay()`, `executeRepay()`, `skipNextWindow()`, and `disable()`.
+- **`ShadowGuardAutomationAdapter.sol`:** Chainlink Automation registry wrapper scanning up to 10 registered borrowers per `checkUpkeep` batch.
+- **`ShadowGuardFlashRepay.sol`:** ERC-3156 flash-repay prototype swapping freed collateral on Aerodrome to repay debt with `$0` idle USDC.
+- **Foundry Test Suite (`foundry/test/`):** Unit tests (`ShadowGuard.t.sol`, `ShadowGuardAutomation.t.sol`, `ShadowGuardFlashRepay.t.sol`, `MorphoBlueGuardAdapter.t.sol`), invariant fuzzing (`ShadowGuardInvariant.t.sol`), and fork tests (`Gate2GiverSmoke.t.sol`, `ShadowGuardCobaltFork.t.sol`).
+- **Worker Daemon (`worker/index.ts`):** `syncStockCatalog()` (60m), `syncIndexer()` & `runKeeperTick()` (1m, simulates before broadcast + ERC-8021 attribution + priority-fee cap), and `collectSpreadSnapshot()` (60m).

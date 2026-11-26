@@ -286,10 +286,9 @@ Formal verification claims, static analysis audits, and interactive vulnerabilit
 ---
 
 ### 4.6 Protocol Documentation & Whitepaper (`/docs`)
-Exhaustive developer and researcher documentation:
-- 8 comprehensive chapters covering mathematical derivations, risk parameters, smart contract specifications, empirical onchain claims, and Base ecosystem integrations.
-- Verification Claims Matrix linking every claim directly to an evidence JSON artifact under `evidence/`.
-- Developer reference for reproducing tests via Foundry and running verification scripts.
+Exhaustive developer and researcher documentation aligned in the warm editorial fintech theme:
+- 10 comprehensive chapters covering the 24/7 vs 24/5 conflict, mathematical derivations, invariants, `/architecture-3-layer.svg` diagram with SVG/PNG downloads, 7-dimension comparison matrix, cross-linked Tooling Suite cards, Empirical Onchain Evidence (`C-01`–`C-12`), FAQ, Base native integrations, and autonomous token discovery.
+- Developer reference linking directly to this master specification and `scripts/verify-status.mjs`.
 
 ---
 
@@ -577,6 +576,7 @@ Every address is verified directly on Base Mainnet (Chain ID 8453):
 | **Native USDC** | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | Sole debt denomination asset (Reserve ID 7) |
 | **B20 Token Registry** | `0x3f3E8cf41cdd3b1D118c16471aB0113DfDDd5CaD` | Backed Finance token issuance & policy registry |
 | **Basenames L2Resolver**| `0xC6d566A56A1aFf6508b41f6c90ff131615583BCD` | Canonical ENSIP-19 resolution contract |
+| **ShadowGuard.sol** | Configured via `SHADOW_GUARD_ADDRESS` (undeployed on Mainnet by default) | Non-custodial GIVER repayment guardrail (Foundry local/fork tested; deployable via `DeployShadowGuard.s.sol`) |
 
 ### Core Collateral Assets & Chainlink Feeds
 
@@ -619,4 +619,4 @@ node scripts/verify-status.mjs
 
 ---
 
-*ShadowGuard is deployed on Base Mainnet. Zero private keys, zero asset custody, zero protocol fees.*
+*ShadowGuard targets Base Mainnet (`8453`) with zero private key custody, bounded allowances, and zero protocol fees. Canonical Aave V4 / Chainlink / B20 contracts above are verified on Base Mainnet; `ShadowGuard.sol` remains Foundry local/fork tested until deployed via `DeployShadowGuard.s.sol` and configured via `SHADOW_GUARD_ADDRESS`.*

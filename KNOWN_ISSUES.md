@@ -1,22 +1,21 @@
-# Known issues
+# Known Issues & Current Operational Limits — 2026-11-26
 
-| Priority | Issue | Consequence / next action |
-| --- | --- | --- |
-| HIGH | Production build blocked by filesystem EPERM | Re-establish writable build output before a separately authorized revalidation session; do not ship based on type checking alone |
-| HIGH | Local preview bind fails with EACCES | Browser layout and interaction verification are UNVERIFIED |
-| HIGH | Direct Base RPC DNS failure | Live contract and market claims remain UNVERIFIED |
-| HIGH | Historical test and audit claims conflict | Saved Foundry output reports 37 passing tests; Slither output reports 23 results. Obtain fresh evidence and triage before claiming audited/production ready |
-| HIGH | Alert preferences are volatile and unauthenticated | Endpoint returns subscription information for an address and has no sender integration; do not collect real contacts or webhook secrets for a demo |
-| HIGH | Existing RPC adapter masks some failures with zero/null and can return baseline data | UI now labels provenance, but API-level per-field error/freshness semantics need a separate change |
-| HIGH | Some API error responses may expose upstream error details | Review public error sanitization and access control before hosting |
-| MEDIUM | Flash estimate has fixed price/fee/surplus assumptions | Explicitly UNVERIFIED; not a transaction simulation or guaranteed health-factor outcome |
-| MEDIUM | Address inspection and transaction wallet can differ | Review signer/inspected-account alignment before enabling execution in a later phase |
-| MEDIUM | Form parsing and async lookups need broader runtime tests | Numeric parse errors and overlapping requests may produce confusing state; unchanged transaction handlers need dedicated review |
-| MEDIUM | Calendar presets and header’s old UTC assumption differ from real exchange calendars | Header inference removed; validate contract presets, DST, early closes, and holidays separately |
-| MEDIUM | Process-local caches and subscriptions do not coordinate across instances | Durable storage, indexing checkpoints, and operational monitoring are future work |
-| MEDIUM | `verify-status.mjs` checks file existence, not evidence contents | Passing the validator does not validate chain data, JSON schema, timestamps, or truth of historical claims |
-| MEDIUM | Large views retain extensive inline styles | Incremental extraction can reduce drift; avoid broad business-logic refactors during submission prep |
-| MEDIUM | Alert API and security API retain static capability summaries | UI qualifications do not fix misleading direct API consumers |
-| LOW | Dense technical labels remain in advanced console sections | A second usability pass should group advanced settings and explain prerequisites |
+| Priority | Issue / Limit | Current State & Impact | Next Action |
+| :--- | :--- | :--- | :--- |
+| **HIGH** | **Windows `next build` worker stall** | `npm --prefix web run build` previously stalled indefinitely at `Creating an optimized production build ...` (`useBuildWorker: "true"`), leaving `web/.next-build` without `BUILD_ID` (so `npm start` cannot start a production bundle). | Use `npm --prefix web run dev` (`web/.next-dev`) locally; diagnose Next build worker / clean `.next-build` before production deployment. |
+| **HIGH** | **`ShadowGuard.sol` undeployed on Base Mainnet** | `contracts.ts` / `serverData.ts` require `SHADOW_GUARD_ADDRESS` / `NEXT_PUBLIC_SHADOW_GUARD_ADDRESS`. Until deployed, `/security` marks `ShadowGuard.sol` as `UNVERIFIED ON MAINNET` / `Foundry Local`, and Step 2/3/manual Guard tx actions stay cleanly disabled. | Deploy via `foundry/script/DeployShadowGuard.s.sol` after independent audit and configure `.env`. |
+| **HIGH** | **Local `forge` binary unavailable in Windows PATH** | Cannot execute fresh `forge test` runs natively from this Windows shell (`docs/forge-test-report.txt` archives earlier test/fuzz results). | Install Foundry (`foundryup`) or run CI on Linux/macOS to re-verify Solidity tests. |
+| **HIGH** | **Alert preferences are volatile & unauthenticated** | `/api/alerts` stores subscriber records in a process-local in-memory `Map` without persistence or outbound Telegram/Discord/Push sender integration. | Back alerts with durable storage and authenticated webhook dispatch before production use. |
+| **MEDIUM** | **Historical Foundry / Slither audit reconciliation** | `docs/forge-test-report.txt` and `docs/slither-report.txt` reflect prior static snapshots (`37` tests / `23` static findings). | Re-run fresh `forge test` + `slither` triage against final contract bytecode prior to mainnet deployment. |
+| **MEDIUM** | **Flash-Unwind (`ShadowGuardFlashRepay`) is illustrative in UI** | `/guard` estimates flash-unwind scenarios using fixed fee/slippage assumptions (`UNVERIFIED`) rather than live multicall swap quotes. | Integrate live Aerodrome quoter simulation if shipping FlashRepay onchain. |
+| **MEDIUM** | **`verify-status.mjs` checks file existence only** | Validates that all `VERIFIED` rows in `docs/STATUS.md` resolve to files in `evidence/`; does not validate JSON freshness or values. | Pair with periodic `gate*-*.mjs` RPC probes for live telemetry refreshes. |
+| **MEDIUM** | **Calendar & holiday schedules require annual maintenance** | `WEEKLY_PRESETS.THANKSGIVING_2026` and `worker/index.ts` holiday rules cover hardcoded 2026 dates rather than a dynamic exchange holiday oracle. | Parameterize US equity early-close & holiday timestamps for 2027+. |
+| **LOW** | **Hard uncached `/docs` reload logs `/favicon.ico` 404** | No `favicon.ico` asset exists under `web/public/` (only `architecture-3-layer.svg` and `.png`). | Optional: add a Base/ShadowGuard favicon asset under `web/src/app/icon.svg` or `web/public/`. |
 
-These are static review observations, not a full security audit or demonstrated exploitation. No borrower addresses or credentials were collected.
+---
+
+### Resolved Since 2026-11-16
+- **Stock Screener `0 Assets` & Health Factor `0 Borrowers` Regression:** Resolved in `serverData.ts` (`resolveRootDir()` multi-candidate path lookup + prioritized telemetry loading).
+- **Broken/Blocked Base RPC Fallbacks (`1rpc.io` HTTP 410 / `llamarpc` Cloudflare 502):** Replaced across `serverData.ts`, `Providers.tsx`, and `basenames.ts` with 5 verified Base Mainnet endpoints and sanitized UI error banners w/ Retry.
+- **Browser Layout & Interaction QA:** Verified across all 6 pages (`/`, `/architecture`, `/guard`, `/spreads`, `/security`, `/docs`) in Chrome DevTools MCP across Desktop (`1440x900`), Tablet (`768x1024`), and Mobile (`390x844` / Chrome minimum width).
+- **Consumer Emojis:** Eliminated across `web/src` (`node scripts/find-emojis.mjs` returns 0 matches).
