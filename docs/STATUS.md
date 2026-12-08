@@ -74,3 +74,28 @@ Final presentation edit validation initially FAILED with TS1002: Unterminated st
 
 - Scope: Synchronized `README.md`, `FEATURES.md`, `ARCHITECTURE.md`, `PROJECT_STATUS.md`, `CHANGELOG.md`, `KNOWN_ISSUES.md`, and `docs/COMPLETE_ARCHITECTURE_AND_FEATURES.md` with all delivered features across Pages 1–6 (`/`, `/architecture`, `/guard`, `/spreads`, `/security`, `/docs`), 9 API routes, 3 Solidity modules (`foundry/src/`), standalone keeper/catalog worker (`worker/index.ts`), warm editorial fintech design unification, Base RPC failover hardening, and current Windows build/Foundry environment limits.
 - Earlier `VERIFIED` rows (`C-01`..`C-08`, `C-12`) remain untouched and verified via `node scripts/verify-status.mjs`.
+
+## Phase 1: Spread Timeline Fix & Verification (/spreads) — 2026-11-26
+
+- Baseline checkpoint commit `7625609` (tag `phase1-spread-timeline-baseline`).
+- Root causes addressed:
+  1. `.cache/spreads.json` held only 1 snapshot (`2026-11-12T20:00:16.209Z`) because the worker daemon had not been kept running; `SpreadsView.tsx` passed `1`-point data straight into `<LineChart>` without sample count, date/time, staleness notice, or insufficient-history guard.
+  2. `SpreadsView.tsx` plotted `offchainVsChainlinkPct ?? dexVsChainlinkPct` instead of strictly `dexVsChainlinkPct` matching the DEX vs. Chainlink panel title, and hardcoded 3 selectors (`NVDAc`, `AAPLc`, `TSLAc`) while `worker/index.ts` and `/api/spreads` already collect all 8 Aave V4 equity reserves (additional 5 series deferred for user approval).
+  3. `/api/spreads` cached `s-maxage=60` without client Refresh UI; `worker/index.ts` lacked multi-RPC `fallback(...)` failover and risked overwriting `308` borrower telemetry after large block gaps.
+- Fixes implemented in `web/src/components/SpreadsView.tsx`, `web/src/app/api/spreads/route.ts`, `worker/index.ts`, and 1-line `allBaseStocks` cache guard in `web/src/lib/serverData.ts`.
+- Verified both 1-snapshot Insufficient History + Stale Data state (`13d 16h ago`), `TSLAc`-only / 0-series states, safe read-only `npm --prefix worker run once` pass (appended snapshot #2 `2026-11-26T12:15:31.701Z`, `US_HOLIDAY_CLOSED`, preserved `308` borrowers), client Refresh (`/api/spreads` `no-store` `200`), multi-point trend line + custom tooltip + mobile `390x844` (`overflowX: false`) via Chrome DevTools MCP.
+- Earlier `VERIFIED` rows (`C-01`..`C-08`, `C-12`) remain untouched and valid.
+
+## Portable Style Guide (`projectstyle.md`) — 2026-11-26
+
+- Added portable warm editorial fintech theme guide (`projectstyle.md`) and excluded it in `.gitignore`. Earlier `VERIFIED` rows (`C-01`..`C-08`, `C-12`) remain untouched.
+
+## Windows `next build` & `npm start` Production Fix — 2026-12-07
+
+- **Root Cause:** Next.js production build hung indefinitely at `70.0% sealing finish module graph TraceEntryPointsPlugin` (`@vercel/nft`) because `web/src/lib/serverData.ts` evaluated `resolveRootDir()` (dynamic `process.env.APP_ROOT_DIR`, candidate `for..of` loops, `'d:\\BaseStock'`) and `readJsonSafe()` (`tryPaths` array mixing parent paths) into `existsSync`/`readFile`, causing `@vercel/nft` static path evaluation to stall on unbounded workspace/filesystem globbing. Running bare `next build` in CMD also fails unless invoked via `npm run build` / `npx next build` because `next` is a local dependency (`web/node_modules/.bin`).
+- **Fix Applied:** Replaced multi-return `resolveRootDir()` and multi-path `tryPaths` loop in `web/src/lib/serverData.ts` with a statically-bounded `ROOT_DIR` check (`cwd` vs `resolve(cwd, '..')`) and direct `readJsonSafe(filePath)` read (`.next-build` and `.next-dev` separation in `web/next.config.ts` unchanged).
+- **Verified Checks:**
+  - `npm.cmd --prefix d:\BaseStock\web run typecheck` (`exit 0`)
+  - `npm.cmd --prefix d:\BaseStock\web run build` (`exit 0`, compiled in `58s`, generated `.next-build/BUILD_ID` = `XqyqPOCcX5ROZ3Jsb_bbJ`)
+  - Local `npm start` production server probe inside `d:\BaseStock\web`: HTTP `200` on `/`, `/architecture`, `/guard`, `/spreads`, `/security`, `/docs`, `/api/status`, `/api/radar` (`source=worker-cache`, `stocks=435`), `/api/spreads`, `/api/alerts`, and `/api/keeper/status` (`evidence/fix-next-build.json`).
+- Earlier `VERIFIED` rows (`C-01`..`C-08`, `C-12`) remain untouched and valid.

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { basename, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { createPublicClient, fallback, formatUnits, getAddress, http, isAddress, type Address } from 'viem';
 import { base } from 'viem/chains';
 import {
@@ -16,28 +16,13 @@ import {
   USDC_RESERVE_ID,
 } from './contracts';
 
-function resolveRootDir(): string {
-  if (process.env.APP_ROOT_DIR && existsSync(resolve(process.env.APP_ROOT_DIR, 'data', 'coinbase-catalog-all.json'))) {
-    return process.env.APP_ROOT_DIR;
-  }
-  const cwd = process.cwd();
-  const candidates = [
-    cwd,
-    resolve(cwd, '..'),
-    resolve(cwd, 'web', '..'),
-    'd:\\BaseStock',
-  ];
-  for (const cand of candidates) {
-    if (existsSync(resolve(cand, 'data', 'coinbase-catalog-all.json'))) {
-      return cand;
-    }
-  }
-  if (existsSync(resolve(cwd, 'data'))) return cwd;
-  if (existsSync(resolve(cwd, '..', 'data'))) return resolve(cwd, '..');
-  return cwd;
-}
-
-const ROOT_DIR = resolveRootDir();
+const CWD = process.cwd();
+// Keep ROOT_DIR statically bounded to cwd or its parent so Next.js file tracing (@vercel/nft)
+// does not expand dynamic env/loop candidates into an unbounded workspace glob during build.
+const ROOT_DIR =
+  existsSync(resolve(CWD, 'data', 'coinbase-catalog-all.json')) || existsSync(resolve(CWD, 'data'))
+    ? CWD
+    : resolve(CWD, '..');
 const CACHE_DIR = resolve(ROOT_DIR, '.cache');
 const DATA_DIR = resolve(ROOT_DIR, 'data');
 
@@ -109,30 +94,13 @@ export function getServerPublicClient() {
 }
 
 async function readJsonSafe<T>(filePath: string): Promise<T | null> {
-  const baseFile = basename(filePath);
-  const tryPaths = [
-    filePath,
-    resolve(DATA_DIR, baseFile),
-    resolve(CACHE_DIR, baseFile),
-    resolve(ROOT_DIR, 'data', baseFile),
-    resolve(ROOT_DIR, '.cache', baseFile),
-    resolve(process.cwd(), 'data', baseFile),
-    resolve(process.cwd(), '.cache', baseFile),
-    resolve(process.cwd(), '..', 'data', baseFile),
-    resolve(process.cwd(), '..', '.cache', baseFile),
-  ];
-
-  for (const p of tryPaths) {
-    try {
-      if (existsSync(p)) {
-        const raw = await readFile(p, 'utf8');
-        return JSON.parse(raw) as T;
-      }
-    } catch {
-      // try next candidate
-    }
+  try {
+    if (!existsSync(filePath)) return null;
+    const raw = await readFile(filePath, 'utf8');
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
   }
-  return null;
 }
 
 export interface BaseTokenizedStock {
@@ -227,7 +195,7 @@ export async function getRadarData(): Promise<RadarPayload> {
 
   inFlightRadarPromise = (async () => {
     const cached = await readJsonSafe<Omit<RadarPayload, 'source'>>(resolve(CACHE_DIR, 'indexer.json'));
-    if (cached) {
+    if (cached && Array.isArray((cached as any).allBaseStocks) && (cached as any).allBaseStocks.length > 0) {
       const ageMs = Date.now() - Date.parse(cached.updatedAt);
       if (Number.isFinite(ageMs) && ageMs < 90_000) {
         const payload: RadarPayload = { source: 'worker-cache', ...cached };

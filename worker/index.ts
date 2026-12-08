@@ -3,6 +3,7 @@ import {
   createPublicClient,
   createWalletClient,
   encodeFunctionData,
+  fallback,
   formatUnits,
   getAddress,
   http,
@@ -70,9 +71,22 @@ function extractAddressFromTopic(topic?: Hex): Address | null {
 }
 
 function createBasePublicClient(rpcUrl: string) {
+  const endpoints = Array.from(
+    new Set([
+      rpcUrl,
+      'https://base.drpc.org',
+      'https://base-rpc.publicnode.com',
+      'https://base-mainnet.public.blastapi.io',
+      'https://base.gateway.tenderly.co',
+      'https://mainnet.base.org',
+    ])
+  );
   return createPublicClient({
     chain: base,
-    transport: http(rpcUrl, { retryCount: 3, timeout: 20_000 }),
+    transport: fallback(
+      endpoints.map((url) => http(url, { retryCount: 3, timeout: 12_000 })),
+      { rank: false }
+    ),
   });
 }
 
@@ -496,7 +510,9 @@ export async function syncIndexer(client: BasePublicClient) {
     gt_1_50: 0,
   };
 
-  if (candidateList.length > 0) {
+  const skippedHistoryGap = candidates.addresses.length === 0 && effectiveFrom > scanFrom;
+
+  if (candidateList.length > 0 && !skippedHistoryGap) {
     for (let i = 0; i < candidateList.length; i += 25) {
       const slice = candidateList.slice(i, i + 25) as Address[];
       const batchRes = await Promise.all(
@@ -641,7 +657,14 @@ export async function collectSpreadSnapshot(client: BasePublicClient) {
     items,
   };
 
-  // Deduplicate if within 30 minutes of last sample (unless --once / manual flush empty)
+  // Deduplicate if within 30 minutes of last sample, and never append completely empty outage rows
+  const hasAnyObservation = items.some(
+    (row) => row.dexVsChainlinkPct !== null || row.offchainVsChainlinkPct !== null
+  );
+  if (!hasAnyObservation) {
+    console.warn('[spreads] All feed/DEX reads returned null; skipping snapshot append to avoid corrupting history.');
+    return;
+  }
   const last = existing.snapshots[existing.snapshots.length - 1];
   const shouldAppend = !last || unixSec - last.unixSec >= 1800;
   const snapshots = shouldAppend ? [...existing.snapshots.slice(-720), entry] : existing.snapshots;
@@ -835,11 +858,27 @@ async function main() {
     return;
   }
 
-  // Initial startup sync across catalog, indexer, spreads, and keeper
-  await syncStockCatalog(publicClient, envMap);
-  await syncIndexer(publicClient);
-  await collectSpreadSnapshot(publicClient);
-  await runKeeperTick(publicClient, envMap);
+  // Initial startup sync across catalog, indexer, spreads, and keeper (isolated so one failure doesn't block others)
+  try {
+    await syncStockCatalog(publicClient, envMap);
+  } catch (err) {
+    console.warn('[catalog-sync] Startup pass failed:', err instanceof Error ? err.message : err);
+  }
+  try {
+    await syncIndexer(publicClient);
+  } catch (err) {
+    console.warn('[indexer] Startup pass failed:', err instanceof Error ? err.message : err);
+  }
+  try {
+    await collectSpreadSnapshot(publicClient);
+  } catch (err) {
+    console.warn('[spreads] Startup pass failed:', err instanceof Error ? err.message : err);
+  }
+  try {
+    await runKeeperTick(publicClient, envMap);
+  } catch (err) {
+    console.warn('[keeper] Startup pass failed:', err instanceof Error ? err.message : err);
+  }
 
   if (once) return;
 

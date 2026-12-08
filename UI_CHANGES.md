@@ -191,3 +191,19 @@
 - **Chapters 1–10 Warm Surfaces & Spacing:** Updated chapter shells to `#FFFAF0` with numbered `#15120F` chapter badges, subtle `#E6DAC4` dividers, `#FBF3E1` inner callouts and monospace formula blocks, valid Tailwind `p-5` padding across all chapter cards, and `bg-[#0E9A52]/10` / `bg-[#E0353A]/10` tinted callouts.
 - **Diagrams, Tables & Tooling Cards:** Preserved `/architecture-3-layer.svg` diagram with `SVG` and `PNG` download actions inside a crisp `#FBF3E1` frame; upgraded Section 4 comparison matrix and Section 6 Empirical Onchain Evidence table (`2px #15120F` frame, `#FBF3E1` sticky/bordered headers, `#0E9A52` highlight column, verified block/hash provenance); styled Section 5 tooling suite cards as lifted links to `/architecture`, `/`, `/spreads`, and `/guard`.
 - **CTA Footer:** Applied Base Blue (`#0000FF`) action band with `2px #15120F` border, `4px 4px 0 #15120F` offset shadow, and high-contrast `#FFFAF0` navigation buttons back to Market Radar and 3-Layer Architecture.
+
+---
+
+## 10. Phase 1: Spread Timeline Audit & Repair (`/spreads`)
+
+### Root Causes Identified
+- `.cache/spreads.json` persisted only 1 historical snapshot (`2026-11-12T20:00:16.209Z`), causing `<LineChart>` to render isolated floating dots with 0 connecting trend lines and no explanation.
+- `SpreadsView.tsx` plotted `offchainVsChainlinkPct ?? dexVsChainlinkPct` (silently preferring Yahoo Finance offchain quotes ahead of Aerodrome DEX spread), lacked sample/freshness provenance, and formatted X-axis labels (`HH:MM`) without calendar dates.
+- Three chart selectors (`NVDAc`, `AAPLc`, `TSLAc`) were hardcoded UI toggles in `SpreadsView.tsx` despite `worker/index.ts` and `/api/spreads` logging all 8 Aave V4 equity reserves (expansion deferred for user approval).
+- `worker/index.ts` used a single RPC transport without failover and risked clobbering the 308-borrower baseline during >40k-block catch-up gaps; `/api/spreads` cached responses for `s-maxage=60` without a UI Refresh control.
+
+### Corrections & UI Enhancements Applied
+- **True DEX Metric & Provenance (`SpreadsView.tsx`, `/api/spreads/route.ts`):** Switched series mapping to `dexVsChainlinkPct`, switched `/api/spreads` to `no-store`, added client `Refresh` button with loading + retained-data error handling, added Snapshot Count / UTC Date-Time / Market Session / `Oracle Frozen Window` / `STALE SNAPSHOT` badges.
+- **Honest Timeline States (`SpreadsView.tsx`):** Single observations (`< 2` non-null snapshots) no longer masquerade as a historical trend line; they render explicit `Insufficient History` cards with exact single-snapshot DEX/Chainlink readouts. Zero-snapshot and all-series-hidden states display clear contextual notices.
+- **Readable Multi-Point Chart (`SpreadsView.tsx`):** Added `0%` `<ReferenceLine />`, signed 2-decimal Y-axis labels, unambiguous `MMM D HH:mmZ` X-axis ticks, custom warm-editorial `<Tooltip />` with DEX vs Oracle prices, and accessible snapshot table across Desktop and Mobile (`390x844`).
+- **Worker & Screener Guards (`worker/index.ts`, `serverData.ts`):** Added 5-endpoint Base RPC `fallback([...])` + isolated startup steps + non-empty snapshot guard + `skippedHistoryGap` borrower guard in `worker/index.ts`, and `allBaseStocks` cache guard in `serverData.ts`.

@@ -1,0 +1,31 @@
+{
+  "command": "npm.cmd --prefix d:\\BaseStock\\web run build && npm start production route probe",
+  "timestamp": "2026-12-07T18:21:09.207Z",
+  "baseBlockNumber": null,
+  "blockStatus": "UNVERIFIED: offline/local Next.js production build and server verification",
+  "status": "PASSED",
+  "exitCode": 0,
+  "buildId": "XqyqPOCcX5ROZ3Jsb_bbJ",
+  "rootCause": "web/src/lib/serverData.ts resolveRootDir() (process.env.APP_ROOT_DIR + candidate loop) and readJsonSafe() (9 tryPaths) caused @vercel/nft inside Next.js TraceEntryPointsPlugin to stall indefinitely at 70% compile during production build on Windows.",
+  "rawOutput": {
+    "build": {
+      "compileTimeSeconds": 58,
+      "warning": "viem ox/_esm/tempo/internal/virtualMasterPool.js expression import warning only",
+      "buildId": "XqyqPOCcX5ROZ3Jsb_bbJ"
+    },
+    "startProbe": [
+      "200 / (len=410936)",
+      "200 /architecture (len=353253)",
+      "200 /guard (len=81326)",
+      "200 /spreads (len=170184)",
+      "200 /security (len=65272)",
+      "200 /docs (len=161563)",
+      "200 /api/status (len=441 block=null)",
+      "200 /api/radar (len=216395 source=worker-cache stocks=435)",
+      "200 /api/spreads (len=90367 livePoints=0 snapshots=n/a)",
+      "200 /api/alerts (len=276)",
+      "200 /api/keeper/status (len=141)"
+    ],
+    "gitDiffStat": "web/src/lib/serverData.ts | 62 ++++++++++++-----------------------------------\n 1 file changed, 15 insertions(+), 47 deletions(-)"
+  }
+}

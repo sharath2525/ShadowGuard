@@ -1,20 +1,24 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   CartesianGrid,
   Legend,
   Line,
   LineChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
 import {
+  AlertTriangle,
   ArrowRight,
+  Clock,
   Play,
+  RefreshCw,
   Shield,
   Sliders,
   Zap,
@@ -88,8 +92,60 @@ function formatUsd(val: number | null | undefined): string {
   }).format(val);
 }
 
+function formatSignedPct(val: number | null | undefined, digits = 2): string {
+  if (val == null || !Number.isFinite(val)) return 'Unavailable';
+  const sign = val > 0 ? '+' : '';
+  return `${sign}${val.toFixed(digits)}%`;
+}
+
+function formatUtcShort(ts: string): string {
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return ts;
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const hh = String(d.getUTCHours()).padStart(2, '0');
+  const mm = String(d.getUTCMinutes()).padStart(2, '0');
+  return `${months[d.getUTCMonth()]} ${d.getUTCDate()} ${hh}:${mm}Z`;
+}
+
+function formatAgeDuration(ms: number): string {
+  const mins = Math.max(0, Math.floor(ms / 60_000));
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 48) return `${hrs}h ${mins % 60}m ago`;
+  const days = Math.floor(hrs / 24);
+  return `${days}d ${hrs % 24}h ago`;
+}
+
+interface SpreadPointMeta {
+  dexPriceUsd: number | null;
+  chainlinkPriceUsd: number | null;
+  offchainVsChainlinkPct: number | null;
+}
+
+interface SpreadChartPoint {
+  time: string;
+  isoTimestamp: string;
+  marketSession: string;
+  chainlinkFreezeLikely: boolean;
+  NVDAc: number | null;
+  AAPLc: number | null;
+  TSLAc: number | null;
+  NVDAcMeta: SpreadPointMeta | null;
+  AAPLcMeta: SpreadPointMeta | null;
+  TSLAcMeta: SpreadPointMeta | null;
+}
+
+const TRACKED_TIMELINE_SERIES = [
+  { key: 'NVDAc', label: 'NVDAc', color: '#0E9A52' },
+  { key: 'AAPLc', label: 'AAPLc', color: '#0000FF' },
+  { key: 'TSLAc', label: 'TSLAc', color: '#9E6A00' },
+] as const;
+
 export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
   const [mounted, setMounted] = useState(false);
+  const [spreadsData, setSpreadsData] = useState<SpreadsPayload>(initialData);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [refreshError, setRefreshError] = useState<string | null>(null);
 
   // Feature 1: Historical Crash Replayer State
   const [selectedEventId, setSelectedEventId] = useState<string>('deepseek-2025');
@@ -187,22 +243,94 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
     };
   }, [userHealthFactor]);
 
-  // Chart data (only actual available snapshots)
-  const chartPoints = (initialData.liveSpreads?.snapshots || []).map((snap) => {
-    const nvda = snap.items.find((i) => i.symbol === 'NVDAc');
-    const aapl = snap.items.find((i) => i.symbol === 'AAPLc');
-    const tsla = snap.items.find((i) => i.symbol === 'TSLAc');
-    return {
-      time: new Date(snap.timestamp).toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-      }),
-      NVDAc: nvda?.offchainVsChainlinkPct ?? nvda?.dexVsChainlinkPct ?? null,
-      AAPLc: aapl?.offchainVsChainlinkPct ?? aapl?.dexVsChainlinkPct ?? null,
-      TSLAc: tsla?.offchainVsChainlinkPct ?? tsla?.dexVsChainlinkPct ?? null,
+  const handleRefreshSpreads = useCallback(async () => {
+    setIsRefreshing(true);
+    setRefreshError(null);
+    try {
+      const res = await fetch('/api/spreads', { cache: 'no-store' });
+      const json = (await res.json()) as SpreadsPayload & { error?: string };
+      if (!res.ok) {
+        throw new Error(json?.error || `HTTP ${res.status}`);
+      }
+      setSpreadsData(json);
+    } catch (err) {
+      setRefreshError(err instanceof Error ? err.message : 'Unable to reload spread timeline');
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, []);
+
+  // Chronological chart points strictly measuring Base DEX vs Chainlink oracle spread %
+  const snapshots = useMemo(() => {
+    const raw = spreadsData.liveSpreads?.snapshots || [];
+    return [...raw].sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+  }, [spreadsData.liveSpreads?.snapshots]);
+
+  const chartPoints: SpreadChartPoint[] = useMemo(() => {
+    return snapshots.map((snap) => {
+      const nvda = snap.items.find((i) => i.symbol === 'NVDAc');
+      const aapl = snap.items.find((i) => i.symbol === 'AAPLc');
+      const tsla = snap.items.find((i) => i.symbol === 'TSLAc');
+      return {
+        time: formatUtcShort(snap.timestamp),
+        isoTimestamp: snap.timestamp,
+        marketSession: snap.marketSession,
+        chainlinkFreezeLikely: Boolean(snap.chainlinkFreezeLikely),
+        NVDAc: nvda?.dexVsChainlinkPct ?? null,
+        AAPLc: aapl?.dexVsChainlinkPct ?? null,
+        TSLAc: tsla?.dexVsChainlinkPct ?? null,
+        NVDAcMeta: nvda
+          ? {
+              dexPriceUsd: nvda.dexPriceUsd,
+              chainlinkPriceUsd: nvda.chainlinkPriceUsd,
+              offchainVsChainlinkPct: nvda.offchainVsChainlinkPct,
+            }
+          : null,
+        AAPLcMeta: aapl
+          ? {
+              dexPriceUsd: aapl.dexPriceUsd,
+              chainlinkPriceUsd: aapl.chainlinkPriceUsd,
+              offchainVsChainlinkPct: aapl.offchainVsChainlinkPct,
+            }
+          : null,
+        TSLAcMeta: tsla
+          ? {
+              dexPriceUsd: tsla.dexPriceUsd,
+              chainlinkPriceUsd: tsla.chainlinkPriceUsd,
+              offchainVsChainlinkPct: tsla.offchainVsChainlinkPct,
+            }
+          : null,
+      };
+    });
+  }, [snapshots]);
+
+  const latestSnapshot = snapshots[snapshots.length - 1] || null;
+  const collectedFeedSymbolsCount = latestSnapshot?.items?.length ?? spreadsData.gate3?.b20Tokens?.length ?? 8;
+  const latestAgeMs = useMemo(() => {
+    if (!mounted || !latestSnapshot?.timestamp) return null;
+    const ms = Date.now() - Date.parse(latestSnapshot.timestamp);
+    return Number.isFinite(ms) ? Math.max(0, ms) : null;
+  }, [mounted, latestSnapshot?.timestamp]);
+  const isStaleSnapshot = latestAgeMs !== null && latestAgeMs > 2 * 60 * 60 * 1000;
+
+  const activeSeriesCount = (showNvda ? 1 : 0) + (showAapl ? 1 : 0) + (showTsla ? 1 : 0);
+  const plottableSeriesSummary = useMemo(() => {
+    const counts = {
+      NVDAc: showNvda ? chartPoints.filter((p) => p.NVDAc != null).length : 0,
+      AAPLc: showAapl ? chartPoints.filter((p) => p.AAPLc != null).length : 0,
+      TSLAc: showTsla ? chartPoints.filter((p) => p.TSLAc != null).length : 0,
     };
-  });
+    const plottableSnapshotRows = chartPoints.filter(
+      (p) => (showNvda && p.NVDAc != null) || (showAapl && p.AAPLc != null) || (showTsla && p.TSLAc != null)
+    ).length;
+    return {
+      counts,
+      plottableSnapshotRows,
+      canRenderTrendLine:
+        plottableSnapshotRows >= 2 &&
+        (counts.NVDAc >= 2 || counts.AAPLc >= 2 || counts.TSLAc >= 2),
+    };
+  }, [chartPoints, showNvda, showAapl, showTsla]);
 
   const filteredCatalog = useMemo(() => {
     if (catalogFilter === 'All') return HISTORICAL_CRASH_EVENTS;
@@ -858,18 +986,18 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
 
       {/* ── F. Live DEX vs Chainlink Spread Timeline ──────────────────────── */}
       <section aria-labelledby="live-spreads-heading" className="rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] p-6 shadow-[2px_2px_0_#15120F]">
-        <div className="flex flex-col gap-3 border-b border-[#E6DAC4] pb-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
+        <div className="flex flex-col gap-3 border-b border-[#E6DAC4] pb-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-xl">
             <h2 id="live-spreads-heading" className="text-base font-bold text-[#15120F]">
               Live Off-Hours DEX vs. Chainlink Spread Timeline
             </h2>
             <p className="mt-0.5 text-xs text-[#6D6558]">
-              Continuously logged percentage divergence between Aerodrome DEX pool pricing and frozen Chainlink oracles.
+              Recorded percentage divergence between Aerodrome DEX price and Chainlink Spoke feed across 3 featured stocks ({collectedFeedSymbolsCount} total equity feeds logged in worker storage).
             </p>
           </div>
 
-          {/* Series Toggles */}
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Series Toggles & Manual Refresh */}
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             {[
               { label: 'NVDAc', show: showNvda, toggle: () => setShowNvda(!showNvda), color: '#0E9A52' },
               { label: 'AAPLc', show: showAapl, toggle: () => setShowAapl(!showAapl), color: '#0000FF' },
@@ -890,36 +1018,314 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
                 <span>{label}</span>
               </button>
             ))}
+
+            <button
+              type="button"
+              onClick={handleRefreshSpreads}
+              disabled={isRefreshing}
+              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#15120F] bg-[#FFFAF0] px-3 py-1.5 font-mono text-xs font-bold text-[#15120F] shadow-[2px_2px_0_#15120F] transition-all duration-150 hover:bg-[#0000FF] hover:text-white active:translate-x-[1px] active:translate-y-[1px] disabled:opacity-50"
+            >
+              <RefreshCw size={12} className={isRefreshing ? 'animate-spin' : ''} />
+              <span>{isRefreshing ? 'Refreshing…' : 'Refresh'}</span>
+            </button>
           </div>
         </div>
 
-        <div className="mt-4 h-72 w-full rounded-xl border border-[#15120F]/25 bg-[#FBF3E1] p-4">
-          {mounted && chartPoints.length > 0 ? (
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={chartPoints} margin={{ top: 10, right: 16, left: -8, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E6DAC4" />
-                <XAxis dataKey="time" tick={{ fill: '#6D6558', fontSize: 11, fontWeight: 600 }} stroke="#15120F" />
-                <YAxis unit="%" tick={{ fill: '#6D6558', fontSize: 11, fontWeight: 600 }} stroke="#15120F" />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#FFFAF0',
-                    border: '2px solid #15120F',
-                    borderRadius: '10px',
-                    color: '#15120F',
-                    boxShadow: '4px 4px 0 #15120F',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                  }}
-                />
-                <Legend wrapperStyle={{ fontSize: '12px', fontWeight: 700, paddingTop: '6px' }} />
-                {showNvda ? <Line type="monotone" dataKey="NVDAc" stroke="#0E9A52" strokeWidth={2.5} dot={{ r: 4 }} /> : null}
-                {showAapl ? <Line type="monotone" dataKey="AAPLc" stroke="#0000FF" strokeWidth={2.5} dot={{ r: 4 }} /> : null}
-                {showTsla ? <Line type="monotone" dataKey="TSLAc" stroke="#9E6A00" strokeWidth={2.5} dot={{ r: 4 }} /> : null}
-              </LineChart>
-            </ResponsiveContainer>
+        {/* Snapshot Provenance & Freshness Strip */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-[#15120F]/25 bg-[#FBF3E1] px-3.5 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#15120F]">
+              <Clock size={12} />
+              <span>Samples: {snapshots.length}</span>
+            </span>
+            {latestSnapshot ? (
+              <>
+                <span className="text-[#6D6558]">·</span>
+                <span className="font-mono text-[#15120F]" suppressHydrationWarning>
+                  Latest: {formatUtcShort(latestSnapshot.timestamp)}
+                </span>
+                <span className="rounded border border-[#15120F]/30 bg-[#FFFAF0] px-2 py-0.5 font-mono text-[10px] font-bold text-[#15120F]">
+                  {latestSnapshot.marketSession}
+                </span>
+                {latestSnapshot.chainlinkFreezeLikely ? (
+                  <span className="rounded border border-[#15120F]/30 bg-[#FFC83D]/25 px-2 py-0.5 font-mono text-[10px] font-bold text-[#9E6A00]">
+                    Oracle Frozen Window
+                  </span>
+                ) : null}
+              </>
+            ) : (
+              <span className="font-mono text-[#6D6558]">· No worker snapshots persisted</span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {isStaleSnapshot && latestAgeMs !== null ? (
+              <span
+                suppressHydrationWarning
+                className="inline-flex items-center gap-1 rounded border border-[#9E6A00] bg-[#FFC83D]/20 px-2 py-0.5 font-mono text-[10px] font-bold text-[#9E6A00]"
+              >
+                <AlertTriangle size={11} />
+                <span>STALE SNAPSHOT ({formatAgeDuration(latestAgeMs)})</span>
+              </span>
+            ) : latestAgeMs !== null ? (
+              <span
+                suppressHydrationWarning
+                className="rounded border border-[#0E9A52] bg-[#0E9A52]/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[#0E9A52]"
+              >
+                Updated {formatAgeDuration(latestAgeMs)}
+              </span>
+            ) : null}
+          </div>
+        </div>
+
+        {refreshError ? (
+          <div
+            role="alert"
+            className="mt-3 flex items-center justify-between gap-3 rounded-lg border-2 border-[#E0353A] bg-[#E0353A]/10 px-3.5 py-2.5 text-xs font-semibold text-[#E0353A]"
+          >
+            <span>Refresh failed: {refreshError}. Showing last loaded snapshot state.</span>
+            <button
+              type="button"
+              onClick={handleRefreshSpreads}
+              className="shrink-0 rounded border border-[#E0353A] bg-[#FFFAF0] px-2.5 py-1 font-mono text-[11px] font-bold text-[#E0353A] hover:bg-[#E0353A] hover:text-white"
+            >
+              Retry
+            </button>
+          </div>
+        ) : null}
+
+        <div className="mt-4 w-full rounded-xl border border-[#15120F]/25 bg-[#FBF3E1] p-3 sm:p-4">
+          {!mounted || (isRefreshing && chartPoints.length === 0) ? (
+            <div className="flex h-64 items-center justify-center rounded-lg border-2 border-dashed border-[#15120F]/40 bg-[#FFFAF0] p-6 text-center text-xs font-semibold text-[#6D6558]">
+              {!mounted ? 'Initializing spread timeline…' : 'Loading live spread snapshots from /api/spreads…'}
+            </div>
+          ) : snapshots.length === 0 ? (
+            <div className="flex h-64 flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-[#15120F]/40 bg-[#FFFAF0] p-6 text-center">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#15120F]">
+                No Spread Snapshots Available
+              </span>
+              <p className="max-w-md text-xs leading-relaxed text-[#6D6558]">
+                <code>.cache/spreads.json</code> does not contain any collected snapshots yet. Run{' '}
+                <code>npm --prefix worker run dev</code> (collects every 60 minutes) or{' '}
+                <code>npm --prefix worker run once</code> to record live Base DEX vs. Chainlink observations.
+              </p>
+            </div>
+          ) : activeSeriesCount === 0 ? (
+            <div className="flex h-64 flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-[#15120F]/40 bg-[#FFFAF0] p-6 text-center">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#15120F]">
+                All Equity Series Hidden
+              </span>
+              <p className="max-w-md text-xs text-[#6D6558]">
+                Select at least one asset above (<code>NVDAc</code>, <code>AAPLc</code>, or <code>TSLAc</code>) to inspect its spread observations.
+              </p>
+            </div>
+          ) : plottableSeriesSummary.plottableSnapshotRows === 0 ? (
+            <div className="flex h-64 flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-[#15120F]/40 bg-[#FFFAF0] p-6 text-center">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#E0353A]">
+                DEX / Oracle Spread Data Unavailable
+              </span>
+              <p className="max-w-md text-xs text-[#6D6558]">
+                The selected asset(s) have no matching Aerodrome DEX vs. Chainlink observations in recorded snapshots.
+              </p>
+            </div>
+          ) : !plottableSeriesSummary.canRenderTrendLine ? (
+            <div className="space-y-4 rounded-lg border border-[#15120F]/35 bg-[#FFFAF0] p-4 shadow-[2px_2px_0_#15120F]">
+              <div className="flex flex-col gap-2 border-b border-[#E6DAC4] pb-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle size={16} className="mt-0.5 shrink-0 text-[#9E6A00]" />
+                  <div>
+                    <h3 className="text-xs font-bold text-[#15120F]">
+                      Insufficient History for Historical Trend Line ({plottableSeriesSummary.plottableSnapshotRows} Observation Recorded)
+                    </h3>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#6D6558]">
+                      A single observation cannot represent a meaningful historical trend. The worker logs a new snapshot every 60 minutes (30m dedup); once at least 2 observations exist in <code>.cache/spreads.json</code>, the multi-point trend line renders automatically.
+                    </p>
+                  </div>
+                </div>
+                <span className="shrink-0 self-start rounded border border-[#15120F] bg-[#FBF3E1] px-2.5 py-1 font-mono text-[10px] font-bold text-[#15120F]">
+                  Need 2+ Snapshots
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {TRACKED_TIMELINE_SERIES.filter(({ key }) =>
+                  key === 'NVDAc' ? showNvda : key === 'AAPLc' ? showAapl : showTsla
+                ).map(({ key, label, color }) => {
+                  const pt = chartPoints[chartPoints.length - 1];
+                  const val = pt?.[key] ?? null;
+                  const meta = key === 'NVDAc' ? pt?.NVDAcMeta : key === 'AAPLc' ? pt?.AAPLcMeta : pt?.TSLAcMeta;
+                  return (
+                    <div
+                      key={key}
+                      className="rounded-lg border border-[#15120F]/30 bg-[#FBF3E1] p-3.5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#15120F]">
+                          <span className="h-2.5 w-2.5 rounded-full border border-[#15120F]" style={{ backgroundColor: color }} />
+                          <span>{label}</span>
+                        </span>
+                        <span
+                          className={`font-mono text-sm font-bold tabular-nums ${
+                            val == null ? 'text-[#6D6558]' : val >= 0 ? 'text-[#0E9A52]' : 'text-[#E0353A]'
+                          }`}
+                        >
+                          {formatSignedPct(val, 2)}
+                        </span>
+                      </div>
+                      <div className="mt-2 space-y-1 border-t border-[#E6DAC4] pt-2 font-mono text-[11px] text-[#6D6558]">
+                        <div className="flex justify-between">
+                          <span>DEX Spot</span>
+                          <span className="font-bold text-[#15120F] tabular-nums">{formatUsd(meta?.dexPriceUsd)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Chainlink Feed</span>
+                          <span className="font-bold text-[#15120F] tabular-nums">{formatUsd(meta?.chainlinkPriceUsd)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Observed At</span>
+                          <span className="text-[#15120F]" suppressHydrationWarning>{pt?.time ?? '—'}</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           ) : (
-            <div className="flex h-full items-center justify-center rounded-lg border-2 border-dashed border-[#15120F]/40 bg-[#FFFAF0] p-6 text-center text-xs font-semibold text-[#6D6558]">
-              {!mounted ? 'Loading spread chart…' : 'Spread monitoring active. Real-time timeline populating from onchain DEX telemetry.'}
+            <div className="space-y-4">
+              <div className="h-64 w-full sm:h-72" role="img" aria-label="Historical line chart of Base DEX versus Chainlink percentage spread">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={chartPoints} margin={{ top: 12, right: 18, left: 6, bottom: 6 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E6DAC4" />
+                    <XAxis
+                      dataKey="time"
+                      tick={{ fill: '#15120F', fontSize: 11, fontWeight: 600 }}
+                      stroke="#15120F"
+                      tickMargin={8}
+                    />
+                    <YAxis
+                      width={56}
+                      stroke="#15120F"
+                      tick={{ fill: '#15120F', fontSize: 11, fontWeight: 600 }}
+                      tickFormatter={(v: number) => `${v >= 0 ? '+' : ''}${Number(v).toFixed(2)}%`}
+                      domain={['auto', 'auto']}
+                    />
+                    <ReferenceLine y={0} stroke="#15120F" strokeDasharray="4 4" strokeOpacity={0.5} />
+                    <Tooltip
+                      content={({ active, payload }) => {
+                        if (!active || !payload || payload.length === 0) return null;
+                        const row = payload[0]?.payload as SpreadChartPoint | undefined;
+                        if (!row) return null;
+                        return (
+                          <div className="rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] p-3 text-xs text-[#15120F] shadow-[4px_4px_0_#15120F]">
+                            <div className="border-b border-[#E6DAC4] pb-1.5 font-mono text-[11px] font-bold">
+                              <div>{row.time}</div>
+                              <div className="text-[10px] font-normal text-[#6D6558]">{row.marketSession}</div>
+                            </div>
+                            <div className="mt-2 space-y-1.5">
+                              {payload.map((entry) => {
+                                const sym = String(entry.dataKey) as 'NVDAc' | 'AAPLc' | 'TSLAc';
+                                const val = typeof entry.value === 'number' ? entry.value : null;
+                                const meta = sym === 'NVDAc' ? row.NVDAcMeta : sym === 'AAPLc' ? row.AAPLcMeta : row.TSLAcMeta;
+                                return (
+                                  <div key={sym} className="font-mono text-[11px]">
+                                    <div className="flex items-center justify-between gap-4">
+                                      <span className="font-bold" style={{ color: entry.color }}>
+                                        {sym}
+                                      </span>
+                                      <span className="font-bold tabular-nums">{formatSignedPct(val, 2)}</span>
+                                    </div>
+                                    {meta ? (
+                                      <div className="text-[10px] text-[#6D6558] tabular-nums">
+                                        DEX {formatUsd(meta.dexPriceUsd)} · Oracle {formatUsd(meta.chainlinkPriceUsd)}
+                                      </div>
+                                    ) : null}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      }}
+                    />
+                    <Legend wrapperStyle={{ fontSize: '12px', fontWeight: 700, paddingTop: '8px' }} />
+                    {showNvda ? (
+                      <Line
+                        type="monotone"
+                        dataKey="NVDAc"
+                        stroke="#0E9A52"
+                        strokeWidth={2.5}
+                        dot={{ r: 4, fill: '#FFFAF0', strokeWidth: 2 }}
+                        activeDot={{ r: 6 }}
+                        connectNulls={false}
+                        isAnimationActive={false}
+                      />
+                    ) : null}
+                    {showAapl ? (
+                      <Line
+                        type="monotone"
+                        dataKey="AAPLc"
+                        stroke="#0000FF"
+                        strokeWidth={2.5}
+                        dot={{ r: 4, fill: '#FFFAF0', strokeWidth: 2 }}
+                        activeDot={{ r: 6 }}
+                        connectNulls={false}
+                        isAnimationActive={false}
+                      />
+                    ) : null}
+                    {showTsla ? (
+                      <Line
+                        type="monotone"
+                        dataKey="TSLAc"
+                        stroke="#9E6A00"
+                        strokeWidth={2.5}
+                        dot={{ r: 4, fill: '#FFFAF0', strokeWidth: 2 }}
+                        activeDot={{ r: 6 }}
+                        connectNulls={false}
+                        isAnimationActive={false}
+                      />
+                    ) : null}
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Compact Accessible Observation Table */}
+              <div className="overflow-x-auto rounded-lg border border-[#15120F]/25 bg-[#FFFAF0]">
+                <table className="w-full text-left font-mono text-[11px]">
+                  <thead className="border-b border-[#15120F]/25 bg-[#FBF3E1] text-[10px] font-bold uppercase text-[#15120F]">
+                    <tr>
+                      <th scope="col" className="px-3 py-2 whitespace-nowrap">Timestamp (UTC)</th>
+                      <th scope="col" className="px-3 py-2 whitespace-nowrap">Session</th>
+                      {showNvda ? <th scope="col" className="px-3 py-2 text-right whitespace-nowrap">NVDAc</th> : null}
+                      {showAapl ? <th scope="col" className="px-3 py-2 text-right whitespace-nowrap">AAPLc</th> : null}
+                      {showTsla ? <th scope="col" className="px-3 py-2 text-right whitespace-nowrap">TSLAc</th> : null}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E6DAC4]">
+                    {chartPoints.slice(-6).reverse().map((row) => (
+                      <tr key={row.isoTimestamp}>
+                        <td className="px-3 py-2 whitespace-nowrap text-[#15120F]">{row.time}</td>
+                        <td className="px-3 py-2 whitespace-nowrap text-[#6D6558]">{row.marketSession}</td>
+                        {showNvda ? (
+                          <td className={`px-3 py-2 text-right font-bold tabular-nums ${row.NVDAc == null ? 'text-[#6D6558]' : row.NVDAc >= 0 ? 'text-[#0E9A52]' : 'text-[#E0353A]'}`}>
+                            {formatSignedPct(row.NVDAc, 2)}
+                          </td>
+                        ) : null}
+                        {showAapl ? (
+                          <td className={`px-3 py-2 text-right font-bold tabular-nums ${row.AAPLc == null ? 'text-[#6D6558]' : row.AAPLc >= 0 ? 'text-[#0E9A52]' : 'text-[#E0353A]'}`}>
+                            {formatSignedPct(row.AAPLc, 2)}
+                          </td>
+                        ) : null}
+                        {showTsla ? (
+                          <td className={`px-3 py-2 text-right font-bold tabular-nums ${row.TSLAc == null ? 'text-[#6D6558]' : row.TSLAc >= 0 ? 'text-[#0E9A52]' : 'text-[#E0353A]'}`}>
+                            {formatSignedPct(row.TSLAc, 2)}
+                          </td>
+                        ) : null}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>
