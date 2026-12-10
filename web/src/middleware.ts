@@ -4,14 +4,14 @@ const RESTRICTED_COUNTRIES = new Set(['US', 'CU', 'IR', 'KP', 'SY', 'RU', 'BY'])
 const RESTRICTED_UA_REGIONS = new Set(['43', '14', '09', 'UA-43', 'UA-14', 'UA-09']);
 
 export function middleware(request: NextRequest) {
-  const country = (
+  // Prefer platform-verified edge geo headers; ignore generic client x-country-code unless explicitly enabled for local testing.
+  const trustedCountry =
     request.headers.get('x-vercel-ip-country') ||
     request.headers.get('cf-ipcountry') ||
-    request.headers.get('x-country-code') ||
-    ''
-  )
-    .trim()
-    .toUpperCase();
+    (process.env.ALLOW_TEST_COUNTRY_HEADER === 'true' ? request.headers.get('x-country-code') : null) ||
+    '';
+
+  const country = trustedCountry.trim().toUpperCase();
 
   const region = (
     request.headers.get('x-vercel-ip-country-region') ||

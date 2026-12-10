@@ -1,22 +1,30 @@
 import { NextResponse } from 'next/server';
+import { formatUnits } from 'viem';
 import { getServerPublicClient } from '@/lib/serverData';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * Lightweight endpoint: returns current Base block number and timestamp only.
- * Used by SiteHeader and RadarView for live block ticker (polls every 15s).
- * No heavy RPC multicall — only getBlockNumber() + getBlock().
+ * Lightweight endpoint: returns current Base block number, timestamp, and live gas price.
+ * Used by SiteHeader, RadarView, and SecurityAuditTerminal.
  */
 export async function GET() {
   try {
     const client = getServerPublicClient();
     const blockNum = await client.getBlockNumber();
-    const block = await client.getBlock({ blockNumber: blockNum });
+    const [block, gasPriceWei] = await Promise.all([
+      client.getBlock({ blockNumber: blockNum }),
+      client.getGasPrice().catch(() => null),
+    ]);
+    const baseFeeGwei = block.baseFeePerGas != null ? Number(formatUnits(block.baseFeePerGas, 9)) : null;
+    const gasPriceGwei = gasPriceWei != null ? Number(formatUnits(gasPriceWei, 9)) : baseFeeGwei;
+
     return NextResponse.json(
       {
         block: blockNum.toString(),
         timestamp: Number(block.timestamp),
+        baseFeeGwei,
+        gasPriceGwei,
         fetchedAt: new Date().toISOString(),
       },
       {

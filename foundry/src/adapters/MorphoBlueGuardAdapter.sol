@@ -31,6 +31,8 @@ interface IMorphoOracleMinimal {
 
 /**
  * @title MorphoBlueGuardAdapter
+ * @notice EXPERIMENTAL / QUARANTINED — NOT DEPLOYED TO BASE MAINNET.
+ * @custom:security QUARANTINED: Excluded from production scope. getAccountHealth() returns a stubbed representative tuple (1.25e18, 1000e6).
  * @notice Standby Fallback Adapter for Morpho Blue B20 tokenized stock markets on Base.
  * @dev Conforms to IShadowGuardMarketAdapter; allows ShadowGuard keepers to execute
  *      defensive debt repayment on Morpho Blue without holding custody of user collateral.

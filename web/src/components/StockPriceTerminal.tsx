@@ -110,6 +110,38 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
 
   const marketStatus = useMemo(() => {
     void clockTick;
+    // Official NYSE/NASDAQ full-day market holidays (2026-2027 YYYY-MM-DD in ET)
+    const US_EQUITY_HOLIDAYS: Record<string, string> = {
+      '2026-01-01': "New Year's Day",
+      '2026-01-19': 'Martin Luther King Jr. Day',
+      '2026-02-16': "Presidents' Day",
+      '2026-04-03': 'Good Friday',
+      '2026-05-25': 'Memorial Day',
+      '2026-06-19': 'Juneteenth National Independence Day',
+      '2026-07-03': 'Independence Day (Observed)',
+      '2026-09-07': 'Labor Day',
+      '2026-11-26': 'Thanksgiving Day',
+      '2026-12-25': 'Christmas Day',
+      '2027-01-01': "New Year's Day",
+      '2027-01-18': 'Martin Luther King Jr. Day',
+      '2027-02-15': "Presidents' Day",
+      '2027-03-26': 'Good Friday',
+      '2027-05-31': 'Memorial Day',
+      '2027-06-18': 'Juneteenth National Independence Day (Observed)',
+      '2027-07-05': 'Independence Day (Observed)',
+      '2027-09-06': 'Labor Day',
+      '2027-11-25': 'Thanksgiving Day',
+      '2027-12-24': 'Christmas Day (Observed)',
+    };
+    const US_EARLY_CLOSE_DAYS = new Set(['2026-11-27', '2026-12-24', '2027-11-26']);
+
+    const toEtYmd = (d: Date) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const dayNum = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${dayNum}`;
+    };
+
     try {
       const now = new Date();
       const estString = now.toLocaleString('en-US', { timeZone: 'America/New_York' });
@@ -118,40 +150,63 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
       const hours = estDate.getHours();
       const minutes = estDate.getMinutes();
       const timeInMinutes = hours * 60 + minutes;
+      const ymd = toEtYmd(estDate);
+      const holidayName = US_EQUITY_HOLIDAYS[ymd] || null;
+      const isEarlyClose = US_EARLY_CLOSE_DAYS.has(ymd);
+      const closeMinutes = isEarlyClose ? 780 : 960; // 1:00 PM ET early close vs 4:00 PM ET
 
       const isWeekend = day === 0 || day === 6;
-      const isRegularHours = !isWeekend && timeInMinutes >= 570 && timeInMinutes < 960;
-      const isPreMarket = !isWeekend && timeInMinutes >= 240 && timeInMinutes < 570;
-      const isAfterHours = !isWeekend && timeInMinutes >= 960 && timeInMinutes < 1200;
-      const isClosed = isWeekend || (!isRegularHours && !isPreMarket && !isAfterHours);
+      const isHoliday = Boolean(holidayName);
+      const isTradingDay = !isWeekend && !isHoliday;
+      const isRegularHours = isTradingDay && timeInMinutes >= 570 && timeInMinutes < closeMinutes;
+      const isPreMarket = isTradingDay && timeInMinutes >= 240 && timeInMinutes < 570;
+      const isAfterHours = isTradingDay && timeInMinutes >= closeMinutes && timeInMinutes < 1200;
+      const isClosed = !isTradingDay || (!isRegularHours && !isPreMarket && !isAfterHours);
 
       let sessionName = 'Regular Trading (NYSE / NASDAQ)';
       let sessionTone: 'open' | 'warn' | 'muted' = 'open';
-      if (isWeekend) {
+      if (isHoliday) {
+        sessionName = `US Equity Holiday (${holidayName})`;
+        sessionTone = 'warn';
+      } else if (isWeekend) {
         sessionName = 'Weekend Market Closed';
         sessionTone = 'warn';
       } else if (isPreMarket) {
         sessionName = 'Pre-Market Trading';
         sessionTone = 'warn';
       } else if (isAfterHours) {
-        sessionName = 'After-Hours Trading';
+        sessionName = isEarlyClose ? 'After-Hours (1:00 PM ET Early Close)' : 'After-Hours Trading';
         sessionTone = 'muted';
+      } else if (isEarlyClose && isRegularHours) {
+        sessionName = 'Regular Trading (1:00 PM ET Early Close)';
       }
 
-      const targetMonday = new Date(estDate);
-      let daysUntilMonday = (1 + 7 - day) % 7;
-      if (daysUntilMonday === 0 && timeInMinutes >= 570) {
-        daysUntilMonday = 7;
+      // Compute exact next market open (9:30 AM ET skipping weekends & US holidays)
+      const nextOpen = new Date(estDate);
+      if (isTradingDay && timeInMinutes < 570) {
+        nextOpen.setHours(9, 30, 0, 0);
+      } else {
+        nextOpen.setHours(9, 30, 0, 0);
+        for (let i = 1; i <= 10; i++) {
+          const cand = new Date(nextOpen);
+          cand.setDate(nextOpen.getDate() + i);
+          const cd = cand.getDay();
+          const cYmd = toEtYmd(cand);
+          if (cd !== 0 && cd !== 6 && !US_EQUITY_HOLIDAYS[cYmd]) {
+            nextOpen.setTime(cand.getTime());
+            break;
+          }
+        }
       }
-      targetMonday.setDate(targetMonday.getDate() + daysUntilMonday);
-      targetMonday.setHours(9, 30, 0, 0);
 
-      const diffMs = Math.max(0, targetMonday.getTime() - estDate.getTime());
+      const diffMs = Math.max(0, nextOpen.getTime() - estDate.getTime());
       const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
       const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
       const countdownText = isRegularHours
-        ? 'Active Wall Street Session'
-        : `${Math.floor(diffHours / 24)}d ${diffHours % 24}h ${diffMinutes}m to Monday Open (9:30 AM ET)`;
+        ? isEarlyClose
+          ? 'Active Session (Closes 1:00 PM ET)'
+          : 'Active Wall Street Session'
+        : `${Math.floor(diffHours / 24)}d ${diffHours % 24}h ${diffMinutes}m to Next Open (9:30 AM ET)`;
 
       return {
         isRegularHours,
@@ -537,10 +592,13 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
                   const sym = stock.symbol;
                   const res = reserveMap.get(sym.toUpperCase());
                   const oracleP = res?.oraclePriceUsd ?? stock.oraclePriceUsd ?? null;
-                  const dexP = stock.dexPriceUsd ?? oracleP;
-                  const hasAnyPrice = Boolean((dexP && dexP > 0) || (oracleP && oracleP > 0));
-                  const spread = stock.dexVsOracleSpreadPct ?? 0;
-                  const cfPct = res ? Math.round(res.collateralFactorBps / 100) : 70;
+                  const tradfiP = stock.tradfiPriceUsd ?? oracleP;
+                  const dexP = stock.dexPriceUsd ?? null;
+                  const hasBothPrices = Boolean(dexP && dexP > 0 && oracleP && oracleP > 0);
+                  const spread = hasBothPrices
+                    ? stock.dexVsOracleSpreadPct ?? (((dexP as number) - (oracleP as number)) / (oracleP as number)) * 100
+                    : null;
+                  const cfPct = res ? Math.round(res.collateralFactorBps / 100) : null;
                   const isCopied = copiedAddress === stock.contractAddress;
 
                   return (
@@ -628,16 +686,20 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
                         )}
                       </td>
 
-                      {/* Layer 2: TradFi Close */}
+                      {/* Layer 2: TradFi Quote / Close */}
                       <td className="px-3 py-3 whitespace-nowrap">
                         <div className="font-mono text-sm font-bold text-[#15120F] tabular-nums">
-                          {formatUsd(oracleP)}
+                          {formatUsd(tradfiP)}
                         </div>
                         <div className="mt-0.5 text-[10px] font-medium text-[#6D6558]">
-                          {oracleP && oracleP > 0
+                          {tradfiP && tradfiP > 0
                             ? marketStatus.isRegularHours
-                              ? 'NYSE Open'
-                              : 'Friday Settlement'
+                              ? stock.tradfiPriceUsd
+                                ? 'NYSE Live Quote'
+                                : 'NYSE Open'
+                              : marketStatus.isWeekend
+                              ? 'Friday Settlement'
+                              : 'Last Market Close'
                             : 'No TradFi feed'}
                         </div>
                       </td>
@@ -663,13 +725,13 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
 
                       {/* DEX vs. Oracle Spread */}
                       <td className="px-3 py-3 text-center whitespace-nowrap">
-                        {!hasAnyPrice ? (
+                        {spread == null ? (
                           <div>
                             <span className="inline-flex items-center rounded-md border border-[#15120F]/20 bg-[#FBF3E1] px-2 py-0.5 font-mono text-xs font-semibold text-[#6D6558] tabular-nums">
                               —
                             </span>
                             <div className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-[#8E8473]">
-                              NO PRICE DATA
+                              {oracleP && oracleP > 0 && !(dexP && dexP > 0) ? 'NO DEX POOL' : 'UNAVAILABLE'}
                             </div>
                           </div>
                         ) : (
@@ -710,7 +772,7 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
                           {stock.totalSupply ? `${formatSupply(stock.totalSupply)} shares` : 'Catalog'}
                         </div>
                         <div className="mt-0.5 text-[10px] text-[#6D6558]">
-                          Max LTV: <strong className="font-mono text-[#15120F] tabular-nums">{cfPct}%</strong>
+                          Max LTV: <strong className="font-mono text-[#15120F] tabular-nums">{cfPct != null ? `${cfPct}%` : 'Non-Collateral'}</strong>
                         </div>
                       </td>
 
@@ -740,10 +802,13 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
             const sym = stock.symbol;
             const res = reserveMap.get(sym.toUpperCase());
             const oracleP = res?.oraclePriceUsd ?? stock.oraclePriceUsd ?? null;
-            const dexP = stock.dexPriceUsd ?? oracleP;
-            const hasAnyPrice = Boolean((dexP && dexP > 0) || (oracleP && oracleP > 0));
-            const spread = stock.dexVsOracleSpreadPct ?? 0;
-            const cfPct = res ? Math.round(res.collateralFactorBps / 100) : 70;
+            const tradfiP = stock.tradfiPriceUsd ?? oracleP;
+            const dexP = stock.dexPriceUsd ?? null;
+            const spread =
+              dexP && dexP > 0 && oracleP && oracleP > 0
+                ? stock.dexVsOracleSpreadPct ?? (((dexP as number) - (oracleP as number)) / (oracleP as number)) * 100
+                : null;
+            const cfPct = res ? Math.round(res.collateralFactorBps / 100) : null;
             const isCopied = copiedAddress === stock.contractAddress;
 
             return (
@@ -793,9 +858,9 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
                       </div>
                     </div>
 
-                    {!hasAnyPrice ? (
-                      <span className="shrink-0 rounded-md border border-[#15120F]/20 bg-[#FBF3E1] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#6D6558] tabular-nums">
-                        —
+                    {spread == null ? (
+                      <span className="shrink-0 rounded-md border border-[#15120F]/20 bg-[#FBF3E1] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#6D6558] tabular-nums">
+                        {oracleP && oracleP > 0 && !(dexP && dexP > 0) ? 'No DEX' : '—'}
                       </span>
                     ) : (
                       <span
@@ -847,9 +912,11 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
                     </div>
 
                     <div className="flex items-center justify-between rounded-lg border border-[#15120F]/20 bg-[#FBF3E1] px-3 py-1.5">
-                      <span className="text-[11px] font-semibold text-[#6D6558]">Layer 2 (Wall St Close)</span>
+                      <span className="text-[11px] font-semibold text-[#6D6558]">
+                        {stock.tradfiPriceUsd && marketStatus.isRegularHours ? 'Layer 2 (NYSE Spot)' : 'Layer 2 (Wall St Close)'}
+                      </span>
                       <span className="font-mono text-sm font-bold text-[#15120F] tabular-nums">
-                        {formatUsd(oracleP)}
+                        {formatUsd(tradfiP)}
                       </span>
                     </div>
 
@@ -870,11 +937,11 @@ export function StockPriceTerminal({ stocks, reserves }: StockPriceTerminalProps
                 {/* Bottom Row */}
                 <div className="mt-4 flex items-center justify-between border-t border-[#E6DAC4] pt-3">
                   <span className="text-[11px] font-medium text-[#6D6558]">
-                    Max LTV: <strong className="font-mono font-bold text-[#15120F] tabular-nums">{cfPct}%</strong>
+                    Max LTV: <strong className="font-mono font-bold text-[#15120F] tabular-nums">{cfPct != null ? `${cfPct}%` : 'Non-Collateral'}</strong>
                   </span>
                   <Link
                     href={`/?simStock=${encodeURIComponent(sym)}&simGap=${encodeURIComponent(
-                      Math.max(4, Math.abs(spread || 8))
+                      Math.max(4, Math.abs(spread ?? 8))
                     )}`}
                     className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border-2 border-[#15120F] bg-[#0000FF] px-3 py-1.5 text-xs font-bold text-white shadow-[1px_1px_0_#15120F] hover:shadow-[2px_2px_0_#15120F] hover:bg-[#0000DD] active:translate-x-[1px] active:translate-y-[1px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF]"
                   >

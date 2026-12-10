@@ -39,6 +39,10 @@ interface IDexRouterMinimal {
 
 /**
  * @title ShadowGuardFlashRepay
+ * @notice EXPERIMENTAL / QUARANTINED — NOT DEPLOYED TO BASE MAINNET.
+ * @custom:security QUARANTINED: Excluded from production scope (DeployShadowGuard.s.sol deploys core ShadowGuard.sol only).
+ *      Known audit blockers: attempts safeTransferFrom on unlocked wallet equity tokens instead of withdrawing freed Spoke collateral,
+ *      uses Uniswap V2 router interface instead of Aerodrome Slipstream pool swaps, and exposes unguarded executeAutoUnwind parameters.
  * @notice Self-Deleveraging Defensive Module for borrowers with $0 idle USDC.
  * @dev Borrows USDC via ERC-3156 flash loan, repays debt via Aave V4 GIVER,
  *      withdraws freed equity collateral, swaps it on Aerodrome for USDC,

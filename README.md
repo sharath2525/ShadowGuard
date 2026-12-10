@@ -8,7 +8,7 @@
 
 ## 1. Purpose & Problem Statement
 
-On Base Mainnet, **Coinbase Tokenized Stocks** (the `B20` / `*c` ERC-8056 standard issued by **Coinbase Onchain SPV Ltd** in ADGM—tracked across `435` catalog entries in `.cache/b20-catalog.json`, `358` in `data/coinbase-catalog-all.json`) trade continuously on decentralized exchanges like Aerodrome (`24/7/365`). Meanwhile, Aave V4's `MAG7_SPOKE` accepts eight tokenized equities (`AAPLc`, `AMZNc`, `GOOGLc`, `METAc`, `MSFTc`, `NVDAc`, `TSLAc`, `SPCXc`) as collateral against single-asset `USDC` debt (`Reserve ID 7`).
+On Base Mainnet, **Coinbase Tokenized Stocks** (the `B20` / `*c` ERC-8056 standard issued by **Coinbase Onchain SPV Ltd** in ADGM—tracked across `498` catalog entries, `236` minted onchain in `data/coinbase-catalog-all.json` & `.cache/b20-catalog.json`) trade continuously on decentralized exchanges like Aerodrome (`24/7/365`). Meanwhile, Aave V4's `MAG7_SPOKE` accepts eight tokenized equities (`AAPLc`, `AMZNc`, `GOOGLc`, `METAc`, `MSFTc`, `NVDAc`, `TSLAc`, `SPCXc`) as collateral against single-asset `USDC` debt (`Reserve ID 7`).
 
 Because traditional US stock markets close nights, weekends (~`61.5` hours from Friday post-market to Monday `9:30 AM ET`), and US market holidays, Chainlink's institutional equity oracle feeds freeze during off-hours to prevent thin-pool flash-loan manipulation. This creates a structural three-layer mismatch:
 
@@ -21,8 +21,8 @@ Because traditional US stock markets close nights, weekends (~`61.5` hours from 
 If negative news pushes Layer 1 DEX equity prices down `-8%` to `-24%` over a weekend or holiday, frozen Layer 3 positions appear healthy until the first Chainlink update at Monday open, causing immediate single-block Health Factor (`HF`) drops below `1.00` and `5.5%–6.5%` liquidation bonus penalties (`maxLiqBonusBps` `10550–10650` on `MAG7_SPOKE`).
 
 Verified Base empirical snapshots in this repository record:
-- **Borrow Exposure ([`data/gate1-spoke-probe.json`](file:///d:/BaseStock/data/gate1-spoke-probe.json)):** At block `56607509` (`2026-11-12`), `308` active accounts held `$7,070,853.93` single-USDC debt (`0` multi-debt borrowers), `62` accounts sat at `HF < 1.30`, and only `1 / 308` had authorized `GIVER`. In the latest worker indexer snapshot at block `62524653` (`2026-11-26`), Spoke `USDC` pool totals reached `$10,857,378.08` supplied and `$8,289,738.63` borrowed (see [`.cache/indexer.json`](file:///d:/BaseStock/.cache/indexer.json)).
-- **5-Year Opening Gap History ([`data/gate0-gaps.json`](file:///d:/BaseStock/data/gate0-gaps.json)):** Across `1,575` Friday-to-Monday weekend intervals (`2021-11-12` to `2026-11-12`), `p95` drop is `2.33%`, `p99` is `4.79%`, and max weekend gap is `-14.18%` (`NVDA`, `2024-08-02` -> `2024-08-05`); `1d` overnight gaps reach `-24.53%` (`META`, `2022-10-26` -> `2022-10-27`).
+- **Borrow Exposure ([`data/gate1-spoke-probe.json`](./data/gate1-spoke-probe.json)):** At baseline block `56607509` (`2026-11-12`), `308` active accounts held `$7,070,853.93` single-USDC debt (`0` multi-debt borrowers), `62` accounts sat at `HF < 1.30`, and only `1 / 308` had authorized `GIVER`. In the latest worker indexer snapshot at block `68679135` (`2026-12-10`), Spoke `USDC` pool totals reached `$11,301,232.55` supplied and `$8,716,063.20` borrowed (see [`.cache/indexer.json`](./.cache/indexer.json)).
+- **5-Year Opening Gap History ([`data/gate0-gaps.json`](./data/gate0-gaps.json)):** Across `1,575` Friday-to-Monday weekend intervals (`2021-11-12` to `2026-11-12`), `p95` drop is `2.33%`, `p99` is `4.79%`, and max weekend gap is `-14.18%` (`NVDA`, `2024-08-02` -> `2024-08-05`); `1d` overnight gaps reach `-24.53%` (`META`, `2022-10-26` -> `2022-10-27`).
 
 ShadowGuard solves this without taking custody of user collateral: borrowers grant Aave V4's governance-approved `GIVER_POSITION_MANAGER` repay-only rights, approve a bounded finite `USDC` allowance to `ShadowGuard.sol`, and save onchain rules (`setConfig`) so anyone—including the automated keeper worker—can push bounded `USDC` repayments directly to `MAG7_SPOKE` during configured off-hours windows or emergency `HF` dips.
 
@@ -32,13 +32,13 @@ ShadowGuard solves this without taking custody of user collateral: borrowers gra
 
 | Sub-System | Location | Role | Documentation |
 | :--- | :--- | :--- | :--- |
-| **6-Page Web Terminal** | [`web/src/`](file:///d:/BaseStock/web/src/) | Next.js 15 App Router UI (`/`, `/architecture`, `/guard`, `/spreads`, `/security`, `/docs`) + `9` API handlers + HTTP `451` geo-middleware | [FEATURES.md](file:///d:/BaseStock/FEATURES.md) |
-| **Core Smart Contract** | [`foundry/src/ShadowGuard.sol`](file:///d:/BaseStock/foundry/src/ShadowGuard.sol) | Non-custodial, zero-fee, immutable USDC guardrail (`previewRepay`, `executeRepay`, `setConfig`, `disable`, `skipNextWindow`) | [ARCHITECTURE.md](file:///d:/BaseStock/ARCHITECTURE.md) |
-| **Sidecar & Experimental Solidity** | [`foundry/src/`](file:///d:/BaseStock/foundry/src/) | `ShadowGuardAutomationAdapter.sol`, `ShadowGuardFlashRepay.sol`, `adapters/MorphoBlueGuardAdapter.sol`, `interfaces/IShadowGuardMarketAdapter.sol` | [ARCHITECTURE.md](file:///d:/BaseStock/ARCHITECTURE.md) |
-| **Background Worker** | [`worker/index.ts`](file:///d:/BaseStock/worker/index.ts) | 60m Coinbase/Spoke catalog sync, 1m borrower indexer & keeper executor (`ERC-8021` suffix), 60m spread logger | [ARCHITECTURE.md](file:///d:/BaseStock/ARCHITECTURE.md) |
-| **Research & Verification** | [`scripts/`](file:///d:/BaseStock/scripts/), [`data/`](file:///d:/BaseStock/data/), [`evidence/`](file:///d:/BaseStock/evidence/) | Empirical RPC/Yahoo/DexScreener probes, status validator (`verify-status.mjs`), emoji scanner, Foundry/Slither logs | [PROJECT_STATUS.md](file:///d:/BaseStock/PROJECT_STATUS.md) |
+| **6-Page Web Terminal** | [`web/src/`](./web/src/) | Next.js 15 App Router UI (`/`, `/architecture`, `/guard`, `/spreads`, `/security`, `/docs`) + `9` API handlers + HTTP `451` geo-middleware | [FEATURES.md](./FEATURES.md) |
+| **Core Smart Contract** | [`foundry/src/ShadowGuard.sol`](./foundry/src/ShadowGuard.sol) | Non-custodial, zero-fee, immutable USDC guardrail (`previewRepay`, `executeRepay`, `setConfig`, `disable`, `skipNextWindow`) | [ARCHITECTURE.md](./ARCHITECTURE.md) |
+| **Sidecar & Experimental Solidity** | [`foundry/src/`](./foundry/src/) | **QUARANTINED** (`ShadowGuardAutomationAdapter.sol`, `ShadowGuardFlashRepay.sol`, `adapters/MorphoBlueGuardAdapter.sol`) — omitted from `DeployShadowGuard.s.sol` and write paths | [ARCHITECTURE.md](./ARCHITECTURE.md) |
+| **Background Worker** | [`worker/index.ts`](./worker/index.ts) | 60m Coinbase/Spoke catalog sync (`498` tokens), 1m borrower indexer & keeper executor (`ERC-8021` suffix), 60m spread logger (`4` live snapshots) | [ARCHITECTURE.md](./ARCHITECTURE.md) |
+| **Research & Verification** | [`scripts/`](./scripts/), [`data/`](./data/), [`evidence/`](./evidence/) | Empirical RPC/Yahoo/DexScreener probes, `regression-tests.mjs` (`8/8`), `verify-status.mjs`, `find-emojis.mjs`, live QA (`evidence/hackathon-readiness.json`) | [PROJECT_STATUS.md](./PROJECT_STATUS.md) |
 
-> **Important Honesty Notice:** As of `2026-11-30`, there is **no `.env` file**, **`ShadowGuard.sol` is not yet deployed on Base Mainnet** (`guardAddress === null` in runtime config), and parts of the UI contain illustrative simulators or prototype stubs. See [PROJECT_STATUS.md](file:///d:/BaseStock/PROJECT_STATUS.md) for exact component-by-component status before deploying or relying on any screen.
+> **Honesty & Deployment Status (`2026-12-10`):** All frontend/API security, live DexScreener/Yahoo/Chainlink price sync, empirical VaR, holiday clock, build (`next build` + `next start`), and responsive browser QA checks pass locally (`0` console errors, `0` failed assets, `0 px` overflow across desktop/tablet/mobile). However, per `AGENTS.md` zero-keys safety, there is **no `.env` file**, **`ShadowGuard.sol` is not yet deployed on Base Mainnet** (`guardAddress === null`), `NEXT_PUBLIC_BASE_BUILDER_CODE` is unset, `foundry`/`slither` are absent from the Windows `PATH`, and secondary contracts (`FlashRepay`, `AutomationAdapter`, `MorphoBlueGuardAdapter`) remain explicitly quarantined. See [PROJECT_STATUS.md](./PROJECT_STATUS.md) for the Track 3 submission checklist, demo script, and exact **PASS / FAIL / NOT TESTED** matrix.
 
 ---
 
@@ -98,7 +98,7 @@ npm --prefix scripts install
 
 ### 2. Configure Environment (`.env`)
 
-Copy [`.env.example`](file:///d:/BaseStock/.env.example) to `.env` at repository root (or export environment variables):
+Copy [`.env.example`](./.env.example) to `.env` at repository root (or export environment variables):
 
 ```dotenv
 # Primary Base Mainnet RPC URL (fallback array automatically backs it up)
@@ -129,7 +129,7 @@ MAX_PRIORITY_FEE_GWEI=0.25
 npm --prefix web run dev
 ```
 
-Open `http://localhost:3000`. Next.js writes development bundles to `web/.next-dev` (kept separate from production builds in [`web/next.config.ts`](file:///d:/BaseStock/web/next.config.ts#L7)).
+Open `http://localhost:3000`. Next.js writes development bundles to `web/.next-dev` (kept separate from production builds in [`web/next.config.ts`](./web/next.config.ts#L7)).
 
 ### Start Web Terminal (Production Mode)
 
@@ -155,6 +155,7 @@ npm --prefix worker run dev            # Continuous daemon (1m indexer/keeper, 6
 ```bash
 npm --prefix web run typecheck         # TypeScript check in web/ (tsc --noEmit)
 npm --prefix worker run typecheck      # TypeScript check in worker/ (tsc --noEmit)
+node scripts/regression-tests.mjs      # 8 security, live-pricing & authenticity assertions
 node scripts/verify-status.mjs         # Checks every VERIFIED claim in docs/STATUS.md exists in evidence/
 node scripts/find-emojis.mjs           # Verifies 0 consumer emojis in web/src/**/*.ts*
 ```
@@ -167,8 +168,8 @@ node scripts/find-emojis.mjs           # Verifies 0 consumer emojis in web/src/*
 
 ### A. Smart Contract Deployment (Base Mainnet `8453`)
 
-1. Run full Foundry tests & Slither triage on Linux/macOS/WSL (`forge test` — see caveats on experimental sidecar contracts in [PROJECT_STATUS.md](file:///d:/BaseStock/PROJECT_STATUS.md)).
-2. Deploy **only** `ShadowGuard.sol` (via [`foundry/script/DeployShadowGuard.s.sol`](file:///d:/BaseStock/foundry/script/DeployShadowGuard.s.sol)):
+1. Run full Foundry tests & Slither triage on Linux/macOS/WSL (`forge test` — see caveats on experimental sidecar contracts in [PROJECT_STATUS.md](./PROJECT_STATUS.md)).
+2. Deploy **only** `ShadowGuard.sol` (via [`foundry/script/DeployShadowGuard.s.sol`](./foundry/script/DeployShadowGuard.s.sol)):
    ```bash
    forge script script/DeployShadowGuard.s.sol --rpc-url "$BASE_RPC_URL" --broadcast --verify
    ```
@@ -177,7 +178,7 @@ node scripts/find-emojis.mjs           # Verifies 0 consumer emojis in web/src/*
 
 ### B. Web Hosting & Persistent Worker
 
-1. **Frontend (Vercel / Linux Docker):** Build and host `web/` (`npm run build && npm run start`). Ensure your edge CDN strips/sets `x-vercel-ip-country` or `cf-ipcountry` so [`web/src/middleware.ts`](file:///d:/BaseStock/web/src/middleware.ts) enforces `HTTP 451` jurisdiction restrictions cleanly on `/guard`, `/api/keeper/*`, and `/api/simulate/*`.
+1. **Frontend (Vercel / Linux Docker):** Build and host `web/` (`npm run build && npm run start`). Ensure your edge CDN strips/sets `x-vercel-ip-country` or `cf-ipcountry` so [`web/src/middleware.ts`](./web/src/middleware.ts) enforces `HTTP 451` jurisdiction restrictions cleanly on `/guard`, `/api/keeper/*`, and `/api/simulate/*`.
 2. **Worker (`worker/`):** Run `npm --prefix worker run dev` on a persistent Node host (e.g. Railway / VPS) sharing the project root/cache volume so `.cache/indexer.json`, `.cache/spreads.json`, `.cache/b20-catalog.json`, and `.cache/keeper-state.json` stay fresh every 1m / 60m.
 
 ---

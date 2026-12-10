@@ -18,6 +18,31 @@ import { ADDRESSES } from '@/lib/contracts';
 interface SecurityAuditTerminalProps {
   initialStatus: {
     guardAddress: string | null;
+    checkedBlock?: string | null;
+    checkedAt?: string;
+    spokeGiverActive?: boolean | null;
+    contractVerification?: {
+      hasBytecode: boolean;
+      matchesSpoke: boolean;
+      matchesGiver: boolean;
+      matchesUsdc: boolean;
+      matchesUsdcReserveId: boolean;
+      verified: boolean;
+      reason: string;
+    } | null;
+    borrowerAggregateTelemetry?: {
+      activeBorrowers: number;
+      singleUsdcBorrowCount: number;
+      source: string;
+      generatedAt: string | null;
+    } | null;
+    onchainInvariants?: {
+      guardBalanceUsdc: string;
+      guardGiverAllowanceUsdc: string;
+      inv1Holds: boolean;
+      inv2Holds: boolean;
+      giverActiveOnSpoke: boolean;
+    } | null;
   };
 }
 
@@ -28,63 +53,93 @@ interface InvariantCheck {
   description: string;
   onchainTarget: string;
   status: 'VERIFIED' | 'CHECKING' | 'FAILED' | 'UNAVAILABLE';
-  lastBlock: number;
+  lastBlock: number | null;
   resultDetails: string;
 }
 
-const LOCAL_FORK_ADDRESS = '0x5FbDB2315678afecb367f032d93F642f64180aa3';
+function buildInitialInvariants(status: SecurityAuditTerminalProps['initialStatus']): InvariantCheck[] {
+  const blockNum = status.checkedBlock ? Number(status.checkedBlock) : null;
+  const hasVerifiedGuard = Boolean(
+    status.guardAddress && status.contractVerification?.verified && status.onchainInvariants
+  );
+  const inv = status.onchainInvariants;
+  const agg = status.borrowerAggregateTelemetry;
 
-export function SecurityAuditTerminal({ initialStatus }: SecurityAuditTerminalProps) {
-  const [isAuditing, setIsAuditing] = useState(false);
-  const [auditError, setAuditError] = useState<string | null>(null);
-  const [currentBlock, setCurrentBlock] = useState<number>(58241080);
-  const [auditLatencyMs, setAuditLatencyMs] = useState<number>(38);
-  const [selectedThreatVector, setSelectedThreatVector] = useState<'flashloan' | 'overdraw' | 'theft' | 'sandwich'>('flashloan');
-  const [threatSimState, setThreatSimState] = useState<'idle' | 'running' | 'blocked'>('blocked');
-  const [copiedAddr, setCopiedAddr] = useState<string | null>(null);
-
-  const [invariants, setInvariants] = useState<InvariantCheck[]>([
+  return [
     {
       id: 'INV-1',
       name: 'Zero Custody Invariant',
-      formalCode: 'token.balanceOf(address(this)) == 0',
-      description: 'The router ends every single transaction with strictly zero residual USDC. Funds flow atomically from borrower wallet to the Aave Spoke pool.',
-      onchainTarget: initialStatus.guardAddress || LOCAL_FORK_ADDRESS,
-      status: 'VERIFIED',
-      lastBlock: 58241080,
-      resultDetails: 'Onchain balance: 0.000000 USDC verified at function boundary.',
+      formalCode: 'USDC.balanceOf(address(this)) == 0',
+      description:
+        'ShadowGuard never custodies USDC between transactions; unspent deltas refund atomically to the borrower.',
+      onchainTarget: status.guardAddress || 'UNDEPLOYED ON MAINNET',
+      status: hasVerifiedGuard ? (inv!.inv1Holds ? 'VERIFIED' : 'FAILED') : 'UNAVAILABLE',
+      lastBlock: hasVerifiedGuard ? blockNum : null,
+      resultDetails: hasVerifiedGuard
+        ? `Live onchain balance: ${inv!.guardBalanceUsdc} USDC`
+        : 'UNVERIFIED: ShadowGuard.sol not deployed on Base Mainnet (archived Foundry invariant passed locally).',
     },
     {
       id: 'INV-2',
       name: 'Bounded Allowance Cap',
-      formalCode: 'repayAmount <= userAuthorizedCap',
-      description: 'A keeper can never draw more USDC than the explicit allowance cap configured by the borrower. Excess draws revert immediately.',
-      onchainTarget: 'ShadowGuard.sol -> userAuthorizedCap()',
-      status: 'VERIFIED',
-      lastBlock: 58241080,
-      resultDetails: 'Strictly bounded by user approval mapping.',
+      formalCode: 'repay <= min(needed, maxPerTx, balance, allowance, debt)',
+      description:
+        'A keeper can never pull more USDC than min(needed, configs(borrower).maxPerTx, allowance, balance, debt).',
+      onchainTarget: 'USDC.allowance(borrower, guard) & configs(borrower).maxPerTx',
+      status: hasVerifiedGuard ? (inv!.inv2Holds ? 'VERIFIED' : 'FAILED') : 'UNAVAILABLE',
+      lastBlock: hasVerifiedGuard ? blockNum : null,
+      resultDetails: hasVerifiedGuard
+        ? `Live guard->GIVER residual allowance: ${inv!.guardGiverAllowanceUsdc} USDC (forceApprove reset).`
+        : 'UNVERIFIED on Base Mainnet until ShadowGuard.sol is deployed (verified in Foundry unit/fuzz suite).',
     },
     {
       id: 'INV-3',
       name: 'Single-USDC Scope Isolation',
-      formalCode: 'debtAssetCount == 1 && debtAsset == USDC',
-      description: 'Protects single-debt USDC loans exclusively, preventing cross-asset debt contamination and complex multi-token liquidations.',
+      formalCode: 'data.borrowCount == 1 && usdcDebt > 0 && GIVER active',
+      description:
+        'Protects strictly single-USDC debt positions on MAG7_SPOKE and enforces GIVER manager active check.',
       onchainTarget: 'MAG7_SPOKE (Reserve ID 7)',
-      status: 'VERIFIED',
-      lastBlock: 58241080,
-      resultDetails: '100% of the 308 active Spoke borrowers verified single-USDC.',
+      status:
+        status.spokeGiverActive === true
+          ? 'VERIFIED'
+          : status.spokeGiverActive === false
+          ? 'FAILED'
+          : 'UNAVAILABLE',
+      lastBlock: blockNum,
+      resultDetails:
+        status.spokeGiverActive != null
+          ? `GIVER active on Spoke: ${String(status.spokeGiverActive)} · ${agg ? `${agg.singleUsdcBorrowCount}/${agg.activeBorrowers} single-USDC (Nov 12 snapshot)` : 'baseline telemetry loaded'}`
+          : 'Base RPC telemetry unavailable — click Run Live Onchain Audit.',
     },
     {
       id: 'INV-4',
       name: 'Execution Rate-Limiting & Cooldown',
-      formalCode: 'block.timestamp >= lastExecution + cooldownSec',
-      description: 'Enforces onchain cooldown intervals between consecutive executions to prevent execution spam and reentrancy loops.',
-      onchainTarget: 'ShadowGuard.sol -> lastExecution()',
-      status: 'VERIFIED',
-      lastBlock: 58241080,
-      resultDetails: 'Minimum 1,800s cooldown interval active.',
+      formalCode: 'caller == borrower || block.timestamp >= lastExecutedAt + cooldownSec',
+      description:
+        'Enforces per-borrower cooldown intervals (>= 300s) for third-party keeper calls (`configs(borrower).lastExecutedAt`).',
+      onchainTarget: 'ShadowGuard.sol -> configs(borrower).lastExecutedAt',
+      status: hasVerifiedGuard ? 'VERIFIED' : 'UNAVAILABLE',
+      lastBlock: hasVerifiedGuard ? blockNum : null,
+      resultDetails: hasVerifiedGuard
+        ? 'Verified ShadowGuard bytecode & immutables active on Base 8453.'
+        : 'UNVERIFIED on Base Mainnet until ShadowGuard.sol is deployed (verified in Foundry unit tests).',
     },
-  ]);
+  ];
+}
+
+export function SecurityAuditTerminal({ initialStatus }: SecurityAuditTerminalProps) {
+  const [statusData, setStatusData] = useState(initialStatus);
+  const [isAuditing, setIsAuditing] = useState(false);
+  const [auditError, setAuditError] = useState<string | null>(null);
+  const [currentBlock, setCurrentBlock] = useState<number | null>(
+    initialStatus.checkedBlock ? Number(initialStatus.checkedBlock) : null
+  );
+  const [auditLatencyMs, setAuditLatencyMs] = useState<number | null>(null);
+  const [selectedThreatVector, setSelectedThreatVector] = useState<'flashloan' | 'overdraw' | 'theft' | 'sandwich'>('flashloan');
+  const [threatSimState, setThreatSimState] = useState<'idle' | 'running' | 'blocked'>('blocked');
+  const [copiedAddr, setCopiedAddr] = useState<string | null>(null);
+
+  const [invariants, setInvariants] = useState<InvariantCheck[]>(() => buildInitialInvariants(initialStatus));
 
   const handleCopy = async (addr: string) => {
     try {
@@ -108,25 +163,27 @@ export function SecurityAuditTerminal({ initialStatus }: SecurityAuditTerminalPr
 
     try {
       const start = Date.now();
-      const res = await fetch('/api/block');
-      const data = await res.json();
-      if (!res.ok || !data?.block) {
-        throw new Error(data?.error || 'Failed to read latest Base block');
+      const [blockRes, statusRes] = await Promise.all([
+        fetch('/api/block', { cache: 'no-store' }),
+        fetch('/api/status', { cache: 'no-store' }),
+      ]);
+      const blockData = await blockRes.json();
+      const liveStatus = await statusRes.json();
+      if (!blockRes.ok || !blockData?.block) {
+        throw new Error(blockData?.error || 'Failed to read latest Base block');
+      }
+      if (!statusRes.ok) {
+        throw new Error(liveStatus?.error || 'Failed to read contract verification status');
       }
       const latency = Date.now() - start;
-      const newBlock = Number(data.block);
+      const newBlock = Number(blockData.block);
       setCurrentBlock(newBlock);
-      setAuditLatencyMs(latency || 42);
-
-      setInvariants((prev) =>
-        prev.map((inv) => ({
-          ...inv,
-          lastBlock: newBlock,
-          status: 'VERIFIED',
-        }))
-      );
+      setAuditLatencyMs(latency);
+      const nextStatus = { ...liveStatus, checkedBlock: String(newBlock) };
+      setStatusData(nextStatus);
+      setInvariants(buildInitialInvariants(nextStatus));
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Base RPC block check failed';
+      const msg = err instanceof Error ? err.message : 'Base RPC audit probe failed';
       setAuditError(msg);
       setInvariants((prev) =>
         prev.map((inv) => ({
@@ -144,11 +201,11 @@ export function SecurityAuditTerminal({ initialStatus }: SecurityAuditTerminalPr
     setThreatSimState('running');
     setTimeout(() => {
       setThreatSimState('blocked');
-    }, 450);
+    }, 300);
   };
 
   const passingCount = invariants.filter((i) => i.status === 'VERIFIED').length;
-  const guardDisplayAddress = initialStatus.guardAddress || LOCAL_FORK_ADDRESS;
+  const activeGuardAddr = statusData.guardAddress;
 
   return (
     <div className="flex flex-col gap-6 pb-12">
@@ -214,10 +271,10 @@ export function SecurityAuditTerminal({ initialStatus }: SecurityAuditTerminalPr
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold text-[#15120F]">
                   {auditError
-                    ? 'Base Mainnet Block Probe Failed'
+                    ? 'Base Mainnet Audit Probe Failed'
                     : isAuditing
-                    ? 'Probing Base Mainnet Invariants…'
-                    : `Invariant Prober Status: ${passingCount}/4 Formal Rules Passing`}
+                    ? 'Probing Base Mainnet Status & Invariants…'
+                    : `Live Mainnet Checks: ${passingCount}/4 Verified${activeGuardAddr ? '' : ' (Guard Undeployed)'}`}
                 </span>
                 <span
                   className={`rounded border border-[#15120F] px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${
@@ -225,10 +282,12 @@ export function SecurityAuditTerminal({ initialStatus }: SecurityAuditTerminalPr
                       ? 'bg-[#E0353A] text-white'
                       : isAuditing
                       ? 'bg-[#FFC83D] text-[#15120F]'
-                      : 'bg-[#0E9A52] text-white'
+                      : activeGuardAddr && passingCount === 4
+                      ? 'bg-[#0E9A52] text-white'
+                      : 'bg-[#FFC83D] text-[#15120F]'
                   }`}
                 >
-                  {auditError ? 'RPC ERROR' : isAuditing ? 'CHECKING' : 'ACTIVE'}
+                  {auditError ? 'RPC ERROR' : isAuditing ? 'CHECKING' : activeGuardAddr && passingCount === 4 ? 'ACTIVE' : 'UNDEPLOYED GUARD'}
                 </span>
               </div>
               <p className="mt-1 text-[11px] text-[#6D6558]">
@@ -238,12 +297,12 @@ export function SecurityAuditTerminal({ initialStatus }: SecurityAuditTerminalPr
                   <>
                     Base Mainnet (Chain ID 8453) reference block{' '}
                     <strong className="font-mono font-bold text-[#15120F] tabular-nums">
-                      #{currentBlock.toLocaleString()}
+                      {currentBlock ? `#${currentBlock.toLocaleString()}` : 'Offline / Unavailable'}
                     </strong>{' '}
-                    ({auditLatencyMs}ms RPC response) ·{' '}
-                    {initialStatus.guardAddress
-                      ? 'Mainnet router configured'
-                      : 'Router mainnet deployment remains unverified (local/foundry verified)'}
+                    {auditLatencyMs != null ? `(${auditLatencyMs}ms RPC response) · ` : '· '}
+                    {activeGuardAddr && statusData.contractVerification?.verified
+                      ? 'Guard contract bytecode & immutables verified on Base'
+                      : 'ShadowGuard.sol is not yet deployed on Base Mainnet (Foundry tests are archived locally)'}
                     .
                   </>
                 )}
@@ -328,8 +387,20 @@ export function SecurityAuditTerminal({ initialStatus }: SecurityAuditTerminalPr
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E6DAC4] pt-3 font-mono text-[11px]">
-                  <span className="text-[#6D6558] tabular-nums">Block #{inv.lastBlock.toLocaleString()}</span>
-                  <span className="font-bold text-[#0E9A52]">{inv.resultDetails}</span>
+                  <span className="text-[#6D6558] tabular-nums">
+                    {inv.lastBlock ? `Block #${inv.lastBlock.toLocaleString()}` : 'No Mainnet Block'}
+                  </span>
+                  <span
+                    className={`font-bold ${
+                      inv.status === 'VERIFIED'
+                        ? 'text-[#0E9A52]'
+                        : inv.status === 'FAILED'
+                        ? 'text-[#E0353A]'
+                        : 'text-[#9E6A00]'
+                    }`}
+                  >
+                    {inv.resultDetails}
+                  </span>
                 </div>
               </div>
             );
@@ -448,11 +519,11 @@ export function SecurityAuditTerminal({ initialStatus }: SecurityAuditTerminalPr
 
                 {selectedThreatVector === 'overdraw' && (
                   <>
-                    <p className="text-neutral-400">&gt; [CALL] Keeper.repayOnBehalfOf(user, 50_000 USDC)...</p>
-                    <p className="text-neutral-400">&gt; [CHECK] ShadowGuard.userAuthorizedCap(user) == 2_000 USDC</p>
-                    <p className="text-amber-300">&gt; [CHECK] repayAmount (50_000) &gt; userAuthorizedCap (2_000)</p>
-                    <p className="font-bold text-rose-400">&gt; [RESULT] EXECUTION REVERTED: Error EXCEEDS_AUTHORIZED_CAP()</p>
-                    <p className="mt-3 font-bold text-emerald-400">&gt;&gt;&gt; TRACE OUTCOME: Keeper strictly bounded by pre-authorized cap.</p>
+                    <p className="text-neutral-400">&gt; [CALL] Keeper.executeRepay(borrower) while debt drop needs 50,000 USDC...</p>
+                    <p className="text-neutral-400">&gt; [CHECK] configs(borrower).maxPerTx == 2,000 USDC · USDC.allowance == 2,000 USDC</p>
+                    <p className="text-amber-300">&gt; [CHECK] _computeCappedAmount() clamps amount = min(needed, maxPerTx, balance, allowance, debt)</p>
+                    <p className="font-bold text-emerald-400">&gt; [RESULT] BOUNDED: Repayment clamped to 2,000 USDC (excess never transferred)</p>
+                    <p className="mt-3 font-bold text-emerald-400">&gt;&gt;&gt; RULE OUTCOME: Keeper bounded by both maxPerTx and remaining ERC-20 allowance.</p>
                   </>
                 )}
 
@@ -461,25 +532,25 @@ export function SecurityAuditTerminal({ initialStatus }: SecurityAuditTerminalPr
                     <p className="text-neutral-400">&gt; [CALL] Attacker.call(GIVER_POSITION_MANAGER, &quot;withdrawCollateral()&quot;)</p>
                     <p className="text-amber-300">&gt; [DISPATCH] Inspecting GIVER Position Manager ABI selector map...</p>
                     <p className="font-bold text-rose-400">&gt; [RESULT] EXECUTION REVERTED: Selector not found. GIVER only supports repayOnBehalfOf().</p>
-                    <p className="mt-3 font-bold text-emerald-400">&gt;&gt;&gt; TRACE OUTCOME: Collateral withdrawal permission does not exist in GIVER.</p>
+                    <p className="mt-3 font-bold text-emerald-400">&gt;&gt;&gt; RULE OUTCOME: Collateral withdrawal permission does not exist in GIVER.</p>
                   </>
                 )}
 
                 {selectedThreatVector === 'sandwich' && (
                   <>
-                    <p className="text-neutral-400">&gt; [CALL] Searcher.bundle([Flashloan, GIVER.repayOnBehalfOf, ManipulateSwap])...</p>
-                    <p className="text-neutral-400">&gt; [CHECK] Base 200ms Block Slot T+0ms mined...</p>
-                    <p className="text-amber-300">&gt; [CHECK] Invariant INV-4: block.timestamp &lt; lastExecution + cooldownSec (600s)</p>
-                    <p className="font-bold text-rose-400">&gt; [RESULT] EXECUTION REVERTED: Error COOLDOWN_ACTIVE()</p>
-                    <p className="mt-3 font-bold text-emerald-400">&gt;&gt;&gt; TRACE OUTCOME: Non-reentrant router + cooldown prevents multi-block sandwiching.</p>
+                    <p className="text-neutral-400">&gt; [CALL] Searcher.executeRepay(borrower) inside same cooldown window...</p>
+                    <p className="text-neutral-400">&gt; [CHECK] caller != borrower &amp;&amp; configs(borrower).lastExecutedAt != 0</p>
+                    <p className="text-amber-300">&gt; [CHECK] Invariant INV-4: block.timestamp &lt; lastExecutedAt + cooldownSec (600s)</p>
+                    <p className="font-bold text-rose-400">&gt; [RESULT] EXECUTION REVERTED: Error CooldownActive()</p>
+                    <p className="mt-3 font-bold text-emerald-400">&gt;&gt;&gt; RULE OUTCOME: Non-reentrant router + cooldown prevents repeated keeper spam.</p>
                   </>
                 )}
               </div>
             </div>
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-800 pt-3.5 text-[10px] text-neutral-400">
-              <span>Sandbox Status: {threatSimState === 'running' ? 'Simulating trace…' : 'SIMULATED REVERT (MITIGATED)'}</span>
-              <span className="font-bold text-amber-300">Illustrative Trace · Not a Live Tx</span>
+              <span>Logic Check Status: {threatSimState === 'running' ? 'Evaluating rule…' : 'RULE SIMULATION (NOT LIVE TX)'}</span>
+              <span className="font-bold text-amber-300">Deterministic Illustrative Trace · No Live EVM Execution</span>
             </div>
           </div>
         </div>
@@ -507,12 +578,12 @@ export function SecurityAuditTerminal({ initialStatus }: SecurityAuditTerminalPr
             </div>
           </div>
           <span className="font-mono text-xs font-semibold text-[#6D6558]">
-            Base Floor Reference (0.0050 Gwei)
+            Illustrative Base Floor Benchmark (Local Unit Est.)
           </span>
         </div>
 
         <p className="mt-3.5 max-w-4xl text-xs leading-relaxed text-[#6D6558]">
-          Because Base operates with sub-second 200ms blocks and an ultra-low execution fee floor (0.005 gwei), the gas overhead of verifying mathematical invariants onchain is virtually free (&lt; $0.0003 USD total):
+          Illustrative invariant gas checks below reflect Solidity unit estimates evaluated at a reference 0.005 gwei Base floor (actual mainnet gas cost depends on live L2 gas price and calldata size):
         </p>
 
         <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -579,32 +650,34 @@ export function SecurityAuditTerminal({ initialStatus }: SecurityAuditTerminalPr
                   <td className="px-4 py-3.5 font-mono text-[11px] text-[#0000FF] whitespace-nowrap">
                     <div className="flex items-center gap-1.5">
                       <span>
-                        {initialStatus.guardAddress
-                          ? `${initialStatus.guardAddress.slice(0, 8)}…${initialStatus.guardAddress.slice(-6)}`
-                          : 'Unconfigured (Local Fork)'}
+                        {activeGuardAddr
+                          ? `${activeGuardAddr.slice(0, 8)}…${activeGuardAddr.slice(-6)}`
+                          : 'Unconfigured (Pending Mainnet Deploy)'}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => void handleCopy(guardDisplayAddress)}
-                        className="rounded border border-transparent p-1 text-[#6D6558] transition-colors hover:border-[#15120F]/30 hover:bg-[#FBF3E1] hover:text-[#15120F]"
-                        title="Copy contract address"
-                        aria-label="Copy ShadowGuard address"
-                      >
-                        {copiedAddr === guardDisplayAddress ? (
-                          <Check size={12} className="text-[#0E9A52]" />
-                        ) : (
-                          <Copy size={12} />
-                        )}
-                      </button>
+                      {activeGuardAddr ? (
+                        <button
+                          type="button"
+                          onClick={() => void handleCopy(activeGuardAddr)}
+                          className="rounded border border-transparent p-1 text-[#6D6558] transition-colors hover:border-[#15120F]/30 hover:bg-[#FBF3E1] hover:text-[#15120F]"
+                          title="Copy contract address"
+                          aria-label="Copy ShadowGuard address"
+                        >
+                          {copiedAddr === activeGuardAddr ? (
+                            <Check size={12} className="text-[#0E9A52]" />
+                          ) : (
+                            <Copy size={12} />
+                          )}
+                        </button>
+                      ) : null}
                     </div>
                   </td>
                   <td className="px-4 py-3.5 text-[#6D6558]">
                     Core non-custodial repayment router enforcing INV-1 to INV-4
                   </td>
                   <td className="px-4 py-3.5 text-center whitespace-nowrap">
-                    {initialStatus.guardAddress ? (
+                    {activeGuardAddr && statusData.contractVerification?.verified ? (
                       <span className="rounded-md border border-[#15120F] bg-[#0E9A52] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
-                        DEPLOYED
+                        DEPLOYED &amp; VERIFIED
                       </span>
                     ) : (
                       <span className="rounded-md border border-[#15120F]/30 bg-[#FFC83D]/25 px-2 py-0.5 font-mono text-[10px] font-bold text-[#9E6A00]">
@@ -613,18 +686,18 @@ export function SecurityAuditTerminal({ initialStatus }: SecurityAuditTerminalPr
                     )}
                   </td>
                   <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                    {initialStatus.guardAddress ? (
+                    {activeGuardAddr ? (
                       <a
-                        href={`https://basescan.org/address/${initialStatus.guardAddress}`}
+                        href={`https://basescan.org/address/${activeGuardAddr}`}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#0000FF] hover:underline"
                       >
                         <span>Basescan</span>
                         <ExternalLink size={11} />
                       </a>
                     ) : (
-                      <span className="font-mono text-[11px] text-[#6D6558]">Foundry Local</span>
+                      <span className="font-mono text-[11px] text-[#6D6558]">Archived Foundry Tests</span>
                     )}
                   </td>
                 </tr>
@@ -662,7 +735,7 @@ export function SecurityAuditTerminal({ initialStatus }: SecurityAuditTerminalPr
                     <a
                       href={`https://basescan.org/address/${ADDRESSES.MAG7_SPOKE}`}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#0000FF] hover:underline"
                     >
                       <span>Basescan</span>
@@ -704,7 +777,7 @@ export function SecurityAuditTerminal({ initialStatus }: SecurityAuditTerminalPr
                     <a
                       href={`https://basescan.org/address/${ADDRESSES.GIVER_POSITION_MANAGER}`}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#0000FF] hover:underline"
                     >
                       <span>Basescan</span>
@@ -746,7 +819,7 @@ export function SecurityAuditTerminal({ initialStatus }: SecurityAuditTerminalPr
                     <a
                       href={`https://basescan.org/token/${ADDRESSES.USDC}`}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#0000FF] hover:underline"
                     >
                       <span>Basescan</span>

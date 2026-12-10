@@ -173,23 +173,30 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
     return HISTORICAL_CRASH_EVENTS.find((e) => e.id === selectedEventId) || HISTORICAL_CRASH_EVENTS[0];
   }, [selectedEventId]);
 
-  // Replayer Calculations
+  // Replayer Calculations using real Aave V4 MAG7_SPOKE reserve parameters when available
   const replayerCalc = useMemo(() => {
-    const cf = 0.70; // 70% LTV typical for NVDAc
+    const matchedReserve = (spreadsData.gate1Reserves || []).find(
+      (r) => r.symbol.toUpperCase() === activeEvent.stock.toUpperCase()
+    );
+    const cf = matchedReserve ? matchedReserve.collateralFactorBps / 10000 : 0.70;
+    const bonusBps = matchedReserve?.maxLiqBonusBps ?? 10550;
+    const liqPenaltyRate = Math.max(0, (bonusBps - 10000) / 10000); // e.g. 10550 bps -> 5.5%
     const initialHf = (replayCollateralValue * cf) / Math.max(1, replayDebtUsdc);
     const dropPct = activeEvent.gapPct / 100;
     const shockedCollateral = replayCollateralValue * (1 - dropPct);
     const shockedHf = (shockedCollateral * cf) / Math.max(1, replayDebtUsdc);
     const isLiquidated = shockedHf < 1.00;
 
-    // Liquidation penalty in Aave V4 is typically 8-10% of debt
-    const liquidationPenaltyUsd = isLiquidated ? replayDebtUsdc * 0.08 : 0;
+    // Aave V4 liquidation bonus on seized collateral (5.5% for MAG7 equities, 6.5% for SPCXc)
+    const liquidationPenaltyUsd = isLiquidated ? replayDebtUsdc * liqPenaltyRate : 0;
 
     // Required defensive repay to reach target HF
     const requiredRepayUsdc = Math.max(0, replayDebtUsdc - (shockedCollateral * cf) / replayTargetHf);
     const protectedHf = (shockedCollateral * cf) / Math.max(1, replayDebtUsdc - requiredRepayUsdc);
 
     return {
+      cfPct: Math.round(cf * 100),
+      liqPenaltyPct: Number((liqPenaltyRate * 100).toFixed(1)),
       initialHf,
       shockedHf,
       isLiquidated,
@@ -199,49 +206,69 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
       shockedCollateral,
       dollarsSaved: liquidationPenaltyUsd,
     };
-  }, [activeEvent, replayCollateralValue, replayDebtUsdc, replayTargetHf]);
+  }, [activeEvent, replayCollateralValue, replayDebtUsdc, replayTargetHf, spreadsData.gate1Reserves]);
 
-  // Statistical VaR Calculations based on 1,575 weekend observations
+  // Empirical VaR derived directly from gate0-gaps.json 5-year exceedance counts (n=1,575 weekends)
   const varStats = useMemo(() => {
     const hf = Math.max(1.01, userHealthFactor);
     const maxDropTolerancePct = (1 - 1 / hf) * 100;
 
-    let liquidationProbPct = 0;
-    let riskTier = 'LOW';
-    let freqLabel = 'Extremely Rare (> 1 in 200 weekends)';
+    const wk = spreadsData.gate0?.aggregate?.weekend_fri_mon;
+    const totalObs = wk?.observations && wk.observations > 0 ? wk.observations : 1575;
+    const counts = wk?.exceedanceCounts || {};
 
-    if (maxDropTolerancePct < 4.0) {
-      liquidationProbPct = 34.2;
-      riskTier = 'CRITICAL';
-      freqLabel = '1 in 3 weekends';
-    } else if (maxDropTolerancePct < 8.0) {
-      liquidationProbPct = 14.8;
-      riskTier = 'HIGH';
-      freqLabel = '1 in 7 weekends';
-    } else if (maxDropTolerancePct < 14.0) {
-      liquidationProbPct = 4.6;
-      riskTier = 'ELEVATED';
-      freqLabel = '1 in 22 weekends';
-    } else if (maxDropTolerancePct < 20.0) {
-      liquidationProbPct = 1.2;
-      riskTier = 'MODERATE';
-      freqLabel = '1 in 83 weekends';
-    } else {
-      liquidationProbPct = 0.18;
-      riskTier = 'MINIMAL';
-      freqLabel = '1 in 550 weekends';
+    // Empirical weekend exceedance checkpoints ordered by gap magnitude (%)
+    const checkpoints = [
+      { thresholdPct: 0, count: wk?.downsideCount ?? 735 },
+      { thresholdPct: 4.76, count: counts['>4.76% (HF 1.05)'] ?? 16 },
+      { thresholdPct: 5.0, count: counts['>5.00%'] ?? 15 },
+      { thresholdPct: 9.09, count: counts['>9.09% (HF 1.10)'] ?? 4 },
+      { thresholdPct: 13.04, count: counts['>13.04% (HF 1.15)'] ?? 1 },
+      { thresholdPct: 16.67, count: counts['>16.67% (HF 1.20)'] ?? 0 },
+      { thresholdPct: 23.08, count: counts['>23.08% (HF 1.30)'] ?? 0 },
+    ];
+
+    let estExceedances = 0;
+    for (let i = 0; i < checkpoints.length; i++) {
+      const curr = checkpoints[i];
+      if (maxDropTolerancePct <= curr.thresholdPct) {
+        estExceedances = curr.count;
+        break;
+      }
+      const next = checkpoints[i + 1];
+      if (next && maxDropTolerancePct < next.thresholdPct) {
+        const ratio = (maxDropTolerancePct - curr.thresholdPct) / (next.thresholdPct - curr.thresholdPct);
+        estExceedances = curr.count + (next.count - curr.count) * ratio;
+        break;
+      }
     }
 
-    const recommendedBufferUsdc = Math.max(50, Math.round((1 - hf / 1.35) * 10000));
+    const liquidationProbPct = Number(((estExceedances / totalObs) * 100).toFixed(2));
+    const roundedExceedances = Math.round(estExceedances);
+
+    let riskTier = 'MINIMAL';
+    if (liquidationProbPct >= 10) riskTier = 'CRITICAL';
+    else if (liquidationProbPct >= 2) riskTier = 'HIGH';
+    else if (liquidationProbPct >= 0.5) riskTier = 'ELEVATED';
+    else if (liquidationProbPct > 0) riskTier = 'LOW';
+
+    const freqLabel =
+      roundedExceedances > 0
+        ? `${roundedExceedances} / ${totalObs.toLocaleString()} weekends (1 in ${Math.max(1, Math.round(totalObs / roundedExceedances))})`
+        : `0 / ${totalObs.toLocaleString()} weekends observed`;
+
+    const recommendedBufferUsdc = Math.max(0, Math.round((1 - hf / 1.35) * 10000));
 
     return {
       maxDropTolerancePct,
       liquidationProbPct,
+      totalObs,
+      roundedExceedances,
       riskTier,
       freqLabel,
-      recommendedBufferUsdc: recommendedBufferUsdc > 0 ? recommendedBufferUsdc : 0,
+      recommendedBufferUsdc,
     };
-  }, [userHealthFactor]);
+  }, [userHealthFactor, spreadsData.gate0]);
 
   const handleRefreshSpreads = useCallback(async () => {
     setIsRefreshing(true);
@@ -568,14 +595,16 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
                   </div>
                   <div className="mt-3 space-y-2 text-xs">
                     <div className="flex justify-between text-[11px] text-[#15120F]">
-                      <span className="text-[#6D6558]">GIVER Repay in Block 1:</span>
+                      <span className="text-[#6D6558]">Modeled GIVER Repay:</span>
                       <span className="font-mono font-bold text-[#0000FF] tabular-nums">
                         {formatUsd(replayerCalc.requiredRepayUsdc)}
                       </span>
                     </div>
                     <div className="flex justify-between text-[11px] text-[#15120F]">
-                      <span className="text-[#6D6558]">Liquidation Avoided:</span>
-                      <span className="font-bold text-[#0E9A52]">100% PREVENTED</span>
+                      <span className="text-[#6D6558]">Target Defense Outcome:</span>
+                      <span className="font-bold text-[#0E9A52]">
+                        {replayerCalc.protectedHf >= 1.0 ? 'HF >= 1.00 IN MODEL' : 'BELOW 1.00'}
+                      </span>
                     </div>
                     <div className="flex justify-between border-t border-[#15120F]/15 pt-2 text-[11px] font-bold text-[#0E9A52]">
                       <span>Capital Protected:</span>
@@ -719,10 +748,10 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
         <div className="mt-4 flex flex-col gap-3 rounded-xl border-2 border-[#15120F] bg-[#0E9A52]/12 p-4 text-xs sm:flex-row sm:items-center sm:justify-between">
           <div>
             <strong className="block text-xs font-bold text-[#0E9A52]">
-              Economic Comparison on Base: 5.0% Liquidation Penalty vs. $0.0004 Keeper Cost
+              Economic Comparison on Base: {replayerCalc.liqPenaltyPct}% Spoke Liquidation Bonus ({activeEvent.stock} {replayerCalc.cfPct}% LTV) vs. L2 Keeper Cost
             </strong>
             <span className="mt-0.5 block text-[11px] text-[#15120F]">
-              On a $12,000 collateral loan, standard Aave V4 liquidation seizes $600.00 in liquidation bonus. ShadowGuard keeper execution costs less than a tenth of a cent on Base.
+              On ${replayDebtUsdc.toLocaleString()} debt against {activeEvent.stock} collateral, Aave V4 MAG7_SPOKE liquidation bonus ({replayerCalc.liqPenaltyPct}%) totals ${(replayDebtUsdc * (replayerCalc.liqPenaltyPct / 100)).toFixed(2)}, whereas Base L2 execution fees stay fractions of a cent.
             </span>
           </div>
           <span className="shrink-0 self-start sm:self-auto rounded-lg border-2 border-[#15120F] bg-[#FFFAF0] px-3 py-1.5 font-mono text-xs font-bold text-[#0E9A52] shadow-[2px_2px_0_#15120F]">
@@ -837,10 +866,10 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
                     : 'text-[#0E9A52]'
                 }`}
               >
-                {varStats.liquidationProbPct.toFixed(1)}%
+                {varStats.liquidationProbPct.toFixed(2)}%
               </span>
               <span className="mt-1 block text-[10px] text-[#6D6558]">
-                {varStats.riskTier} · Any given weekend
+                {varStats.riskTier} · Empirical (gate0-gaps.json)
               </span>
             </div>
 
@@ -861,11 +890,17 @@ export function SpreadsView({ initialData }: { initialData: SpreadsPayload }) {
                     Recommended Pre-Authorized Buffer
                   </span>
                   <p className="mt-0.5 text-xs text-[#6D6558]">
-                    Pre-authorizing{' '}
-                    <strong className="font-mono font-bold text-[#0000FF] tabular-nums">
-                      {formatUsd(varStats.recommendedBufferUsdc)} USDC
-                    </strong>{' '}
-                    reduces weekend liquidation risk below 0.1%.
+                    {varStats.recommendedBufferUsdc > 0 ? (
+                      <>
+                        Pre-authorizing{' '}
+                        <strong className="font-mono font-bold text-[#0000FF] tabular-nums">
+                          {formatUsd(varStats.recommendedBufferUsdc)} USDC
+                        </strong>{' '}
+                        targets 1.35 HF (0 historical exceedances in 1,575 weekends; &gt;16.67% drop tolerance).
+                      </>
+                    ) : (
+                      <>Current HF already meets or exceeds 1.35 (0 historical weekend exceedances observed in 1,575 intervals).</>
+                    )}
                   </p>
                 </div>
                 <Link

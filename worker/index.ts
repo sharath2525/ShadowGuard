@@ -119,25 +119,32 @@ function classifyMarketSession(nowUtc: Date): {
   marketSession: SpreadSnapshotEntry['marketSession'];
   chainlinkFreezeLikely: boolean;
 } {
-  const day = nowUtc.getUTCDay(); // 0 = Sun, 5 = Fri, 6 = Sat
-  const month = nowUtc.getUTCMonth() + 1;
-  const date = nowUtc.getUTCDate();
-  const year = nowUtc.getUTCFullYear();
-  const minutesUtc = nowUtc.getUTCHours() * 60 + nowUtc.getUTCMinutes();
+  const US_EQUITY_HOLIDAYS = new Set([
+    '2026-01-01', '2026-01-19', '2026-02-16', '2026-04-03', '2026-05-25',
+    '2026-06-19', '2026-07-03', '2026-09-07', '2026-11-26', '2026-12-25',
+    '2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26', '2027-05-31',
+    '2027-06-18', '2027-07-05', '2027-09-06', '2027-11-25', '2027-12-24',
+  ]);
+  const US_EARLY_CLOSE_DAYS = new Set(['2026-11-27', '2026-12-24', '2027-11-26']);
 
-  // US Thanksgiving 2026: Thu Nov 26 (Closed All Day), Fri Nov 27 early close 18:00 UTC
-  if (year === 2026 && month === 11 && date === 26) {
+  const estString = nowUtc.toLocaleString('en-US', { timeZone: 'America/New_York' });
+  const estDate = new Date(estString);
+  const day = estDate.getDay();
+  const minutesEt = estDate.getHours() * 60 + estDate.getMinutes();
+  const ymd = `${estDate.getFullYear()}-${String(estDate.getMonth() + 1).padStart(2, '0')}-${String(estDate.getDate()).padStart(2, '0')}`;
+
+  if (US_EQUITY_HOLIDAYS.has(ymd)) {
     return { marketSession: 'US_HOLIDAY_CLOSED', chainlinkFreezeLikely: true };
   }
-  if (year === 2026 && month === 11 && date === 27 && minutesUtc >= 18 * 60) {
+  const closeMinutesEt = US_EARLY_CLOSE_DAYS.has(ymd) ? 13 * 60 : 16 * 60;
+  if (US_EARLY_CLOSE_DAYS.has(ymd) && day >= 1 && day <= 5 && minutesEt >= closeMinutesEt) {
     return { marketSession: 'US_HOLIDAY_CLOSED', chainlinkFreezeLikely: true };
   }
-  // Weekend Chainlink pause ~Sat 01:00 UTC -> Mon 01:00 UTC (Fri 20:00 ET -> Sun 20:00 ET)
-  if ((day === 6 && minutesUtc >= 60) || day === 0 || (day === 1 && minutesUtc < 60)) {
+  // Weekend Chainlink pause ~Fri 20:00 ET -> Sun 20:00 ET
+  if ((day === 5 && minutesEt >= 20 * 60) || day === 6 || (day === 0 && minutesEt < 20 * 60)) {
     return { marketSession: 'WEEKEND_CLOSED', chainlinkFreezeLikely: true };
   }
-  // Regular NYSE in EST (UTC-5): 14:30 - 21:00 UTC Mon-Fri
-  if (day >= 1 && day <= 5 && minutesUtc >= 14 * 60 + 30 && minutesUtc < 21 * 60) {
+  if (day >= 1 && day <= 5 && minutesEt >= 9 * 60 + 30 && minutesEt < closeMinutesEt) {
     return { marketSession: 'REGULAR_NYSE', chainlinkFreezeLikely: false };
   }
   return { marketSession: 'EXTENDED_HOURS', chainlinkFreezeLikely: false };
@@ -179,12 +186,18 @@ async function fetchBestBaseDexPair(tokenAddress: string): Promise<{
     const pairs = (await res.json()) as Array<{
       chainId?: string;
       dexId?: string;
+      baseToken?: { address?: string };
       priceUsd?: string;
       liquidity?: { usd?: number };
     }>;
     if (!Array.isArray(pairs)) return { priceUsd: null, dexId: null, liquidityUsd: null };
     const best = pairs
-      .filter((p) => p.chainId === 'base' && (p.liquidity?.usd ?? 0) > 10_000)
+      .filter(
+        (p) =>
+          p.chainId === 'base' &&
+          p.baseToken?.address?.toLowerCase() === tokenAddress.toLowerCase() &&
+          (p.liquidity?.usd ?? 0) > 10_000
+      )
       .sort((a, b) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0))[0];
     if (!best) return { priceUsd: null, dexId: null, liquidityUsd: null };
     return {

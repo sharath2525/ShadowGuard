@@ -1,0 +1,54 @@
+{
+  "command": "Phase 3/4 hackathon verification suite + live Dec 10 DEX/Oracle/TradFi sync fix (tsc, next build, regression-tests 8/8, find-emojis, live RPC probe, browser QA, worker once)",
+  "utcTimestamp": "2026-12-10T18:19:09.000Z",
+  "baseBlockNumber": 68680993,
+  "checks": {
+    "webTypecheck": { "command": "npm.cmd --prefix d:\\BaseStock\\web run typecheck", "exitCode": 0, "status": "PASSED" },
+    "workerTypecheck": { "command": "npm.cmd --prefix d:\\BaseStock\\worker run typecheck", "exitCode": 0, "status": "PASSED" },
+    "nextBuild": { "command": "npm.cmd --prefix d:\\BaseStock\\web run build", "exitCode": 0, "status": "PASSED", "note": "Retried cleanly after transient Windows sandbox EPERM mkdir; includes icon.svg" },
+    "regressionTests": { "command": "node d:\\BaseStock\\scripts\\regression-tests.mjs", "passed": 8, "failed": 0, "status": "PASSED" },
+    "emojiScan": { "command": "node d:\\BaseStock\\scripts\\find-emojis.mjs", "exitCode": 0, "status": "PASSED" },
+    "workerOnce": {
+      "command": "npm.cmd --prefix d:\\BaseStock\\worker run once",
+      "exitCode": 0,
+      "status": "PASSED",
+      "block": 68679135,
+      "catalogTotal": 498,
+      "catalogMinted": 236,
+      "usdcSupplied": "11301232.548003",
+      "usdcDebt": "8716063.199082",
+      "spreadSnapshots": 4
+    },
+    "liveRoutesAndApis": {
+      "blockNumber": 68680221,
+      "gasPriceGwei": 0.006,
+      "nvdacLiveSync": { "oracleUsd": 126.35948722, "tradfiUsd": 126.0, "dexUsd": 126.11, "spreadPct": -0.2 },
+      "pages200": ["/", "/architecture", "/guard", "/spreads", "/security", "/docs"],
+      "apis200": ["/api/block", "/api/status", "/api/radar", "/api/spreads", "/api/keeper/status", "/api/resolve-basename/jesse.base.eth", "/api/simulate/0x000000000000000000000000000000000000dEaD"]
+    },
+    "securityProbes": {
+      "alertsGetBurnStatus": 200,
+      "alertsGetPrototypeOnly": true,
+      "alertsPostStatus": 501,
+      "alertsPostDeliveryConnected": false,
+      "geoForgedXCountryCodeStatus": 200,
+      "geoQueryParamBypassStatus": 200,
+      "geoTrustedVercelUsGuardStatus": 451,
+      "geoTrustedCfRuKeeperStatus": 451,
+      "trackedSecretScanFiles": 1027,
+      "trackedRealSecretsFound": 0
+    },
+    "browserQa": {
+      "desktop": "1440x900 all 6 pages PASSED (0 console errors, 0 failed assets incl. icon.svg, 0px overflow, NVDAc IN SYNC at -0.26%)",
+      "tablet": "768x1024 /, /guard, /spreads, /security PASSED (0 console errors, 0px overflow)",
+      "mobile": "390x844 all 6 pages PASSED (0 console errors, 0px overflow)"
+    }
+  },
+  "blockers": [
+    "ShadowGuard.sol is not deployed on Base Mainnet (SHADOW_GUARD_ADDRESS is null)",
+    "No .env or KEEPER_PRIVATE_KEY exists (AGENTS.md zero-keys rule enforced)",
+    "NEXT_PUBLIC_BASE_BUILDER_CODE is unset",
+    "Foundry CLI (forge/cast/anvil) and slither are absent from Windows host PATH",
+    "ShadowGuardFlashRepay.sol, ShadowGuardAutomationAdapter.sol, and MorphoBlueGuardAdapter.sol remain quarantined"
+  ]
+}

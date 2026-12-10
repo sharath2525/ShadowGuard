@@ -3,11 +3,18 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { WagmiProvider, createConfig, fallback, http, injected } from 'wagmi';
+import { coinbaseWallet } from 'wagmi/connectors';
 import { base } from 'wagmi/chains';
 
 const wagmiConfig = createConfig({
   chains: [base],
-  connectors: [injected()],
+  connectors: [
+    coinbaseWallet({
+      appName: 'ShadowGuard',
+      preference: 'all',
+    }),
+    injected(),
+  ],
   transports: {
     [base.id]: fallback([
       http('https://base.drpc.org'),

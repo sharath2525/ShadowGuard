@@ -9,12 +9,19 @@ export async function GET(
 ) {
   try {
     const { name } = await context.params;
-    const decodedName = decodeURIComponent(name);
+    const decodedName = decodeURIComponent(name).trim();
+    if (decodedName.length > 253 || !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(decodedName)) {
+      return NextResponse.json(
+        { error: 'Invalid Basename format. Expected e.g. name.base.eth.' },
+        { status: 400 }
+      );
+    }
+
     const address = await resolveBasename(decodedName);
 
     if (!address) {
       return NextResponse.json(
-        { error: `Unable to resolve Basename '${decodedName}' on Base L2.` },
+        { error: 'Unable to resolve Basename on Base L2.' },
         { status: 404 }
       );
     }

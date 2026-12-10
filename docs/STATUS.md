@@ -99,3 +99,17 @@ Final presentation edit validation initially FAILED with TS1002: Unterminated st
   - `npm.cmd --prefix d:\BaseStock\web run build` (`exit 0`, compiled in `58s`, generated `.next-build/BUILD_ID` = `XqyqPOCcX5ROZ3Jsb_bbJ`)
   - Local `npm start` production server probe inside `d:\BaseStock\web`: HTTP `200` on `/`, `/architecture`, `/guard`, `/spreads`, `/security`, `/docs`, `/api/status`, `/api/radar` (`source=worker-cache`, `stocks=435`), `/api/spreads`, `/api/alerts`, and `/api/keeper/status` (`evidence/fix-next-build.json`).
 - Earlier `VERIFIED` rows (`C-01`..`C-08`, `C-12`) remain untouched and valid.
+
+## Hackathon Security, Quality Audit & Production Readiness — 2026-12-10
+
+| ID | Claim | Status | Evidence file | Checked |
+| :--- | :--- | :---: | :--- | :---: |
+| **H-01** | Web & Worker TypeScript checks + Next.js production build pass (`exit 0`, including `icon.svg`) | **VERIFIED** | `evidence/hackathon-readiness.json` | 2026-12-10 |
+| **H-02** | Security/authenticity/epoch-parity regression suite (`8/8`), emoji scan (`0`), and secret scan (`0` secrets across `1,027` tracked files) pass | **VERIFIED** | `evidence/hackathon-readiness.json` | 2026-12-10 |
+| **H-03** | Live Base Mainnet RPC + DexScreener + Yahoo HTTP `200` across all 6 pages + API routes (`block #68680221`, `NVDAc` DEX `$126.11` vs Chainlink `$126.36` `-0.20%`), privacy-hardened `/api/alerts` (`POST` `501`), and trusted CDN `HTTP 451` geofencing | **VERIFIED** | `evidence/hackathon-readiness.json` | 2026-12-10 |
+| **H-04** | Worker telemetry pass (`npm --prefix worker run once`, `block #68679135`, `498` tokens / `236` minted, `$11.30M / $8.72M` Spoke USDC, `4` spread snapshots) | **VERIFIED** | `evidence/hackathon-readiness.json` | 2026-12-10 |
+| **H-05** | Responsive production browser QA across Desktop (`1440x900`), Tablet (`768x1024`), and Mobile (`390x844`) (`0` console errors, `0` failed assets, `0 px` overflow, `NVDAc` `-0.26% IN SYNC`) | **VERIFIED** | `evidence/hackathon-readiness.json` | 2026-12-10 |
+| **H-06** | `ShadowGuard.sol` Base Mainnet deployment & funded live write TX signing | **UNVERIFIED** | `evidence/hackathon-readiness.json` | 2026-12-10 |
+| **H-07** | Local Windows `forge test` / `slither` re-execution (`forge`/`slither` absent from Windows `PATH`; prior Linux report archived) | **UNVERIFIED** | `docs/forge-test-report.txt` | 2026-12-10 |
+
+- Consolidated documentation updates completed across [`README.md`](../README.md), [`FEATURES.md`](../FEATURES.md), [`ARCHITECTURE.md`](../ARCHITECTURE.md), and [`PROJECT_STATUS.md`](../PROJECT_STATUS.md).

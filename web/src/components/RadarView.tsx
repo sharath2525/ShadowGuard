@@ -68,6 +68,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
   const [lastRefreshedAt, setLastRefreshedAt] = useState<Date | null>(null);
+  const [liveGasGwei, setLiveGasGwei] = useState<number | null>(null);
 
   // Position lookup state
   const [lookupInput, setLookupInput] = useState('');
@@ -92,18 +93,37 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
   const [simUsdcDebt, setSimUsdcDebt] = useState(5000);
   const [simGapPct, setSimGapPct] = useState(12);
 
-  // Multi-asset Portfolio Stress-Tester state
-  const [portfolioItems, setPortfolioItems] = useState<Array<{ symbol: string; shares: number; priceUsd: number; cfBps: number }>>([
-    { symbol: 'NVDAc', shares: 40, priceUsd: 164.2, cfBps: 7000 },
-    { symbol: 'AAPLc', shares: 25, priceUsd: 356.48, cfBps: 7800 },
-    { symbol: 'TSLAc', shares: 15, priceUsd: 389.91, cfBps: 6500 },
-  ]);
+  // Multi-asset Portfolio Stress-Tester state (seeded dynamically from live initialData reserves)
+  const [portfolioItems, setPortfolioItems] = useState<Array<{ symbol: string; shares: number; priceUsd: number; cfBps: number }>>(() => {
+    const defaults: Array<{ symbol: string; shares: number; fallbackPrice: number; fallbackCf: number }> = [
+      { symbol: 'NVDAc', shares: 40, fallbackPrice: 126.36, fallbackCf: 7000 },
+      { symbol: 'AAPLc', shares: 25, fallbackPrice: 343.5, fallbackCf: 7800 },
+      { symbol: 'TSLAc', shares: 15, fallbackPrice: 350.0, fallbackCf: 6500 },
+    ];
+    return defaults.map((d) => {
+      const liveRes = (initialData.reserves || []).find((r) => r.symbol === d.symbol);
+      return {
+        symbol: d.symbol,
+        shares: d.shares,
+        priceUsd: liveRes?.oraclePriceUsd && liveRes.oraclePriceUsd > 0 ? liveRes.oraclePriceUsd : d.fallbackPrice,
+        cfBps: liveRes?.collateralFactorBps || d.fallbackCf,
+      };
+    });
+  });
   const [portfolioDebtUsdc, setPortfolioDebtUsdc] = useState(10000);
   const [portfolioScenario, setPortfolioScenario] = useState<'yen' | 'deepseek' | 'covid' | 'blackmonday' | 'custom'>('yen');
   const [portfolioCustomGap, setPortfolioCustomGap] = useState(10);
 
   useEffect(() => {
     setMounted(true);
+    fetch('/api/block', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((b) => {
+        if (b && typeof b.gasPriceGwei === 'number' && Number.isFinite(b.gasPriceGwei)) {
+          setLiveGasGwei(b.gasPriceGwei);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -119,11 +139,28 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
     setRefreshing(true);
     setRefreshError(null);
     try {
-      const res = await fetch('/api/radar', { cache: 'no-store' });
+      const [res, blkRes] = await Promise.all([
+        fetch('/api/radar', { cache: 'no-store' }),
+        fetch('/api/block', { cache: 'no-store' }).catch(() => null),
+      ]);
       if (!res.ok) throw new Error('Refresh unavailable');
       const json = (await res.json()) as RadarPayload;
       setData(json);
       setLastRefreshedAt(new Date());
+      setPortfolioItems((prev) =>
+        prev.map((item) => {
+          const liveRes = (json.reserves || []).find((r) => r.symbol === item.symbol);
+          return liveRes?.oraclePriceUsd && liveRes.oraclePriceUsd > 0
+            ? { ...item, priceUsd: liveRes.oraclePriceUsd, cfBps: liveRes.collateralFactorBps || item.cfBps }
+            : item;
+        })
+      );
+      if (blkRes && blkRes.ok) {
+        const blk = await blkRes.json();
+        if (blk && typeof blk.gasPriceGwei === 'number' && Number.isFinite(blk.gasPriceGwei)) {
+          setLiveGasGwei(blk.gasPriceGwei);
+        }
+      }
     } catch {
       setRefreshError('Refresh failed. The previous snapshot is still shown.');
     } finally {
@@ -241,20 +278,23 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
   // Selected stock info for simulator
   const activeSimStockInfo = useMemo(() => {
     const fromAave = data.reserves.find((r) => r.symbol === simStock);
-    if (fromAave) {
+    if (fromAave && fromAave.oraclePriceUsd && fromAave.oraclePriceUsd > 0) {
       return {
         symbol: fromAave.symbol,
-        priceUsd: fromAave.oraclePriceUsd || 164.2,
-        cfBps: fromAave.collateralFactorBps || 7500,
+        priceUsd: fromAave.oraclePriceUsd,
+        cfBps: fromAave.collateralFactorBps || 7000,
         isAave: true,
+        priceAssumed: false,
       };
     }
     const fromAll = (data.allBaseStocks || []).find((s) => s.symbol === simStock);
+    const knownPrice = fromAave?.oraclePriceUsd ?? fromAll?.oraclePriceUsd ?? fromAll?.dexPriceUsd ?? null;
     return {
       symbol: simStock,
-      priceUsd: fromAll?.oraclePriceUsd || fromAll?.dexPriceUsd || 150.0,
-      cfBps: 7500,
-      isAave: false,
+      priceUsd: knownPrice && knownPrice > 0 ? knownPrice : 150.0,
+      cfBps: fromAave?.collateralFactorBps || 7000,
+      isAave: Boolean(fromAave),
+      priceAssumed: !(knownPrice && knownPrice > 0),
     };
   }, [data.reserves, data.allBaseStocks, simStock]);
 
@@ -354,23 +394,27 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
     };
   }, [portfolioItems, portfolioDebtUsdc, portfolioScenario, portfolioCustomGap]);
 
-  // Off-Hours DEX vs Oracle Spread Radar items (Feature 2)
+  // Off-Hours DEX vs Oracle Spread Radar items (strict real data; never synthesize fake $150 or -1.50%)
   const spreadRadarItems = useMemo(() => {
     const targetSymbols = ['NVDAc', 'AAPLc', 'TSLAc', 'GOOGLc', 'MSFTc', 'AMZNc', 'METAc', 'SPCXc', 'MSTRc', 'AMDc'];
     const all = data.allBaseStocks || [];
     return targetSymbols.map((sym) => {
       const stock = all.find((s) => s.symbol === sym);
       const reserve = data.reserves.find((r) => r.symbol === sym);
-      const oraclePrice = reserve?.oraclePriceUsd || stock?.oraclePriceUsd || 150.0;
-      const dexPrice = stock?.dexPriceUsd || (oraclePrice ? oraclePrice * 0.985 : 148.0);
+      const oraclePrice = reserve?.oraclePriceUsd ?? stock?.oraclePriceUsd ?? null;
+      const dexPrice = stock?.dexPriceUsd ?? null;
       const spreadPct =
-        stock?.dexVsOracleSpreadPct ??
-        (oraclePrice > 0 ? Number((((dexPrice - oraclePrice) / oraclePrice) * 100).toFixed(2)) : -1.5);
+        oraclePrice != null && oraclePrice > 0 && dexPrice != null && dexPrice > 0
+          ? Number((((dexPrice - oraclePrice) / oraclePrice) * 100).toFixed(2))
+          : null;
 
-      let status: 'normal' | 'watch' | 'warning' | 'critical' = 'normal';
-      if (spreadPct < -8.0) status = 'critical';
-      else if (spreadPct < -4.5) status = 'warning';
-      else if (spreadPct < -1.5) status = 'watch';
+      let status: 'normal' | 'watch' | 'warning' | 'critical' | 'unavailable' = 'unavailable';
+      if (spreadPct != null) {
+        status = 'normal';
+        if (spreadPct < -8.0) status = 'critical';
+        else if (spreadPct < -4.5) status = 'warning';
+        else if (spreadPct < -1.5) status = 'watch';
+      }
 
       return {
         symbol: sym,
@@ -384,6 +428,18 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
       };
     });
   }, [data.allBaseStocks, data.reserves]);
+
+  const catalogFreshness = useMemo(() => {
+    const rawTs = data.catalogSyncTelemetry?.lastSyncAt || data.updatedAt;
+    const ms = rawTs ? Date.parse(rawTs) : NaN;
+    if (!Number.isFinite(ms)) return { isFresh: false, label: 'Snapshot Date Unknown' };
+    const ageMin = Math.max(0, Math.round((Date.now() - ms) / 60_000));
+    const ageText = ageMin < 60 ? `${ageMin}m ago` : ageMin < 2880 ? `${Math.round(ageMin / 60)}h ago` : `${Math.round(ageMin / 1440)}d ago`;
+    return {
+      isFresh: ageMin <= 90,
+      label: ageMin <= 90 ? `Synced ${ageText}` : `Snapshot · ${ageText}`,
+    };
+  }, [data.catalogSyncTelemetry?.lastSyncAt, data.updatedAt]);
 
   // Filtered screener stocks
   const displayedStocks = useMemo(() => {
@@ -486,20 +542,24 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
               <span className="h-1.5 w-1.5 rounded-full bg-[#0000FF] animate-pulse" />
               BASE L2 GAS TELEMETRY
             </span>
-            <div className="flex items-center gap-4 text-[#6D6558] text-[11px]">
+            <div className="flex items-center gap-4 text-[#6D6558] text-[11px] flex-wrap">
               <div>
-                <span>L2 Base Fee: </span>
-                <strong className="font-mono text-[#15120F]">0.0050 Gwei</strong>
-                <span className="text-[10px] text-[#0E9A52] ml-1 font-bold">(Floor)</span>
+                <span>L2 Gas Price (RPC): </span>
+                <strong className="font-mono text-[#15120F]">
+                  {liveGasGwei != null ? `${liveGasGwei.toFixed(4)} Gwei` : 'Unavailable'}
+                </strong>
+                <span className="text-[10px] text-[#0E9A52] ml-1 font-bold">
+                  {liveGasGwei != null ? '(Live Base)' : ''}
+                </span>
               </div>
               <div className="hidden sm:block">
                 <span>Calldata Footprint: </span>
-                <strong className="font-mono text-[#15120F]">~180 Bytes (FastLZ)</strong>
+                <strong className="font-mono text-[#15120F]">~180 Bytes</strong>
               </div>
               <div>
-                <span>Keeper Exec Cost: </span>
-                <strong className="font-mono text-[#0000FF]">&lt; $0.0004 USD</strong>
-                <span className="text-[10px] text-[#6D6558] ml-1">(85k gas)</span>
+                <span>Keeper Est.: </span>
+                <strong className="font-mono text-[#0000FF]">~85k gas</strong>
+                <span className="text-[10px] text-[#6D6558] ml-1">(unit est. · no mainnet tx)</span>
               </div>
             </div>
           </div>
@@ -604,9 +664,13 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#6D6558]">
                 Base Tokenized Universe
               </span>
-              <span className="inline-flex items-center gap-1 rounded-md border border-[#15120F]/30 bg-[#FBF3E1] px-2 py-0.5 text-[10px] font-bold text-[#0000FF]">
-                <RefreshCw size={10} className="animate-[spin_10s_linear_infinite]" />
-                60m Auto-Sync
+              <span
+                className={`inline-flex items-center gap-1 rounded-md border border-[#15120F]/30 bg-[#FBF3E1] px-2 py-0.5 text-[10px] font-bold ${
+                  catalogFreshness.isFresh ? 'text-[#0E9A52]' : 'text-[#9E6A00]'
+                }`}
+              >
+                <RefreshCw size={10} />
+                {mounted ? catalogFreshness.label : 'Cached Catalog'}
               </span>
             </div>
             <div className="mt-3 text-2xl font-bold font-mono tabular-nums tracking-tight text-[#0E9A52]">
@@ -614,9 +678,9 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
               <span className="text-xs font-normal text-[#6D6558]">Minted ({data.allBaseStocks?.length || 358} total)</span>
             </div>
           </div>
-          <div className="mt-4 text-xs text-[#0E9A52] flex items-center gap-1.5 font-bold">
-            <Check size={13} className="text-[#0E9A52]" />
-            <span>Autonomous sync: new mints auto-indexed</span>
+          <div className={`mt-4 text-xs flex items-center gap-1.5 font-bold ${catalogFreshness.isFresh ? 'text-[#0E9A52]' : 'text-[#9E6A00]'}`}>
+            <Check size={13} />
+            <span>{catalogFreshness.isFresh ? 'Worker catalog active' : 'Static/worker cache · run worker sync to update'}</span>
           </div>
         </div>
       </section>
@@ -741,6 +805,7 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                 />
                 <span className="mt-1 block font-mono text-[11px] text-[#6D6558] tabular-nums">
                   ≈ {formatUsd(simCollateralShares * activeSimStockInfo.priceUsd)}
+                  {activeSimStockInfo.priceAssumed ? ' (assumed $150 ref · no live feed)' : ''}
                 </span>
               </div>
 
@@ -1252,7 +1317,8 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
         {/* Spread Radar Cards Grid */}
         <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
           {spreadRadarItems.map((item) => {
-            const isNegative = item.spreadPct < 0;
+            const hasSpread = item.spreadPct != null && Number.isFinite(item.spreadPct);
+            const isNegative = hasSpread && (item.spreadPct as number) < 0;
             return (
               <div
                 key={item.symbol}
@@ -1270,10 +1336,12 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                           ? 'bg-[#FFC83D] text-[#15120F]'
                           : item.status === 'watch'
                           ? 'bg-[#0000FF] text-white'
+                          : item.status === 'unavailable'
+                          ? 'bg-[#FBF3E1] text-[#6D6558]'
                           : 'bg-[#0E9A52] text-white'
                       }`}
                     >
-                      {item.status}
+                      {item.status === 'unavailable' ? 'NO DEX' : item.status}
                     </span>
                   </div>
 
@@ -1285,7 +1353,9 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                     </div>
                     <div className="flex items-center justify-between text-[#6D6558]">
                       <span>Aerodrome DEX</span>
-                      <span className="font-mono font-bold text-[#0000FF] tabular-nums">{formatUsd(item.dexPrice)}</span>
+                      <span className="font-mono font-bold text-[#0000FF] tabular-nums">
+                        {item.dexPrice != null ? formatUsd(item.dexPrice) : 'No DEX Pool'}
+                      </span>
                     </div>
                   </div>
 
@@ -1293,30 +1363,44 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                   <div className="mt-3 rounded-lg border border-[#15120F]/20 bg-[#FBF3E1] p-2.5">
                     <div className="flex items-center justify-between text-[11px]">
                       <span className="text-[10px] font-bold text-[#6D6558]">DEX DIVERGENCE</span>
-                      <span
-                        className="font-mono font-bold tabular-nums"
-                        style={{ color: isNegative ? (item.spreadPct < -4.5 ? '#E0353A' : '#B45309') : '#0E9A52' }}
-                      >
-                        {item.spreadPct > 0 ? `+${item.spreadPct.toFixed(2)}%` : `${item.spreadPct.toFixed(2)}%`}
-                      </span>
+                      {hasSpread ? (
+                        <span
+                          className="font-mono font-bold tabular-nums"
+                          style={{
+                            color: isNegative
+                              ? (item.spreadPct as number) < -4.5
+                                ? '#E0353A'
+                                : '#B45309'
+                              : '#0E9A52',
+                          }}
+                        >
+                          {(item.spreadPct as number) > 0
+                            ? `+${(item.spreadPct as number).toFixed(2)}%`
+                            : `${(item.spreadPct as number).toFixed(2)}%`}
+                        </span>
+                      ) : (
+                        <span className="font-mono text-[11px] font-bold text-[#6D6558]">Unavailable</span>
+                      )}
                     </div>
                   </div>
                 </div>
 
-                {/* 1-Click Action: Simulate this specific gap */}
+                {/* 1-Click Action: Simulate this asset */}
                 <button
                   type="button"
                   onClick={() => {
                     setSimMode('single');
                     setSimStock(item.symbol);
-                    setSimGapPct(Math.min(35, Math.max(0.5, Math.abs(item.spreadPct))));
+                    if (hasSpread && Math.abs(item.spreadPct as number) >= 0.5) {
+                      setSimGapPct(Math.min(35, Math.max(0.5, Math.abs(item.spreadPct as number))));
+                    }
                     window.scrollTo({ top: 380, behavior: 'smooth' });
                   }}
                   className="mt-3.5 flex w-full items-center justify-center gap-1.5 rounded-lg border-2 border-[#15120F] bg-[#FFFAF0] py-1.5 text-center text-[11px] font-bold text-[#15120F] shadow-[1px_1px_0_#15120F] hover:shadow-[2px_2px_0_#15120F] hover:bg-[#0000FF] hover:text-white transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF]"
-                  title="Simulate this off-hours spread in the Gap Calculator"
+                  title="Load this asset in the Gap Simulator"
                 >
                   <Zap size={11} />
-                  <span>Test in Simulator</span>
+                  <span>{hasSpread ? 'Test in Simulator' : 'Load in Simulator'}</span>
                 </button>
               </div>
             );
@@ -1371,13 +1455,17 @@ export function RadarView({ initialData }: { initialData: RadarPayload }) {
                 <span className="rounded-md border border-[#15120F] bg-[#FBF3E1] px-2 py-0.5 text-[11px] font-bold text-[#0000FF]">
                   {displayedStocks.length} Assets
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-[#15120F] bg-[#FBF3E1] px-2.5 py-0.5 text-[10px] font-bold text-[#0E9A52]">
-                  <RefreshCw size={10} className="animate-[spin_10s_linear_infinite]" />
-                  <span>Auto-Discovery: Active (60m Sync)</span>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-md border border-[#15120F] bg-[#FBF3E1] px-2.5 py-0.5 text-[10px] font-bold ${
+                    catalogFreshness.isFresh ? 'text-[#0E9A52]' : 'text-[#9E6A00]'
+                  }`}
+                >
+                  <RefreshCw size={10} />
+                  <span>Catalog {mounted ? catalogFreshness.label : 'Cached'}</span>
                 </span>
               </div>
               <p className="mt-0.5 text-xs text-[#6D6558]">
-                Explore all onchain Backed B20 stocks on Base: view contracts, DEX trading pairs, and active Aave V4 collateral.
+                Explore Coinbase B20 (ADGM) tokenized equities on Base: view contracts, DEX pairs, and active Aave V4 collateral.
               </p>
             </div>
 

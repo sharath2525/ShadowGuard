@@ -12,8 +12,9 @@ import {
   ChevronDown,
   ChevronUp,
   ClipboardCopy,
+  ExternalLink,
   Gauge,
-  Layers,
+  Lock,
   Play,
   Shield,
   ShieldAlert,
@@ -23,14 +24,37 @@ import {
   TrendingUp,
   Zap,
 } from 'lucide-react';
-import { getAddress, isAddress, parseUnits, type Address } from 'viem';
-import { useAccount, usePublicClient, useWriteContract } from 'wagmi';
-import { ADDRESSES, ERC20_ABI, SHADOW_GUARD_ABI, SPOKE_ABI, WEEKLY_PRESETS } from '@/lib/contracts';
+import { encodeFunctionData, getAddress, isAddress, parseUnits, type Address } from 'viem';
+import {
+  useAccount,
+  useCapabilities,
+  usePublicClient,
+  useSendCalls,
+  useSwitchChain,
+  useWriteContract,
+} from 'wagmi';
+import {
+  ADDRESSES,
+  BASE_CHAIN_ID,
+  ERC20_ABI,
+  SHADOW_GUARD_ABI,
+  SPOKE_ABI,
+  WEEKLY_PRESETS,
+} from '@/lib/contracts';
 import { getBuilderDataSuffix, withAttribution } from '@/lib/erc8021';
 
 interface SimulationPayload {
   address: string;
   guardAddress: string | null;
+  guardVerification?: {
+    hasBytecode: boolean;
+    matchesSpoke: boolean;
+    matchesGiver: boolean;
+    matchesUsdc: boolean;
+    matchesUsdcReserveId: boolean;
+    verified: boolean;
+    reason: string;
+  };
   spoke: {
     borrowCount: number;
     healthFactor: string;
@@ -75,9 +99,12 @@ export function GuardConsole({
   guardAddress: string | null;
   builderCode: string | null;
 }) {
-  const { address: connectedAddress, isConnected } = useAccount();
+  const { address: connectedAddress, chainId, isConnected } = useAccount();
+  const { switchChain, isPending: isSwitchingChain } = useSwitchChain();
   const publicClient = usePublicClient();
   const { writeContractAsync, isPending: isWriting } = useWriteContract();
+  const { sendCallsAsync, isPending: isSendingCalls } = useSendCalls();
+  const { data: walletCapabilities } = useCapabilities({ chainId: BASE_CHAIN_ID });
 
   const [targetAddress, setTargetAddress] = useState('');
   const [simData, setSimData] = useState<SimulationPayload | null>(null);
@@ -151,13 +178,14 @@ export function GuardConsole({
     setTxStatus(`Applied Optimizer: Target HF ${optTargetHf.toFixed(2)}, Emergency Trigger HF ${optTriggerHf.toFixed(2)}, $${optBufferNeeded.toLocaleString()} USDC buffer to Steps 2 & 3 below.`);
   };
 
-  // Part 4 Enhancement States
-  const [alertChannel, setAlertChannel] = useState<'telegram' | 'discord' | 'push_protocol'>('telegram');
-  const [alertContact, setAlertContact] = useState('');
+  // Alert Threshold Preview (read-only; no contact/webhook secrets stored or transmitted)
   const [alertThresholdHf, setAlertThresholdHf] = useState('1.25');
   const [alertFeedback, setAlertFeedback] = useState<string | null>(null);
   const [alertLoading, setAlertLoading] = useState(false);
-  const [flashSimResult, setFlashSimResult] = useState<string | null>(null);
+
+  // User safety confirmation checkbox before granting USDC allowance or config writes
+  const [safetyConfirmed, setSafetyConfirmed] = useState(false);
+  const [revokeReport, setRevokeReport] = useState<string | null>(null);
 
   // Base Native: Smart Wallet Batch Inspector & Basename resolution
   const [showBatchInspector, setShowBatchInspector] = useState(false);
@@ -249,9 +277,102 @@ export function GuardConsole({
     setTxStatus('Loaded Thanksgiving 2026 one-shot holiday window (Nov 25 20:30 -> Nov 30 01:30 UTC).');
   }
 
-  async function execWrite(label: string, config: Parameters<typeof writeContractAsync>[0]) {
+  function parseCheckedDecimals(raw: string, decimals: number): bigint | null {
+    const cleaned = raw.trim();
+    if (!/^\d+(\.\d+)?$/.test(cleaned)) return null;
+    const [, frac = ''] = cleaned.split('.');
+    if (frac.length > decimals) return null;
+    try {
+      return parseUnits(cleaned, decimals);
+    } catch {
+      return null;
+    }
+  }
+
+  function validateStep3Inputs(): { error: string | null; emergVal: bigint; maxTxVal: bigint; targetVal: bigint } {
+    const targetNum = Number(targetHf);
+    const emergNum = Number(emergencyHf);
+    const maxTxNum = Number(maxPerTx);
+    const cooldownNum = Number(cooldownSec);
+    const winStartNum = Number(windowStartSec);
+    const winEndNum = Number(windowEndSec);
+    const holStartNum = Number(holidayStart);
+    const holEndNum = Number(holidayEnd);
+
+    if (!Number.isFinite(targetNum) || targetNum < 1.05 || targetNum > 10) {
+      return { error: 'Target HF must be between 1.05 and 10.00.', emergVal: 0n, maxTxVal: 0n, targetVal: 0n };
+    }
+    if (!Number.isFinite(emergNum) || (emergNum !== 0 && (emergNum < 1.02 || emergNum >= targetNum))) {
+      return { error: 'Emergency Trigger HF must be 0 (disabled) or >= 1.02 and strictly less than Target HF.', emergVal: 0n, maxTxVal: 0n, targetVal: 0n };
+    }
+    if (!Number.isFinite(maxTxNum) || maxTxNum < 10) {
+      return { error: 'Max USDC per transaction must be at least 10 USDC (contract MIN_REPAY).', emergVal: 0n, maxTxVal: 0n, targetVal: 0n };
+    }
+    if (!Number.isInteger(cooldownNum) || cooldownNum < 300 || cooldownNum > 16_777_215) {
+      return { error: 'Cooldown must be an integer between 300s (5m) and 16,777,215s.', emergVal: 0n, maxTxVal: 0n, targetVal: 0n };
+    }
+    if (!Number.isInteger(winStartNum) || winStartNum < 0 || winStartNum >= 604_800 || !Number.isInteger(winEndNum) || winEndNum < 0 || winEndNum >= 604_800) {
+      return { error: 'Weekly window start/end must be integers within 0..604799 UTC seconds.', emergVal: 0n, maxTxVal: 0n, targetVal: 0n };
+    }
+    const nowSec = Math.floor(Date.now() / 1000);
+    if ((holStartNum !== 0 || holEndNum !== 0) && (holEndNum <= holStartNum || holEndNum <= nowSec)) {
+      return {
+        error: 'One-shot holiday window is invalid or already expired. Set both Holiday Start & End to 0 or enter future Unix timestamps.',
+        emergVal: 0n,
+        maxTxVal: 0n,
+        targetVal: 0n,
+      };
+    }
+
+    const targetVal = parseCheckedDecimals(targetHf, 18);
+    const emergVal = emergNum > 0 ? parseCheckedDecimals(emergencyHf, 18) : 0n;
+    const maxTxVal = parseCheckedDecimals(maxPerTx, 6);
+    if (targetVal == null || emergVal == null || maxTxVal == null) {
+      return { error: 'Invalid numeric precision in Step 3 configuration inputs.', emergVal: 0n, maxTxVal: 0n, targetVal: 0n };
+    }
+    return { error: null, emergVal, maxTxVal, targetVal };
+  }
+
+  function ensureOwnerWriteSafety(requireVerifiedGuard = true): string | null {
+    if (!isConnected || !connectedAddress) {
+      return 'Connect your Base wallet in the header before signing.';
+    }
+    if (chainId !== BASE_CHAIN_ID) {
+      return `Wrong network detected (Chain ID ${chainId ?? 'unknown'}). Switch your wallet to Base Mainnet (Chain ID 8453) before signing.`;
+    }
+    if (isAccountMismatch) {
+      return `Account mismatch: inspecting ${inspectedChecksum || targetAddress} while connected as ${getAddress(connectedAddress)}. Switch the inspector to your connected wallet to avoid approving your own funds for another address.`;
+    }
+    if (requireVerifiedGuard && (!guardAddress || !isGuardContractVerified)) {
+      return guardVerification?.reason || 'ShadowGuard contract address is not deployed/verified on Base Mainnet.';
+    }
+    return null;
+  }
+
+  async function execWrite(
+    label: string,
+    config: Parameters<typeof writeContractAsync>[0],
+    options?: { allowUnverifiedGuard?: boolean; permissionless?: boolean }
+  ) {
+    if (!isConnected || !connectedAddress) {
+      setTxError('Connect your Base wallet first.');
+      return null;
+    }
+    if (chainId !== BASE_CHAIN_ID) {
+      setTxError(`Blocked on Chain ID ${chainId ?? 'unknown'}. Switch to Base Mainnet (8453) first.`);
+      return null;
+    }
+    if (!options?.permissionless && isAccountMismatch) {
+      setTxError('Blocked: connected wallet does not match the inspected borrower address.');
+      return null;
+    }
+    if (!options?.allowUnverifiedGuard && (!guardAddress || !isGuardContractVerified)) {
+      setTxError('Blocked: ShadowGuard contract is not deployed/verified on Base Mainnet.');
+      return null;
+    }
+
     setTxError(null);
-    setTxStatus(`Confirm ${label} in wallet…`);
+    setTxStatus(`Confirm ${label} in wallet (Base 8453)…`);
     try {
       const payload = withAttribution(config as unknown as Record<string, unknown>) as Parameters<
         typeof writeContractAsync
@@ -262,7 +383,8 @@ export function GuardConsole({
         await publicClient.waitForTransactionReceipt({ hash });
       }
       setTxStatus(`${label} confirmed (${hash}).`);
-      if (targetAddress) void loadSimulation(targetAddress);
+      const addrToReload = simData?.address || connectedAddress;
+      if (addrToReload) void loadSimulation(addrToReload);
       return hash;
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -273,6 +395,15 @@ export function GuardConsole({
   }
 
   async function handleStep1AuthorizeGiver() {
+    const err = ensureOwnerWriteSafety(true);
+    if (err) {
+      setTxError(err);
+      return;
+    }
+    if (!safetyConfirmed) {
+      setTxError('Review the Approval Safety Receipt and check the confirmation box first.');
+      return;
+    }
     await execWrite('Step 1: Authorize GIVER on MAG7_SPOKE', {
       address: ADDRESSES.MAG7_SPOKE,
       abi: SPOKE_ABI,
@@ -283,28 +414,51 @@ export function GuardConsole({
 
   async function handleStep2ApproveUsdc(e: FormEvent) {
     e.preventDefault();
-    if (!guardAddress) {
-      setTxError('ShadowGuard contract address is not configured yet.');
+    const err = ensureOwnerWriteSafety(true);
+    if (err || !guardAddress) {
+      setTxError(err || 'ShadowGuard contract address is not configured.');
       return;
     }
-    const amt = parseUnits(allowanceCapUsdc || '0', 6);
-    await execWrite(`Step 2: Approve ${allowanceCapUsdc} USDC`, {
+    if (!safetyConfirmed) {
+      setTxError('Review the Approval Safety Receipt and check the confirmation box before approving USDC.');
+      return;
+    }
+    const amt = parseCheckedDecimals(allowanceCapUsdc || '0', 6);
+    if (amt == null || amt < 10_000_000n) {
+      setTxError('USDC allowance must be a finite amount >= 10.00 USDC (max 6 decimals). Use Revoke to set 0.');
+      return;
+    }
+    const maxBoundedUsdc = 25_000_000_000_000n; // $25M USDC safety UI ceiling (never unlimited MaxUint256)
+    if (amt > maxBoundedUsdc) {
+      setTxError('Allowance exceeds bounded $25M USDC safety UI ceiling. Never approve unlimited USDC.');
+      return;
+    }
+    await execWrite(`Step 2: Approve ${allowanceCapUsdc} USDC to ${getAddress(guardAddress)}`, {
       address: ADDRESSES.USDC,
       abi: ERC20_ABI,
       functionName: 'approve',
-      args: [guardAddress as Address, amt],
+      args: [getAddress(guardAddress) as Address, amt],
     });
   }
 
   async function handleStep3SaveConfig(e: FormEvent) {
     e.preventDefault();
-    if (!guardAddress) {
-      setTxError('ShadowGuard contract address is not configured yet.');
+    const err = ensureOwnerWriteSafety(true);
+    if (err || !guardAddress) {
+      setTxError(err || 'ShadowGuard contract address is not configured.');
       return;
     }
-    const emergVal = Number(emergencyHf) > 0 ? parseUnits(emergencyHf, 18) : 0n;
+    if (!safetyConfirmed) {
+      setTxError('Review the Approval Safety Receipt and check the confirmation box before saving config.');
+      return;
+    }
+    const v = validateStep3Inputs();
+    if (v.error) {
+      setTxError(v.error);
+      return;
+    }
     await execWrite('Step 3: Save GuardConfig', {
-      address: guardAddress as Address,
+      address: getAddress(guardAddress) as Address,
       abi: SHADOW_GUARD_ABI,
       functionName: 'setConfig',
       args: [
@@ -314,21 +468,109 @@ export function GuardConsole({
         Number(windowEndSec),
         Number(holidayStart),
         Number(holidayEnd),
-        parseUnits(maxPerTx, 6),
-        parseUnits(targetHf, 18),
-        emergVal,
+        v.maxTxVal,
+        v.targetVal,
+        v.emergVal,
       ],
     });
   }
 
   async function handleAtomicSmartWalletOnboarding() {
-    if (!guardAddress) {
-      setTxError('ShadowGuard contract address is not configured yet.');
+    const err = ensureOwnerWriteSafety(true);
+    if (err || !guardAddress) {
+      setTxError(err || 'ShadowGuard contract address is not configured.');
       return;
     }
-    setTxStatus('Executing 1-Click Atomic Smart Wallet Onboarding (3 bundled operations)...');
+    if (!safetyConfirmed) {
+      setTxError('Review the Approval Safety Receipt and check the confirmation box first.');
+      return;
+    }
+    const amt = parseCheckedDecimals(allowanceCapUsdc || '0', 6);
+    if (amt == null || amt < 10_000_000n) {
+      setTxError('USDC allowance must be at least 10.00 USDC.');
+      return;
+    }
+    const v = validateStep3Inputs();
+    if (v.error) {
+      setTxError(v.error);
+      return;
+    }
+    const verifiedGuard = getAddress(guardAddress) as Address;
+
+    // Genuine EIP-5792 atomic batch ONLY if connected wallet advertises atomic support
+    if (supportsAtomicBatch) {
+      setTxError(null);
+      setTxStatus('Submitting genuine EIP-5792 atomic batch (1 wallet confirmation)…');
+      try {
+        const suffix = getBuilderDataSuffix() || '';
+        const appendSuffix = (data: `0x${string}`) =>
+          (suffix ? `${data}${suffix.replace(/^0x/, '')}` : data) as `0x${string}`;
+
+        const calls = [
+          {
+            to: ADDRESSES.MAG7_SPOKE,
+            data: appendSuffix(
+              encodeFunctionData({
+                abi: SPOKE_ABI,
+                functionName: 'setUserPositionManager',
+                args: [ADDRESSES.GIVER_POSITION_MANAGER, true],
+              })
+            ),
+          },
+          {
+            to: ADDRESSES.USDC,
+            data: appendSuffix(
+              encodeFunctionData({
+                abi: ERC20_ABI,
+                functionName: 'approve',
+                args: [verifiedGuard, amt],
+              })
+            ),
+          },
+          {
+            to: verifiedGuard,
+            data: appendSuffix(
+              encodeFunctionData({
+                abi: SHADOW_GUARD_ABI,
+                functionName: 'setConfig',
+                args: [
+                  enabled,
+                  Number(cooldownSec),
+                  Number(windowStartSec),
+                  Number(windowEndSec),
+                  Number(holidayStart),
+                  Number(holidayEnd),
+                  v.maxTxVal,
+                  v.targetVal,
+                  v.emergVal,
+                ],
+              })
+            ),
+          },
+        ];
+
+        const paymasterUrl = (process.env.NEXT_PUBLIC_PAYMASTER_URL || '').trim();
+        const res = await sendCallsAsync({
+          calls,
+          ...(paymasterUrl && supportsPaymaster
+            ? { capabilities: { paymasterService: { url: paymasterUrl } } }
+            : {}),
+        });
+        setTxStatus(`EIP-5792 batch submitted (ID: ${typeof res === 'string' ? res : res.id}). Refreshing position state…`);
+        if (connectedAddress) void loadSimulation(connectedAddress);
+        return;
+      } catch (batchErr) {
+        const msg = batchErr instanceof Error ? batchErr.message : String(batchErr);
+        setTxError(`EIP-5792 batch did not complete: ${msg}`);
+        setTxStatus(null);
+        return;
+      }
+    }
+
+    // Honest sequential fallback for standard EOA wallets (MetaMask, Rabby, etc.)
+    setTxStatus('Starting 3-Step Sequential EOA Onboarding (3 separate wallet signatures required)…');
     try {
-      const h1 = await execWrite('Atomic 1/3: Authorize GIVER', {
+      const h1 = await execWrite('EOA 1/3: Authorize GIVER', {
         address: ADDRESSES.MAG7_SPOKE,
         abi: SPOKE_ABI,
         functionName: 'setUserPositionManager',
@@ -336,18 +578,21 @@ export function GuardConsole({
       });
       if (!h1) return;
 
-      const amt = parseUnits(allowanceCapUsdc || '0', 6);
-      const h2 = await execWrite(`Atomic 2/3: Approve ${allowanceCapUsdc} USDC`, {
+      const h2 = await execWrite(`EOA 2/3: Approve ${allowanceCapUsdc} USDC`, {
         address: ADDRESSES.USDC,
         abi: ERC20_ABI,
         functionName: 'approve',
-        args: [guardAddress as Address, amt],
+        args: [verifiedGuard, amt],
       });
-      if (!h2) return;
+      if (!h2) {
+        setTxError(
+          'Step 2/3 failed or was rejected. Note: Step 1 (GIVER Authorization) succeeded onchain — retry Step 2/3 or click "Revoke GIVER" below to roll back.'
+        );
+        return;
+      }
 
-      const emergVal = Number(emergencyHf) > 0 ? parseUnits(emergencyHf, 18) : 0n;
-      const h3 = await execWrite('Atomic 3/3: Save GuardConfig Onchain', {
-        address: guardAddress as Address,
+      const h3 = await execWrite('EOA 3/3: Save GuardConfig Onchain', {
+        address: verifiedGuard,
         abi: SHADOW_GUARD_ABI,
         functionName: 'setConfig',
         args: [
@@ -357,125 +602,172 @@ export function GuardConsole({
           Number(windowEndSec),
           Number(holidayStart),
           Number(holidayEnd),
-          parseUnits(maxPerTx, 6),
-          parseUnits(targetHf, 18),
-          emergVal,
+          v.maxTxVal,
+          v.targetVal,
+          v.emergVal,
         ],
       });
-      if (h3) {
-        setTxStatus('1-Click Atomic Smart Wallet Onboarding Completed Successfully!');
+      if (!h3) {
+        setTxError(
+          'Step 3/3 failed or was rejected. Note: GIVER and USDC allowance are already active onchain — retry Step 3 or use Revoke Controls below.'
+        );
+        return;
       }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
+      setTxStatus('All 3 EOA onboarding transactions confirmed on Base Mainnet!');
+    } catch (err2) {
+      const msg = err2 instanceof Error ? err2.message : String(err2);
       setTxError(msg);
       setTxStatus(null);
     }
   }
 
-  async function handleSaveAlert(e: FormEvent) {
+  async function handlePreviewAlert(e: FormEvent) {
     e.preventDefault();
-    if (!targetAddress || !isAddress(targetAddress, { strict: false })) {
-      setAlertFeedback('Please enter or connect a valid borrower address first.');
+    const addrToCheck = (simData?.address || targetAddress || connectedAddress || '').trim();
+    if (!addrToCheck || !isAddress(addrToCheck, { strict: false })) {
+      setAlertFeedback('Load or connect a valid Base wallet address first to preview alert evaluation.');
       return;
     }
     setAlertLoading(true);
     setAlertFeedback(null);
     try {
-      const res = await fetch('/api/alerts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          address: targetAddress,
-          channel: alertChannel,
-          targetContact: alertContact,
-          thresholdHf: Number(alertThresholdHf),
-          notifyOnWeekendClose: true,
-          notifyOnExecution: true,
-        }),
-      });
+      const res = await fetch(
+        `/api/alerts?address=${encodeURIComponent(addrToCheck)}&thresholdHf=${encodeURIComponent(alertThresholdHf)}`,
+        { cache: 'no-store' }
+      );
       const data = await res.json();
       if (res.ok) {
-        setAlertFeedback('Prototype preferences saved for this server session. Notification delivery is not connected.');
+        setAlertFeedback(data.sampleAlertMessage || 'Preview complete (outbound delivery disabled).');
       } else {
-        setAlertFeedback(`Error: ${data.error || 'Failed to save alert webhook'}`);
+        setAlertFeedback(`Error: ${data.error || 'Failed to evaluate threshold preview'}`);
       }
     } catch {
-      setAlertFeedback('Error: Network error saving alert subscription.');
+      setAlertFeedback('Error: Network error querying /api/alerts.');
     } finally {
       setAlertLoading(false);
     }
   }
 
-  function handleSimulateFlashRepay() {
-    if (!simData) {
-      setFlashSimResult('Load a borrower position first to calculate flash-repay metrics.');
+  async function handleRunGuardNow() {
+    const clean = (simData?.address || targetAddress).trim();
+    if (!guardAddress || !isGuardContractVerified || !isAddress(clean, { strict: false })) {
+      setTxError('Verified guard contract and valid borrower address required.');
       return;
     }
-    const debt = Number(simData.spoke.usdcDebt);
-    if (debt <= 0) {
-      setFlashSimResult('Borrower has 0 USDC debt on MAG7_SPOKE. No auto-unwind needed.');
-      return;
-    }
-    const repayAmount = Math.min(debt * 0.2, 500); // 20% partial derisking
-    const collateralNeeded = (repayAmount / 356.40).toFixed(4);
-    const flashFee = (repayAmount * 0.0005).toFixed(4); // 0.05% fee
-    const surplusEst = (repayAmount * 0.015).toFixed(2); // estimated surplus refund
-
-    setFlashSimResult(
-      `UNVERIFIED illustrative calculation — fixed price and fee assumptions; no executable quote.\n` +
-      `• Flash Borrow: ${repayAmount.toFixed(2)} USDC via Aerodrome pool (Fee: $${flashFee} USDC)\n` +
-      `• Aave V4 Repay: ${repayAmount.toFixed(2)} USDC applied to debt via GIVER\n` +
-      `• Freed Collateral Swap: ${collateralNeeded} AAPLc swapped for USDC\n` +
-      `• Flash Repaid: ${repayAmount.toFixed(2)} + ${flashFee} USDC\n` +
-      `• Net Surplus Refunded to Borrower: ~$${surplusEst} USDC\n` +
-      `• Target health factor, swap output, and execution are UNVERIFIED. This estimate cannot confirm protection.`
+    await execWrite(
+      'Permissionless executeRepay',
+      {
+        address: getAddress(guardAddress) as Address,
+        abi: SHADOW_GUARD_ABI,
+        functionName: 'executeRepay',
+        args: [getAddress(clean)],
+      },
+      { permissionless: true }
     );
   }
 
-  async function handleRunGuardNow() {
-    const clean = targetAddress.trim();
-    if (!guardAddress || !isAddress(clean, { strict: false })) return;
-    await execWrite('Permissionless executeRepay', {
-      address: guardAddress as Address,
-      abi: SHADOW_GUARD_ABI,
-      functionName: 'executeRepay',
-      args: [getAddress(clean)],
-    });
-  }
-
   async function handleSkip48h() {
-    if (!guardAddress) return;
+    const err = ensureOwnerWriteSafety(true);
+    if (err || !guardAddress) {
+      setTxError(err || 'Guard contract not configured.');
+      return;
+    }
     const until = Math.floor(Date.now() / 1000) + 48 * 3600;
     await execWrite('Skip Next Window (48h)', {
-      address: guardAddress as Address,
+      address: getAddress(guardAddress) as Address,
       abi: SHADOW_GUARD_ABI,
       functionName: 'skipNextWindow',
       args: [until],
     });
   }
 
-  async function handleFullRevoke() {
-    if (!guardAddress) return;
-    const h1 = await execWrite('Revoke 1/3: disable()', {
-      address: guardAddress as Address,
+  async function handleRevokeDisableGuard() {
+    const err = ensureOwnerWriteSafety(true);
+    if (err || !guardAddress) {
+      setTxError(err || 'Guard contract not configured.');
+      return null;
+    }
+    return execWrite('Revoke 1/3: disable()', {
+      address: getAddress(guardAddress) as Address,
       abi: SHADOW_GUARD_ABI,
       functionName: 'disable',
       args: [],
     });
-    if (!h1) return;
-    const h2 = await execWrite('Revoke 2/3: USDC.approve(0)', {
-      address: ADDRESSES.USDC,
-      abi: ERC20_ABI,
-      functionName: 'approve',
-      args: [guardAddress as Address, 0n],
-    });
-    if (!h2) return;
-    await execWrite('Revoke 3/3: Revoke GIVER PositionManager', {
-      address: ADDRESSES.MAG7_SPOKE,
-      abi: SPOKE_ABI,
-      functionName: 'setUserPositionManager',
-      args: [ADDRESSES.GIVER_POSITION_MANAGER, false],
-    });
+  }
+
+  async function handleRevokeAllowanceZero() {
+    const err = ensureOwnerWriteSafety(false);
+    if (err || !guardAddress) {
+      setTxError(err || 'Guard contract address not configured.');
+      return null;
+    }
+    return execWrite(
+      `Revoke 2/3: USDC.approve(${getAddress(guardAddress)}, 0)`,
+      {
+        address: ADDRESSES.USDC,
+        abi: ERC20_ABI,
+        functionName: 'approve',
+        args: [getAddress(guardAddress) as Address, 0n],
+      },
+      { allowUnverifiedGuard: true }
+    );
+  }
+
+  async function handleRevokeGiverOnly() {
+    const err = ensureOwnerWriteSafety(false);
+    if (err) {
+      setTxError(err);
+      return null;
+    }
+    return execWrite(
+      'Revoke 3/3: Revoke GIVER PositionManager',
+      {
+        address: ADDRESSES.MAG7_SPOKE,
+        abi: SPOKE_ABI,
+        functionName: 'setUserPositionManager',
+        args: [ADDRESSES.GIVER_POSITION_MANAGER, false],
+      },
+      { allowUnverifiedGuard: true }
+    );
+  }
+
+  async function handleFullRevoke() {
+    setRevokeReport(null);
+    const err = ensureOwnerWriteSafety(false);
+    if (err) {
+      setTxError(err);
+      return;
+    }
+    const verifiedGuard = guardAddress && isGuardContractVerified ? (getAddress(guardAddress) as Address) : null;
+    let disabledOk = !verifiedGuard;
+    let zeroAllowOk = !guardAddress;
+
+    if (verifiedGuard && simData?.guardConfig?.enabled !== false) {
+      const h1 = await handleRevokeDisableGuard();
+      if (!h1) {
+        setRevokeReport('Partial revoke stopped at Step 1 (disable()). Check remaining USDC allowance & GIVER state below.');
+        return;
+      }
+      disabledOk = true;
+    }
+    if (guardAddress && Number(simData?.wallet.guardAllowance || '0') > 0) {
+      const h2 = await handleRevokeAllowanceZero();
+      if (!h2) {
+        setRevokeReport(
+          `${disabledOk ? 'Guard disabled, but ' : ''}USDC allowance reset failed/cancelled. Your USDC allowance remains active — click "Reset USDC Allowance to 0" to finish.`
+        );
+        return;
+      }
+      zeroAllowOk = true;
+    }
+    const h3 = await handleRevokeGiverOnly();
+    if (!h3) {
+      setRevokeReport(
+        `${zeroAllowOk ? 'USDC allowance is 0, but ' : ''}GIVER revocation failed/cancelled — GIVER PositionManager remains authorized on MAG7_SPOKE.`
+      );
+      return;
+    }
+    setRevokeReport('All three revocation checks executed. Verify state card shows Config Disabled, Allowance 0.00 USDC, and GIVER Revoked.');
   }
 
   async function copyDryRunMarkdown() {
@@ -488,20 +780,102 @@ export function GuardConsole({
   const walletUsdc = simData ? Number(simData.wallet.usdcBalance) : null;
   const allowanceUsdc = simData ? Number(simData.wallet.guardAllowance) : null;
   const maxTxNum = Number(maxPerTx) || 0;
+  const allowanceNum = Number(allowanceCapUsdc) || 0;
   const effectiveCoverage =
     walletUsdc != null && allowanceUsdc != null ? Math.min(walletUsdc, allowanceUsdc, maxTxNum) : null;
 
   const dataSuffixPreview = getBuilderDataSuffix();
+  const isWrongChain = isConnected && chainId !== BASE_CHAIN_ID;
+  const inspectedRaw = (simData?.address || targetAddress || '').trim();
+  const inspectedChecksum = isAddress(inspectedRaw, { strict: false }) ? getAddress(inspectedRaw) : null;
+  const connectedChecksum = connectedAddress ? getAddress(connectedAddress) : null;
+  const isAccountMismatch = Boolean(
+    isConnected && connectedChecksum && inspectedChecksum && connectedChecksum !== inspectedChecksum
+  );
+  const guardVerification = simData?.guardVerification ?? null;
+  const isGuardContractVerified = Boolean(
+    guardAddress && (guardVerification ? guardVerification.verified : false)
+  );
+  const baseCaps = (walletCapabilities as Record<number, { atomic?: { status?: string }; paymasterService?: { supported?: boolean } }> | undefined)?.[BASE_CHAIN_ID];
+  const supportsAtomicBatch = baseCaps?.atomic?.status === 'supported' || baseCaps?.atomic?.status === 'ready';
+  const configuredPaymasterUrl = (process.env.NEXT_PUBLIC_PAYMASTER_URL || '').trim();
+  const supportsPaymaster = Boolean(configuredPaymasterUrl && baseCaps?.paymasterService?.supported);
+  const isTxBusy = isWriting || isSendingCalls || isSwitchingChain;
 
   const actionDisabledReason = !isConnected
     ? 'Connect your Base wallet in the header to sign or revoke permissions.'
+    : isWrongChain
+    ? `Wrong network (Chain ID ${chainId ?? 'unknown'}). Switch wallet to Base Mainnet (8453).`
+    : isAccountMismatch
+    ? `Viewing another borrower (${inspectedChecksum}). Switch inspector to your wallet (${connectedChecksum}) before signing.`
     : !guardAddress
     ? 'Guard contract is not yet deployed on this environment (inspection & dry-run remain active).'
+    : guardVerification && !guardVerification.verified
+    ? `Guard contract check failed: ${guardVerification.reason}`
+    : !simData
+    ? 'Load your borrower position first so live guard contract verification is confirmed.'
     : null;
+
+  const canOwnerWrite = !actionDisabledReason && isGuardContractVerified && !isTxBusy;
+  const canRevokeWrite = Boolean(isConnected && !isWrongChain && !isAccountMismatch && !isTxBusy);
 
   const isGiverDone = Boolean(simData?.spoke.isGiverAuthorized);
   const isAllowanceDone = Boolean(simData && Number(simData.wallet.guardAllowance) >= 10);
   const isConfigDone = Boolean(simData?.guardConfig?.enabled);
+
+  const encodedBatchPreview = (() => {
+    const validGuard = guardAddress && isAddress(guardAddress, { strict: false }) ? getAddress(guardAddress) : '0x0000000000000000000000000000000000000000';
+    const amt = parseCheckedDecimals(allowanceCapUsdc || '0', 6) ?? 0n;
+    const v = validateStep3Inputs();
+    return {
+      version: '1.0',
+      chainId: '0x2105',
+      from: connectedChecksum || inspectedChecksum || '0xConnectWalletFirst',
+      detectedWalletMode: supportsAtomicBatch ? 'EIP-5792 Atomic Batch Supported' : 'Standard EOA (3 Sequential Signatures)',
+      calls: [
+        {
+          to: ADDRESSES.MAG7_SPOKE,
+          data: encodeFunctionData({
+            abi: SPOKE_ABI,
+            functionName: 'setUserPositionManager',
+            args: [ADDRESSES.GIVER_POSITION_MANAGER, true],
+          }),
+          desc: 'Call 1: MAG7_SPOKE.setUserPositionManager(GIVER, true)',
+        },
+        {
+          to: ADDRESSES.USDC,
+          data: encodeFunctionData({
+            abi: ERC20_ABI,
+            functionName: 'approve',
+            args: [validGuard as Address, amt],
+          }),
+          desc: `Call 2: USDC.approve(${validGuard}, ${allowanceCapUsdc || '0'} USDC)`,
+        },
+        {
+          to: validGuard,
+          data: v.error
+            ? 'invalid-config-parameters'
+            : encodeFunctionData({
+                abi: SHADOW_GUARD_ABI,
+                functionName: 'setConfig',
+                args: [
+                  enabled,
+                  Number(cooldownSec) || 600,
+                  Number(windowStartSec) || 0,
+                  Number(windowEndSec) || 0,
+                  Number(holidayStart) || 0,
+                  Number(holidayEnd) || 0,
+                  v.maxTxVal,
+                  v.targetVal,
+                  v.emergVal,
+                ],
+              }),
+          desc: `Call 3: ShadowGuard.setConfig(targetHf=${targetHf}, emergHf=${emergencyHf}, maxPerTx=${maxPerTx})`,
+        },
+      ],
+      paymaster: supportsPaymaster ? { url: 'Configured via NEXT_PUBLIC_PAYMASTER_URL' } : 'None configured (Standard Base ETH gas)',
+    };
+  })();
 
   return (
     <div className="flex flex-col gap-6 pb-12">
@@ -544,11 +918,75 @@ export function GuardConsole({
         >
           <AlertTriangle size={16} className="mt-0.5 shrink-0 text-[#9E6A00]" aria-hidden="true" />
           <div className="leading-relaxed">
-            <strong className="font-bold text-[#15120F]">Guard not configured.</strong>{' '}
+            <strong className="font-bold text-[#15120F]">Guard not deployed / configured on Base Mainnet.</strong>{' '}
             <span className="text-[#15120F]/90">
-              Position inspection is available. Automated protection is not active; deployment and independent review remain unverified. Configuration requires a connected wallet and an available guard contract.
+              Position inspection and dry-run evaluation remain active. All setup and approval transactions (including GIVER authorization and USDC approve) are locked until a verified ShadowGuard contract is configured and independently reviewed.
             </span>
           </div>
+        </div>
+      ) : guardVerification && !guardVerification.verified ? (
+        <div
+          role="alert"
+          className="flex items-start gap-3 rounded-xl border-2 border-[#15120F] bg-[#E0353A]/15 p-4 text-xs text-[#15120F] shadow-[2px_2px_0_#15120F]"
+        >
+          <ShieldAlert size={16} className="mt-0.5 shrink-0 text-[#E0353A]" aria-hidden="true" />
+          <div className="leading-relaxed">
+            <strong className="font-bold text-[#E0353A]">Guard Contract Verification Failed — Approvals Locked.</strong>{' '}
+            <span>{guardVerification.reason}</span>
+          </div>
+        </div>
+      ) : null}
+
+      {isWrongChain ? (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[#15120F] bg-[#E0353A]/15 p-4 text-xs text-[#15120F] shadow-[2px_2px_0_#15120F]"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle size={16} className="mt-0.5 shrink-0 text-[#E0353A]" aria-hidden="true" />
+            <div>
+              <strong className="font-bold text-[#E0353A]">Wrong Network (Chain ID {chainId ?? 'unknown'}).</strong>{' '}
+              <span>All approval, setup, and revocation transactions are blocked until switched to Base Mainnet (Chain ID 8453).</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={isSwitchingChain}
+            onClick={() => switchChain({ chainId: BASE_CHAIN_ID })}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-[#15120F] bg-[#FFC83D] px-3.5 py-1.5 text-xs font-bold text-[#15120F] shadow-[2px_2px_0_#15120F] hover:bg-[#FFC83D]/90"
+          >
+            {isSwitchingChain ? 'Switching…' : 'Switch to Base (8453)'}
+          </button>
+        </div>
+      ) : null}
+
+      {isAccountMismatch ? (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[#15120F] bg-[#FFC83D]/25 p-4 text-xs text-[#15120F] shadow-[2px_2px_0_#15120F]"
+        >
+          <div className="flex items-start gap-2.5">
+            <Lock size={16} className="mt-0.5 shrink-0 text-[#9E6A00]" aria-hidden="true" />
+            <div>
+              <strong className="font-bold text-[#15120F]">Read-Only Inspection of Another Borrower.</strong>{' '}
+              <span>
+                You are inspecting <code className="font-mono font-bold">{inspectedChecksum}</code> while connected as{' '}
+                <code className="font-mono font-bold">{connectedChecksum}</code>. Owner permissions (Approve, Configure, Skip, Revoke) are locked so you cannot sign permissions for your own wallet while viewing someone else&apos;s loan.
+              </span>
+            </div>
+          </div>
+          {connectedChecksum ? (
+            <button
+              type="button"
+              onClick={() => {
+                setTargetAddress(connectedChecksum);
+                void loadSimulation(connectedChecksum);
+              }}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-[#15120F] bg-[#FFFAF0] px-3.5 py-1.5 text-xs font-bold text-[#15120F] shadow-[2px_2px_0_#15120F] hover:bg-[#F5EEDB]"
+            >
+              Load My Connected Wallet
+            </button>
+          ) : null}
         </div>
       ) : null}
 
@@ -838,19 +1276,27 @@ export function GuardConsole({
           )}
         </div>
 
-        {/* 1-Click Atomic Onboarding Banner */}
+        {/* EIP-5792 vs Honest Sequential EOA Banner */}
         <div className="mb-6 rounded-xl border-2 border-[#15120F] bg-[#FBF3E1] p-5 shadow-[2px_2px_0_#15120F]">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-md border border-[#15120F] bg-[#FFFAF0] px-2.5 py-0.5 text-[11px] font-bold text-[#0000FF]">
                 <Zap className="h-3.5 w-3.5 text-[#9E6A00]" />
-                <span>ERC-5792 / Smart Wallet Acceleration</span>
+                <span>
+                  {supportsAtomicBatch
+                    ? 'EIP-5792 Atomic Batch Capable Wallet Detected'
+                    : 'Standard EOA Mode · 3 Separate Wallet Signatures'}
+                </span>
               </span>
               <h3 className="mt-2 text-sm font-bold text-[#15120F]">
-                1-Click Atomic Onboarding (All 3 Steps in 1 Signature)
+                {supportsAtomicBatch
+                  ? 'Atomic Smart-Wallet Onboarding (1 EIP-5792 Batch)'
+                  : 'Guided 3-Step EOA Onboarding (Sequential Transactions)'}
               </h3>
               <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-[#6D6558]">
-                For Coinbase Smart Wallet, Safe, or ERC-4337 accounts. Bundles GIVER authorization, USDC allowance, and onchain configuration into a single atomic user signature with ERC-8021 attribution.
+                {supportsAtomicBatch
+                  ? 'Your connected wallet reported EIP-5792 atomic capability on Base 8453. Calls are submitted via wallet_sendCalls with verified contract targets and ERC-8021 attribution.'
+                  : 'Your connected wallet uses standard EOA signing (no EIP-5792 atomic batch capability reported). Each permission (GIVER manager, finite USDC allowance, GuardConfig) requires an explicit separate confirmation.'}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -860,67 +1306,140 @@ export function GuardConsole({
                 className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#15120F] bg-[#FFFAF0] px-3 py-2 text-xs font-bold text-[#15120F] shadow-[2px_2px_0_#15120F] hover:bg-[#F5EEDB] active:translate-x-[1px] active:translate-y-[1px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF]"
               >
                 {showBatchInspector ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                <span>{showBatchInspector ? 'Hide Batch Payload' : 'Inspect ERC-5792 Payload'}</span>
+                <span>{showBatchInspector ? 'Hide Encoded Payload' : 'Inspect Encoded Calldata'}</span>
               </button>
               <button
                 type="button"
-                disabled={!isConnected || !guardAddress || isWriting}
-                title={actionDisabledReason || 'Bundle all 3 steps in one wallet signature'}
+                disabled={!canOwnerWrite || !safetyConfirmed}
+                title={
+                  actionDisabledReason ||
+                  (!safetyConfirmed ? 'Check the Approval Safety Receipt confirmation box below first' : 'Execute onboarding')
+                }
                 onClick={() => void handleAtomicSmartWalletOnboarding()}
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-[#15120F] bg-[#0000FF] px-4 py-2 text-xs font-bold text-white shadow-[2px_2px_0_#15120F] hover:shadow-[4px_4px_0_#15120F] hover:bg-[#0000DD] active:translate-x-[1px] active:translate-y-[1px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] disabled:opacity-45 disabled:pointer-events-none"
               >
                 <Zap className="h-3.5 w-3.5 text-[#FFC83D]" aria-hidden="true" />
-                <span>1-Click Atomic Onboarding</span>
+                <span>{supportsAtomicBatch ? 'Execute EIP-5792 Batch' : 'Start 3-Step EOA Onboarding'}</span>
               </button>
             </div>
           </div>
 
-          {/* Collapsible ERC-5792 Batch Payload Inspector */}
+          {/* Collapsible Real Encoded Calldata Inspector */}
           {showBatchInspector && (
             <div className="mt-4 rounded-xl border-2 border-[#15120F] bg-[#0A0D14] p-4 font-mono text-[11px] text-[#E2E8F0] shadow-[2px_2px_0_#15120F]">
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-1.5 border-b border-neutral-800 pb-2">
-                <span className="font-bold text-emerald-400">EIP-5792: wallet_sendCalls (Base Mainnet 8453)</span>
-                <span className="rounded-md border border-emerald-500/30 bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
-                  Paymaster Sponsored (0 ETH User Gas)
+                <span className="font-bold text-emerald-400">
+                  {supportsAtomicBatch ? 'EIP-5792: wallet_sendCalls (Base 8453)' : 'ABI-Encoded Calldata Preview (Base 8453)'}
+                </span>
+                <span
+                  className={`rounded-md border px-2.5 py-0.5 text-[10px] font-semibold ${
+                    supportsPaymaster
+                      ? 'border-emerald-500/30 bg-emerald-500/20 text-emerald-300'
+                      : 'border-amber-500/30 bg-amber-500/20 text-amber-300'
+                  }`}
+                >
+                  {supportsPaymaster ? 'Paymaster Service Configured' : 'Standard Base ETH Gas (No Paymaster)'}
                 </span>
               </div>
               <pre className="m-0 overflow-x-auto leading-relaxed text-blue-300">
-                {JSON.stringify(
-                  {
-                    version: '1.0',
-                    chainId: '0x2105',
-                    from: targetAddress || '0xYourWalletAddress',
-                    calls: [
-                      {
-                        to: ADDRESSES.MAG7_SPOKE,
-                        data: '0x setUserPositionManager(GIVER, true)',
-                        desc: 'Call 1: Authorize GIVER Position Manager (0x9E81...5F08)',
-                      },
-                      {
-                        to: ADDRESSES.USDC,
-                        data: `0x approve(ShadowGuard, ${allowanceCapUsdc || '1000'} USDC)`,
-                        desc: 'Call 2: Pre-authorize bounded USDC repayment cap',
-                      },
-                      {
-                        to: guardAddress || '0xShadowGuard',
-                        data: `0x setConfig(enabled=true, targetHf=${targetHf}, emergHf=${emergencyHf}, maxTx=${maxPerTx})`,
-                        desc: 'Call 3: Configure emergency trigger & weekly window onchain',
-                      },
-                    ],
-                    capabilities: {
-                      '0x2105': {
-                        paymasterService: {
-                          url: 'https://api.developer.coinbase.com/rpc/v1/base/...',
-                        },
-                      },
-                    },
-                  },
-                  null,
-                  2
-                )}
+                {JSON.stringify(encodedBatchPreview, null, 2)}
               </pre>
             </div>
           )}
+        </div>
+
+        {/* ── User Approval Safety Receipt (Contract Verification & Scope Boundaries) ── */}
+        <div
+          role="region"
+          aria-label="User Approval Safety Receipt"
+          className="mb-6 rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] p-5 shadow-[2px_2px_0_#15120F]"
+        >
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#E6DAC4] pb-3">
+            <div className="flex items-center gap-2">
+              <ShieldCheck size={16} className={isGuardContractVerified ? 'text-[#0E9A52]' : 'text-[#9E6A00]'} />
+              <h3 className="text-sm font-bold text-[#15120F]">
+                Pre-Signing Approval Safety Receipt &amp; Exact Spender Scope
+              </h3>
+            </div>
+            <span
+              className={`rounded-md border border-[#15120F] px-2.5 py-0.5 font-mono text-[10px] font-bold ${
+                isGuardContractVerified ? 'bg-[#0E9A52] text-white' : 'bg-[#FFC83D] text-[#15120F]'
+              }`}
+            >
+              {isGuardContractVerified ? 'BYTECODE & IMMUTABLES VERIFIED' : 'UNDEPLOYED / UNVERIFIED'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 text-xs md:grid-cols-2">
+            <div className="space-y-1.5 rounded-lg border border-[#15120F]/25 bg-[#FBF3E1] p-3.5 font-mono text-[11px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-sans font-bold text-[#6D6558]">Chain Target:</span>
+                <span className="font-bold text-[#15120F]">Base Mainnet (Chain ID 8453)</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-sans font-bold text-[#6D6558]">USDC Spender (Guard):</span>
+                {guardAddress ? (
+                  <a
+                    href={`https://basescan.org/address/${guardAddress}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-bold text-[#0000FF] hover:underline"
+                  >
+                    <span>{guardAddress.slice(0, 8)}…{guardAddress.slice(-6)}</span>
+                    <ExternalLink size={11} />
+                  </a>
+                ) : (
+                  <span className="font-bold text-[#E0353A]">Not Deployed (null)</span>
+                )}
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-sans font-bold text-[#6D6558]">GIVER Manager (Step 1):</span>
+                <a
+                  href={`https://basescan.org/address/${ADDRESSES.GIVER_POSITION_MANAGER}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-bold text-[#0000FF] hover:underline"
+                >
+                  <span>0x9E81…5F08</span>
+                  <ExternalLink size={11} />
+                </a>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-sans font-bold text-[#6D6558]">Approved Token (Step 2):</span>
+                <span className="font-bold text-[#15120F]">USDC (0x8335…2913) ONLY</span>
+              </div>
+            </div>
+
+            <div className="space-y-1.5 rounded-lg border border-[#15120F]/25 bg-[#FBF3E1] p-3.5 text-xs">
+              <p className="m-0 font-bold text-[#15120F]">
+                Max Single Call: <span className="font-mono text-[#0000FF]">${maxTxNum.toFixed(2)} USDC</span> · Cumulative Cap:{' '}
+                <span className="font-mono text-[#0000FF]">${allowanceNum.toFixed(2)} USDC</span>
+              </p>
+              <p className="m-0 text-[11px] leading-relaxed text-[#6D6558]">
+                {allowanceNum > maxTxNum
+                  ? `Notice: Allowance ($${allowanceNum.toFixed(2)}) exceeds per-tx cap ($${maxTxNum.toFixed(2)}). Multiple eligible repayments after the ${cooldownSec}s cooldown can cumulatively draw up to $${allowanceNum.toFixed(2)}.`
+                  : 'Per-execution cap bounds each single repayment; allowance sets the cumulative ceiling until revoked.'}
+              </p>
+              <p className="m-0 text-[11px] leading-relaxed text-[#6D6558]">
+                <strong className="text-[#15120F]">Never requested:</strong> Stock token transfers, collateral withdrawals, borrowing authority, or unlimited uint256 USDC approval.{' '}
+                {Number(emergencyHf) > 0
+                  ? `Emergency HF (< ${emergencyHf}) calculates repayment toward Target HF (${targetHf}) and bypasses Skip Next Window.`
+                  : 'Emergency trigger is disabled (0).'}
+              </p>
+            </div>
+          </div>
+
+          <label className="mt-3.5 flex cursor-pointer items-start gap-2.5 rounded-lg border border-[#15120F] bg-[#FBF3E1] p-3 text-xs font-semibold text-[#15120F]">
+            <input
+              type="checkbox"
+              checked={safetyConfirmed}
+              onChange={(e) => setSafetyConfirmed(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#0000FF]"
+            />
+            <span>
+              I verified Base Mainnet (Chain ID 8453), my connected address, the verified contract targets above, that cumulative USDC allowance differs from maxPerTx, and that disconnecting this site does not revoke onchain approvals.
+            </span>
+          </label>
         </div>
 
         {/* ── 1-Click Risk Defense Presets ── */}
@@ -1240,7 +1759,7 @@ export function GuardConsole({
                 </span>
               </div>
               <p className="mt-1 text-[10px] leading-snug text-[#6D6558]">
-                Auto-repaid in Block 1 by GIVER if HF falls to trigger ({optTriggerHf.toFixed(2)} HF).
+                Target repay via GIVER if HF drops to trigger ({optTriggerHf.toFixed(2)} HF), subject to caps &amp; inclusion.
               </p>
             </div>
 
@@ -1317,8 +1836,11 @@ export function GuardConsole({
               </p>
               <button
                 type="button"
-                disabled={!isConnected || isWriting}
-                title={!isConnected ? 'Connect wallet to authorize GIVER' : undefined}
+                disabled={!canOwnerWrite || !safetyConfirmed}
+                title={
+                  actionDisabledReason ||
+                  (!safetyConfirmed ? 'Check the Approval Safety Receipt confirmation box above first' : undefined)
+                }
                 onClick={() => void handleStep1AuthorizeGiver()}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-2 border-[#15120F] bg-[#0000FF] py-2.5 text-xs font-bold text-white shadow-[2px_2px_0_#15120F] hover:shadow-[4px_4px_0_#15120F] hover:bg-[#0000DD] active:translate-x-[1px] active:translate-y-[1px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] disabled:opacity-45 disabled:pointer-events-none"
               >
@@ -1358,10 +1880,10 @@ export function GuardConsole({
                 </span>
               </div>
               <label htmlFor="usdc-allowance-input" className="mb-1 block text-xs font-bold text-[#15120F]">
-                Max USDC Allowance Granted to ShadowGuard
+                Max Cumulative USDC Allowance Granted to ShadowGuard
               </label>
               <span id="allowance-hint" className="mb-2.5 block text-[11px] text-[#6D6558]">
-                Never approves unlimited max uint256. Minimum single repay is 10 USDC.
+                Never approves unlimited max uint256. Minimum single repay is 10 USDC. Allowance is cumulative across calls until reset to 0.
               </span>
               <input
                 id="usdc-allowance-input"
@@ -1376,8 +1898,11 @@ export function GuardConsole({
               />
               <button
                 type="submit"
-                disabled={!isConnected || !guardAddress || isWriting}
-                title={actionDisabledReason || undefined}
+                disabled={!canOwnerWrite || !safetyConfirmed}
+                title={
+                  actionDisabledReason ||
+                  (!safetyConfirmed ? 'Check the Approval Safety Receipt confirmation box above first' : undefined)
+                }
                 className="inline-flex w-full items-center justify-center rounded-lg border-2 border-[#15120F] bg-[#0000FF] py-2.5 text-xs font-bold text-white shadow-[2px_2px_0_#15120F] hover:shadow-[4px_4px_0_#15120F] hover:bg-[#0000DD] active:translate-x-[1px] active:translate-y-[1px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] disabled:opacity-45 disabled:pointer-events-none"
               >
                 2. Approve {allowanceCapUsdc || '0'} USDC
@@ -1420,9 +1945,10 @@ export function GuardConsole({
                   <button
                     type="button"
                     onClick={applyThanksgivingPreset}
+                    title="Thanksgiving 2026 window (Nov 25–30) has elapsed; click Weekend Preset to clear holiday timestamps to 0"
                     className="rounded-md border border-[#15120F] bg-[#FFC83D]/30 px-2.5 py-1 text-[11px] font-bold text-[#15120F] shadow-[1px_1px_0_#15120F] hover:bg-[#FFC83D]/50 active:translate-x-[1px] active:translate-y-[1px] transition-all duration-150"
                   >
-                    Thanksgiving 2026 Preset
+                    Thanksgiving 2026 (Archive Ref)
                   </button>
                 </div>
               </div>
@@ -1431,12 +1957,12 @@ export function GuardConsole({
                 {[
                   { id: 'target-hf', label: 'Target HF at Market Close', hint: 'Allowed range: 1.05 to 10.00', value: targetHf, setter: setTargetHf, step: '0.01', min: '1.05', max: '10', hintId: 'target-hf-hint' },
                   { id: 'emergency-hf', label: 'Emergency Active-Hour Trigger HF', hint: '0 = disabled; >= 1.02 and < Target HF', value: emergencyHf, setter: setEmergencyHf, step: '0.01', min: '0', max: '9.99', hintId: 'emerg-hf-hint' },
-                  { id: 'max-per-tx', label: 'Max USDC Per Repay Tx', hint: 'Minimum 10 USDC', value: maxPerTx, setter: setMaxPerTx, step: '1', min: '10', hintId: 'max-tx-hint' },
-                  { id: 'cooldown-sec', label: 'Keeper Cooldown (Seconds)', hint: 'Minimum 300s', value: cooldownSec, setter: setCooldownSec, step: '1', min: '300', hintId: 'cooldown-hint' },
+                  { id: 'max-per-tx', label: 'Max USDC Per Repay Tx', hint: 'Minimum 10 USDC (borrower self-calls bypass cooldown)', value: maxPerTx, setter: setMaxPerTx, step: '1', min: '10', hintId: 'max-tx-hint' },
+                  { id: 'cooldown-sec', label: 'Keeper Cooldown (Seconds)', hint: 'Minimum 300s (applies when caller != borrower)', value: cooldownSec, setter: setCooldownSec, step: '1', min: '300', hintId: 'cooldown-hint' },
                   { id: 'win-start', label: 'Weekly Start (UTC Sec-of-Week)', hint: '410400 = Friday 18:00 UTC', value: windowStartSec, setter: setWindowStartSec, step: '1', min: '0', max: '604799', hintId: 'win-start-hint' },
                   { id: 'win-end', label: 'Weekly End (UTC Sec-of-Week)', hint: '5400 = Monday 01:30 UTC', value: windowEndSec, setter: setWindowEndSec, step: '1', min: '0', max: '604799', hintId: 'win-end-hint' },
-                  { id: 'hol-start', label: 'One-Shot Holiday Start (Unix)', hint: 'Thanksgiving 2026 = 1795638600', value: holidayStart, setter: setHolidayStart, step: '1', min: '0', hintId: 'hol-start-hint' },
-                  { id: 'hol-end', label: 'One-Shot Holiday End (Unix)', hint: 'Thanksgiving 2026 = 1796002200', value: holidayEnd, setter: setHolidayEnd, step: '1', min: '0', hintId: 'hol-end-hint' },
+                  { id: 'hol-start', label: 'One-Shot Holiday Start (Unix)', hint: '0 = disabled (must be future date if set)', value: holidayStart, setter: setHolidayStart, step: '1', min: '0', hintId: 'hol-start-hint' },
+                  { id: 'hol-end', label: 'One-Shot Holiday End (Unix)', hint: '0 = disabled (must be > holidayStart and future)', value: holidayEnd, setter: setHolidayEnd, step: '1', min: '0', hintId: 'hol-end-hint' },
                 ].map(({ id, label, hint, value, setter, step, min, max, hintId }) => (
                   <div key={id}>
                     <label htmlFor={id} className="block text-[11px] font-bold text-[#15120F]">{label}</label>
@@ -1474,8 +2000,11 @@ export function GuardConsole({
 
               <button
                 type="submit"
-                disabled={!isConnected || !guardAddress || isWriting}
-                title={actionDisabledReason || undefined}
+                disabled={!canOwnerWrite || !safetyConfirmed}
+                title={
+                  actionDisabledReason ||
+                  (!safetyConfirmed ? 'Check the Approval Safety Receipt confirmation box above first' : undefined)
+                }
                 className="inline-flex w-full items-center justify-center rounded-lg border-2 border-[#15120F] bg-[#0E9A52] py-2.5 text-xs font-bold text-white shadow-[2px_2px_0_#15120F] hover:shadow-[4px_4px_0_#15120F] hover:opacity-95 active:translate-x-[1px] active:translate-y-[1px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] disabled:opacity-45 disabled:pointer-events-none"
               >
                 3. Save Guard Configuration Onchain
@@ -1485,15 +2014,15 @@ export function GuardConsole({
         </div>
       </section>
 
-      {/* ── E. Manual Execution, Skip Window & 1-Click Revoke ─────────────── */}
+      {/* ── E. Manual Execution, Skip Window & Independent Revocation ────── */}
       <section aria-labelledby="actions-heading" className="rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] p-6 shadow-[2px_2px_0_#15120F]">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#E6DAC4] pb-3">
           <h2 id="actions-heading" className="text-base font-bold text-[#15120F]">
-            Manual Execution, Skip Window &amp; 1-Click Full Revoke
+            Manual Execution, Skip Window &amp; Independent Revocation
           </h2>
           {actionDisabledReason ? (
             <span className="rounded-md border border-[#15120F]/40 bg-[#FBF3E1] px-2.5 py-0.5 text-[11px] font-semibold text-[#6D6558]">
-              Unavailable: {!isConnected ? 'Wallet not connected' : 'Guard contract not deployed'}
+              {actionDisabledReason}
             </span>
           ) : !simData?.preview?.executable ? (
             <span className="rounded-md border border-[#15120F]/40 bg-[#FBF3E1] px-2.5 py-0.5 text-[11px] font-semibold text-[#6D6558]">
@@ -1504,10 +2033,17 @@ export function GuardConsole({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <button
             type="button"
-            disabled={!isConnected || !guardAddress || !simData?.preview?.executable || isWriting}
+            disabled={!isConnected || isWrongChain || !isGuardContractVerified || !simData?.preview?.executable || isTxBusy}
             title={
-              actionDisabledReason ||
-              (!simData?.preview?.executable ? 'Position is not currently eligible for executeRepay()' : undefined)
+              !isConnected
+                ? 'Connect Base wallet'
+                : isWrongChain
+                ? 'Switch to Base Mainnet (8453)'
+                : !isGuardContractVerified
+                ? 'Verified guard contract required'
+                : !simData?.preview?.executable
+                ? 'Position is not currently eligible for executeRepay()'
+                : 'Permissionless executeRepay(borrower)'
             }
             onClick={() => void handleRunGuardNow()}
             className="inline-flex items-center justify-center gap-2 rounded-lg border-2 border-[#15120F] bg-[#0000FF] px-4 py-2.5 text-xs font-bold text-white shadow-[2px_2px_0_#15120F] hover:shadow-[4px_4px_0_#15120F] hover:bg-[#0000DD] active:translate-x-[1px] active:translate-y-[1px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] disabled:opacity-45 disabled:pointer-events-none"
@@ -1518,8 +2054,8 @@ export function GuardConsole({
 
           <button
             type="button"
-            disabled={!isConnected || !guardAddress || isWriting}
-            title={actionDisabledReason || 'Pause automated repays for the next 48 hours'}
+            disabled={!canOwnerWrite}
+            title={actionDisabledReason || 'Pause scheduled weekend/holiday repays for 48h (emergency trigger stays active if enabled)'}
             onClick={() => void handleSkip48h()}
             className="inline-flex items-center justify-center rounded-lg border-2 border-[#15120F] bg-[#FFFAF0] px-4 py-2.5 text-xs font-bold text-[#15120F] shadow-[2px_2px_0_#15120F] hover:shadow-[4px_4px_0_#15120F] hover:bg-[#FBF3E1] active:translate-x-[1px] active:translate-y-[1px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] disabled:opacity-45 disabled:pointer-events-none"
           >
@@ -1528,126 +2064,127 @@ export function GuardConsole({
 
           <button
             type="button"
-            disabled={!isConnected || !guardAddress || isWriting}
-            title={actionDisabledReason || 'Disable guard, zero USDC allowance, and revoke GIVER'}
+            disabled={!canRevokeWrite}
+            title={
+              !canRevokeWrite
+                ? 'Connect matched Base 8453 wallet to revoke permissions'
+                : 'Disable guard, zero USDC allowance, and revoke GIVER sequentially with state verification'
+            }
             onClick={() => void handleFullRevoke()}
             className="inline-flex items-center justify-center gap-2 rounded-lg border-2 border-[#15120F] bg-[#E0353A]/10 px-4 py-2.5 text-xs font-bold text-[#E0353A] shadow-[2px_2px_0_#15120F] hover:bg-[#E0353A] hover:text-white active:translate-x-[1px] active:translate-y-[1px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] disabled:opacity-45 disabled:pointer-events-none"
           >
             <ShieldOff className="h-4 w-4" aria-hidden="true" />
-            <span>Revoke permissions (3 transactions)</span>
+            <span>Full Revoke (Verify 3 Steps)</span>
           </button>
         </div>
-      </section>
 
-      {/* Flash-Collateral Auto-Unwind */}
-      <section aria-labelledby="flash-heading" className="rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] p-6 shadow-[2px_2px_0_#15120F]">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h2 id="flash-heading" className="flex items-center gap-2 text-base font-bold text-[#15120F]">
-              <Layers className="h-4 w-4 text-[#0E9A52]" aria-hidden="true" />
-              <span>Flash-unwind concept · illustrative estimate</span>
-            </h2>
-            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#6D6558]">
-              This prototype illustrates repaying debt by selling collateral through a flash-loan flow. It uses fixed price and fee assumptions, not a live swap quote or transaction simulation. Execution and resulting health factor are UNVERIFIED.
-            </p>
-          </div>
+        {/* Independent single-step revocations so partial failures are transparent & recoverable */}
+        <div className="mt-4 grid grid-cols-1 gap-2.5 border-t border-[#E6DAC4] pt-4 sm:grid-cols-3 text-xs">
           <button
             type="button"
-            onClick={handleSimulateFlashRepay}
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg border-2 border-[#15120F] bg-[#0E9A52] px-4 py-2.5 text-xs font-bold text-white shadow-[2px_2px_0_#15120F] hover:shadow-[4px_4px_0_#15120F] hover:opacity-95 active:translate-x-[1px] active:translate-y-[1px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF]"
+            disabled={!canOwnerWrite}
+            onClick={() => void handleRevokeDisableGuard()}
+            className="flex items-center justify-between rounded-lg border border-[#15120F] bg-[#FBF3E1] px-3 py-2 font-bold text-[#15120F] hover:bg-[#F5EEDB] disabled:opacity-45 disabled:pointer-events-none"
           >
-            <Layers className="h-4 w-4" aria-hidden="true" />
-            <span>Preview illustrative estimate</span>
+            <span>1. Disable Guard Config</span>
+            <span className={`font-mono text-[10px] ${isConfigDone ? 'text-[#E0353A]' : 'text-[#0E9A52]'}`}>
+              {isConfigDone ? 'ACTIVE' : 'DISABLED'}
+            </span>
+          </button>
+          <button
+            type="button"
+            disabled={!canRevokeWrite || !guardAddress}
+            onClick={() => void handleRevokeAllowanceZero()}
+            className="flex items-center justify-between rounded-lg border border-[#15120F] bg-[#FBF3E1] px-3 py-2 font-bold text-[#15120F] hover:bg-[#F5EEDB] disabled:opacity-45 disabled:pointer-events-none"
+          >
+            <span>2. Zero USDC Allowance</span>
+            <span className={`font-mono text-[10px] ${(allowanceUsdc ?? 0) > 0 ? 'text-[#E0353A]' : 'text-[#0E9A52]'}`}>
+              {allowanceUsdc != null ? `$${allowanceUsdc.toFixed(2)}` : '—'}
+            </span>
+          </button>
+          <button
+            type="button"
+            disabled={!canRevokeWrite}
+            onClick={() => void handleRevokeGiverOnly()}
+            className="flex items-center justify-between rounded-lg border border-[#15120F] bg-[#FBF3E1] px-3 py-2 font-bold text-[#15120F] hover:bg-[#F5EEDB] disabled:opacity-45 disabled:pointer-events-none"
+          >
+            <span>3. Revoke GIVER Manager</span>
+            <span className={`font-mono text-[10px] ${isGiverDone ? 'text-[#E0353A]' : 'text-[#0E9A52]'}`}>
+              {isGiverDone ? 'AUTHORIZED' : 'REVOKED'}
+            </span>
           </button>
         </div>
 
-        {flashSimResult ? (
-          <pre className="mt-4 overflow-x-auto rounded-xl border-2 border-[#15120F] bg-[#FBF3E1] p-4 font-mono text-xs leading-relaxed text-[#15120F] whitespace-pre-wrap shadow-[2px_2px_0_#15120F]">
-            {flashSimResult}
-          </pre>
+        {revokeReport ? (
+          <div role="status" className="mt-3 rounded-lg border-2 border-[#15120F] bg-[#FBF3E1] p-3 text-xs font-bold text-[#15120F]">
+            {revokeReport}
+          </div>
         ) : null}
       </section>
 
-      {/* Real-Time Alert Bot & Chainlink Automation */}
+      {/* Quarantined Experimental Sidecars (Excluded from Production Scope) */}
+      <section aria-labelledby="flash-heading" className="rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] p-6 shadow-[2px_2px_0_#15120F]">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="mb-1.5 flex flex-wrap items-center gap-2">
+              <span className="rounded border border-[#15120F] bg-[#FFC83D] px-2 py-0.5 font-mono text-[10px] font-bold text-[#15120F]">
+                QUARANTINED · NOT DEPLOYED
+              </span>
+              <span className="font-mono text-[11px] text-[#6D6558]">
+                Excluded from DeployShadowGuard.s.sol &amp; User Funds
+              </span>
+            </div>
+            <h2 id="flash-heading" className="text-base font-bold text-[#15120F]">
+              Experimental Adapters Excluded from Production Path
+            </h2>
+            <p className="mt-1 max-w-3xl text-xs leading-relaxed text-[#6D6558]">
+              Secondary prototype contracts in <code className="font-mono font-bold text-[#15120F]">foundry/src/</code> (
+              <code className="font-mono">ShadowGuardFlashRepay.sol</code>,{' '}
+              <code className="font-mono">ShadowGuardAutomationAdapter.sol</code>, and{' '}
+              <code className="font-mono">MorphoBlueGuardAdapter.sol</code>) are quarantined due to open audit blockers (incompatible DEX router/collateral flow, unauthenticated unregister, and stubbed health reads) and are intentionally disabled from wallet execution.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Read-Only Alert Threshold Preview & Automation Status */}
       <section aria-labelledby="alerts-heading" className="rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] p-6 shadow-[2px_2px_0_#15120F]">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Alert Bot */}
+          {/* Read-only Threshold Preview (No contact/webhook secrets stored) */}
           <div className="flex flex-col gap-3 lg:col-span-6">
             <h2 id="alerts-heading" className="flex items-center gap-2 text-base font-bold text-[#15120F]">
               <Bell className="h-4 w-4 text-[#9E6A00]" aria-hidden="true" />
-              <span>Alert preferences · prototype</span>
+              <span>Alert Threshold Preview · Read-Only</span>
             </h2>
             <p className="m-0 text-xs leading-relaxed text-[#6D6558]">
-              Preview notification preferences. They are stored temporarily in server memory; message delivery is not connected. Do not rely on this prototype for risk alerts or enter a private webhook credential.
+              Test what alert status your inspected position would evaluate at a chosen Health Factor threshold. Outbound Telegram/Discord delivery and credential storage are intentionally disabled for privacy safety.
             </p>
 
-            <form onSubmit={(e) => void handleSaveAlert(e)} className="flex flex-col gap-3">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="alert-channel-select" className="mb-1 block text-xs font-bold text-[#15120F]">
-                    Alert Channel
-                  </label>
-                  <select
-                    id="alert-channel-select"
-                    value={alertChannel}
-                    onChange={(e) => setAlertChannel(e.target.value as 'telegram' | 'discord' | 'push_protocol')}
-                    className="w-full rounded-lg border-2 border-[#15120F] bg-[#FFFAF0] px-3 py-2 text-xs font-bold text-[#15120F] shadow-[2px_2px_0_#15120F] transition-all focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
-                  >
-                    <option value="telegram">Telegram Bot</option>
-                    <option value="discord">Discord Webhook</option>
-                    <option value="push_protocol">Push Protocol Channel</option>
-                  </select>
-                </div>
-                <div>
+            <form onSubmit={(e) => void handlePreviewAlert(e)} className="flex flex-col gap-3">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                <div className="flex-1">
                   <label htmlFor="alert-thresh-input" className="mb-1 block text-xs font-bold text-[#15120F]">
-                    Warning Threshold HF
+                    Preview Warning Threshold HF
                   </label>
                   <input
                     id="alert-thresh-input"
                     type="number"
                     step="0.01"
-                    min="1.05"
-                    max="2.00"
+                    min="1.02"
+                    max="3.00"
                     value={alertThresholdHf}
                     onChange={(e) => setAlertThresholdHf(e.target.value)}
                     className="w-full rounded-lg border-2 border-[#15120F] bg-[#FFFAF0] px-3 py-2 font-mono text-xs font-bold text-[#15120F] shadow-[2px_2px_0_#15120F] transition-all focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
                   />
                 </div>
-              </div>
-
-              <div>
-                <label htmlFor="alert-contact-input" className="mb-1 block text-xs font-bold text-[#15120F]">
-                  {alertChannel === 'telegram'
-                    ? 'Telegram Chat ID / Username'
-                    : alertChannel === 'discord'
-                    ? 'Discord Webhook URL'
-                    : 'Push Protocol Channel Address'}
-                </label>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <input
-                    id="alert-contact-input"
-                    type="text"
-                    required
-                    placeholder={
-                      alertChannel === 'telegram'
-                        ? '@your_handle or chat_id'
-                        : alertChannel === 'discord'
-                        ? 'https://discord.com/api/webhooks/...'
-                        : '0x...'
-                    }
-                    value={alertContact}
-                    onChange={(e) => setAlertContact(e.target.value)}
-                    className="flex-1 rounded-lg border-2 border-[#15120F] bg-[#FFFAF0] px-3.5 py-2 font-mono text-xs text-[#15120F] placeholder-[#6D6558] shadow-[2px_2px_0_#15120F] transition-all focus:border-[#0000FF] focus:outline-none focus:ring-2 focus:ring-[#0000FF]/20"
-                  />
-                  <button
-                    type="submit"
-                    disabled={alertLoading}
-                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border-2 border-[#15120F] bg-[#0000FF] px-4 py-2 text-xs font-bold text-white shadow-[2px_2px_0_#15120F] hover:shadow-[4px_4px_0_#15120F] hover:bg-[#0000DD] active:translate-x-[1px] active:translate-y-[1px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] disabled:opacity-50"
-                  >
-                    <Bot className="h-4 w-4" aria-hidden="true" />
-                    <span>{alertLoading ? 'Saving…' : 'Activate Bot'}</span>
-                  </button>
-                </div>
+                <button
+                  type="submit"
+                  disabled={alertLoading}
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border-2 border-[#15120F] bg-[#0000FF] px-4 py-2 text-xs font-bold text-white shadow-[2px_2px_0_#15120F] hover:shadow-[4px_4px_0_#15120F] hover:bg-[#0000DD] active:translate-x-[1px] active:translate-y-[1px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF] disabled:opacity-50"
+                >
+                  <Bot className="h-4 w-4" aria-hidden="true" />
+                  <span>{alertLoading ? 'Evaluating…' : 'Preview Alert Evaluation'}</span>
+                </button>
               </div>
 
               {alertFeedback ? (
@@ -1664,32 +2201,20 @@ export function GuardConsole({
             </form>
           </div>
 
-          {/* Chainlink Automation Info */}
+          {/* Keeper Infrastructure Status */}
           <div className="flex flex-col gap-3 lg:col-span-6">
             <h3 className="m-0 flex items-center gap-2 text-base font-bold text-[#15120F]">
               <Bot className="h-4 w-4 text-[#0000FF]" aria-hidden="true" />
-              <span>Automation adapter · deployment unverified</span>
+              <span>Keeper Execution Scope</span>
             </h3>
             <p className="m-0 text-xs leading-relaxed text-[#6D6558]">
-              Alongside the standalone Node keeper worker,{' '}
-              <code className="rounded border border-[#15120F]/25 bg-[#FBF3E1] px-1.5 py-0.5 font-mono text-[#15120F]">
-                ShadowGuardAutomationAdapter.sol
-              </code>{' '}
-              exposes standard Chainlink Automation (
-              <code className="rounded border border-[#15120F]/25 bg-[#FBF3E1] px-1.5 py-0.5 font-mono text-[#15120F]">
-                checkUpkeep
-              </code>{' '}
-              &amp;{' '}
-              <code className="rounded border border-[#15120F]/25 bg-[#FBF3E1] px-1.5 py-0.5 font-mono text-[#15120F]">
-                performUpkeep
-              </code>
-              ) interfaces to monitor positions across decentralized Chainlink node networks.
+              Core <code className="rounded border border-[#15120F]/25 bg-[#FBF3E1] px-1.5 py-0.5 font-mono text-[#15120F]">ShadowGuard.sol</code> allows permissionless calls to <code className="font-mono">executeRepay(borrower)</code> whenever <code className="font-mono">previewRepay(borrower)</code> is true, operated via the standalone Node keeper (<code className="font-mono">worker/index.ts</code>).
             </p>
             <div className="flex flex-col gap-2 rounded-xl border border-[#15120F]/25 bg-[#FBF3E1] p-4 font-mono text-xs">
               {[
-                { label: 'Adapter Interface:', value: 'AutomationCompatibleInterface', color: '#0E9A52' },
-                { label: 'Multi-Node Redundancy:', value: 'Registration and uptime UNVERIFIED', color: '#0000FF' },
-                { label: 'Secondary Standby Market:', value: 'Morpho Blue adapter source available', color: '#6D6558' },
+                { label: 'Core Deployment:', value: guardAddress || 'UNDEPLOYED ON MAINNET', color: isGuardContractVerified ? '#0E9A52' : '#9E6A00' },
+                { label: 'Chainlink Automation Adapter:', value: 'QUARANTINED (Not Deployed)', color: '#E0353A' },
+                { label: 'ERC-8021 Builder Suffix:', value: builderCode || 'UNSET (NEXT_PUBLIC_BASE_BUILDER_CODE)', color: builderCode ? '#0000FF' : '#6D6558' },
               ].map(({ label, value, color }) => (
                 <div key={label} className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6DAC4] pb-2 last:border-0 last:pb-0">
                   <span className="text-[#6D6558]">{label}</span>

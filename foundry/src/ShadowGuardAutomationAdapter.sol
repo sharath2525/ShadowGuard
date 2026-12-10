@@ -10,6 +10,9 @@ interface AutomationCompatibleInterface {
 
 /**
  * @title ShadowGuardAutomationAdapter
+ * @notice EXPERIMENTAL / QUARANTINED — NOT DEPLOYED TO BASE MAINNET.
+ * @custom:security QUARANTINED: Excluded from production scope (DeployShadowGuard.s.sol deploys core ShadowGuard.sol only).
+ *      Known audit blockers: unregisterBorrower(address) lacks caller authorization (griefing vector), and checkUpkeep scans linearly.
  * @notice Decentralized Chainlink Automation (Keeper) adapter for ShadowGuard.
  * @dev Wraps ShadowGuard to evaluate multiple registered borrowers offchain via checkUpkeep
  *      and trigger permissionless executeRepay on behalf of borrowers whose health factor

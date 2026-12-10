@@ -105,7 +105,7 @@ export default function DocsPage() {
           </h2>
         </div>
         <p className="text-xs leading-relaxed text-[#6D6558]">
-          Decentralized money markets like Aave V4 on Base enable permissionless borrowing against tokenized real-world assets (RWAs), such as Backed Finance bTokens (
+          Decentralized money markets like Aave V4 on Base enable permissionless borrowing against tokenized real-world equities, such as Coinbase ADGM-regulated B20 stock tokens (
           <code className="rounded border border-[#15120F]/25 bg-[#FBF3E1] px-1.5 py-0.5 font-mono font-bold text-[#0000FF]">
             NVDAc
           </code>
@@ -134,11 +134,11 @@ export default function DocsPage() {
           </div>
         </div>
         <div className="rounded-xl border border-[#15120F]/25 bg-[#FBF3E1] p-4 text-xs leading-relaxed text-[#15120F]">
-          <strong>Empirical Scope on Base:</strong> In the active Aave V4 Spoke pool (
+          <strong>Empirical Scope on Base (Nov 12, 2026 Snapshot):</strong> On Aave V4{' '}
           <code className="rounded border border-[#15120F]/25 bg-[#FFFAF0] px-1.5 py-0.5 font-mono font-bold text-[#0000FF]">
-            0x9fb5...AFc5
+            MAG7_SPOKE (0x1790…7B8D)
           </code>
-          ), <strong>308 single-USDC borrowers</strong> hold <strong className="font-mono tabular-nums">$7,070,866.47 USDC</strong> in debt against tokenized stock collateral. Exactly <strong>62 accounts have HF &lt; 1.30</strong>, representing the high-risk liquidation tier.
+          , <strong>308 single-USDC borrowers</strong> held <strong className="font-mono tabular-nums">$7,070,866.47 USDC</strong> in Reserve 7 debt against tokenized stock collateral, with <strong>62 accounts below HF 1.30</strong>.
         </div>
       </section>
 
@@ -318,9 +318,9 @@ export default function DocsPage() {
             </p>
           </div>
           <div className="space-y-1 rounded-xl border-2 border-[#15120F] bg-[#FFC83D]/20 p-4 shadow-[2px_2px_0_#15120F]">
-            <span className="font-bold text-[#9E6A00]">Layer 2: Institutional Physical Custody (Wall St &amp; DTCC · 24/5)</span>
+            <span className="font-bold text-[#9E6A00]">Layer 2: Regulated Equity Custody (ADGM / TradFi · 24/5)</span>
             <p className="leading-relaxed text-[#15120F]">
-              1:1 real-world equity certificates stored in regulated Swiss banking institutions (InCore Bank, Maerki Baumann &amp; Co). Cleared via DTCC on a T+1 settlement cycle. Trading halts Friday 4:00 PM ET. No token minting or redemption can occur while banks are closed.
+              Underlying B20 stock tokens follow Coinbase ADGM-regulated issuance rules backed by custodial US equity settlement cycles. Primary equity trading halts outside Wall Street hours, weekends, and US holidays, creating price-discovery gaps versus 24/7 AMMs.
             </p>
           </div>
           <div className="space-y-1 rounded-xl border-2 border-[#15120F] bg-[#E0353A]/10 p-4 shadow-[2px_2px_0_#15120F]">
@@ -348,10 +348,10 @@ export default function DocsPage() {
                 {[
                   ['Hours', '24/7/365 Non-stop', 'Mon–Fri 9:30 AM – 4 PM ET', 'Frozen Fri 8 PM – Mon 9:30 AM', '24/7 Off-hours monitoring'],
                   ['Venue', 'Aerodrome DEX (Base)', 'NASDAQ / NYSE / DTCC', 'Aave V4 Spoke contract', 'GIVER Router'],
-                  ['Asset', 'ERC-20 token wrapper', 'Swiss vault physical shares', 'Collateral securing debt', 'USDC repayment buffer'],
+                  ['Asset', 'Coinbase B20 (ERC-8056)', 'Underlying equity exposure', 'Collateral securing debt', 'USDC repayment buffer'],
                   ['Pricing', 'AMM pool swaps (x · y = k)', 'Order book continuous auction', 'Chainlink aggregated VWAP', 'Live Spread Radar'],
                   ['Flash Loan', 'High in shallow pools', 'Zero', 'Immune (feeds frozen)', 'Zero custody risk'],
-                  ['Monday Open', 'Arbitrageurs balance DEX', 'Opening gap cross', '1-block oracle snap', 'Auto-repays in block 1'],
+                  ['Monday Open', 'Arbitrageurs balance DEX', 'Opening gap cross', '1-block oracle snap', 'Bounded keeper repay'],
                 ].map(([dim, l1, l2, l3, sg]) => (
                   <tr key={dim} className="transition-colors duration-150 hover:bg-[#FBF3E1]/75">
                     <td className="px-3.5 py-3 font-bold text-[#15120F]">{dim}</td>
@@ -492,9 +492,9 @@ export default function DocsPage() {
               </thead>
               <tbody className="divide-y divide-[#E6DAC4] bg-[#FFFAF0] font-mono text-[11px]">
                 {[
-                  ['C-01', 'Aave V4 USDC Debt: $7,070,866.47', 'MAG7_SPOKE Reserve 8', 'gate1-summary.json'],
-                  ['C-02', 'Active Single-USDC Borrowers: 308', 'Spoke Account Telemetry', 'gate1-summary.json'],
-                  ['C-03', 'High-Risk Accounts (HF < 1.30): 62', 'Health Factor Histogram', 'gate1-summary.json'],
+                  ['C-01', 'Aave V4 USDC Debt: $7,070,866.47 (Nov 12)', 'MAG7_SPOKE Reserve 7', 'gate1-summary.json'],
+                  ['C-02', 'Active Single-USDC Borrowers: 308 (Nov 12)', 'Spoke Account Telemetry', 'gate1-summary.json'],
+                  ['C-03', 'High-Risk Accounts (HF < 1.30): 62 (Nov 12)', 'Health Factor Histogram', 'gate1-summary.json'],
                   ['C-04', 'Chainlink 24/5 Feeds Confirmed', 'Spoke Oracle Contracts', 'gate1-summary.json'],
                   ['C-08', 'Aerodrome Off-Hours DEX Liquidity Confirmed', 'Aerodrome Pool Queries', 'gate3-dex-liquidity.json'],
                 ].map(([id, fact, src, file]) => (
@@ -570,20 +570,16 @@ export default function DocsPage() {
 
         <div className="grid grid-cols-1 gap-4 text-xs md:grid-cols-2">
           <div className="space-y-2 rounded-xl border border-[#15120F]/25 bg-[#FBF3E1] p-5">
-            <h3 className="font-bold text-[#0000FF]">1. Canonical 200ms Block Speed</h3>
+            <h3 className="font-bold text-[#0000FF]">1. Canonical Sub-Second Block Speed (Illustrative Ordering)</h3>
             <p className="leading-relaxed text-[#6D6558]">
-              Following the Azul/Denim network upgrade, Base produces canonical blocks every 200ms (5 blocks/sec). When Wall Street opens Monday at 9:30:00 AM ET and Chainlink unfreezes, MEV searchers back-run the oracle update in the very first block. ShadowGuard&apos;s pre-authorized GIVER repayment fires at T+40ms, inoculating the loan before searchers can extract the 5% liquidation bonus.
+              Fast Base block production helps keepers react rapidly around market opens, though exact transaction ordering (e.g., illustrative T+40ms scenarios) is never guaranteed against competing searchers. When triggered onchain, GIVER repays debt within user bounds instead of allowing the 5.5%–6.5% Spoke liquidation bonus.
             </p>
           </div>
 
           <div className="space-y-2 rounded-xl border border-[#15120F]/25 bg-[#FBF3E1] p-5">
-            <h3 className="font-bold text-[#0000FF]">2. EIP-4844 Sub-Cent Keeper Economics</h3>
+            <h3 className="font-bold text-[#0000FF]">2. EIP-4844 Low L2 Keeper Gas (Estimated)</h3>
             <p className="leading-relaxed text-[#6D6558]">
-              Base enforces an execution base fee floor of{' '}
-              <code className="rounded border border-[#15120F]/25 bg-[#FFFAF0] px-1.5 py-0.5 font-mono font-bold text-[#15120F]">
-                0.005 gwei
-              </code>
-              , with L1 data posted via EIP-4844 blobs. A full GIVER auto-repay transaction consumes ~85,000 gas, costing less than <strong className="text-[#15120F]">$0.0004 USD</strong>. On Ethereum L1, the same transaction would cost $24.80, eroding the equity of retail borrowers.
+              Onchain execution costs depend on live Base base fees and calldata blobs (see live gas readout on Market Radar). Local unit estimates indicate low-six-figure/sub-100k gas usage (~85k–110k gas depending on Spoke state), remaining orders of magnitude below Ethereum L1 gas costs.
             </p>
           </div>
 
@@ -594,14 +590,14 @@ export default function DocsPage() {
               <code className="rounded border border-[#15120F]/25 bg-[#FFFAF0] px-1.5 py-0.5 font-mono font-bold text-[#0000FF]">
                 0xC6d566A56A1aFf6508b41f6c90ff131615583BCD
               </code>
-              ). Users can inspect loan health and configure defense profiles directly via human-readable <code className="font-mono font-bold text-[#15120F]">name.base.eth</code> identifiers.
+              ). Users can inspect loan health directly via human-readable <code className="font-mono font-bold text-[#15120F]">name.base.eth</code> identifiers.
             </p>
           </div>
 
           <div className="space-y-2 rounded-xl border border-[#15120F]/25 bg-[#FBF3E1] p-5">
-            <h3 className="font-bold text-[#0000FF]">4. Coinbase Smart Wallet &amp; ERC-5792</h3>
+            <h3 className="font-bold text-[#0000FF]">4. Coinbase Smart Wallet &amp; EIP-5792 Capability Detection</h3>
             <p className="leading-relaxed text-[#6D6558]">
-              Onboarding friction is eliminated via ERC-5792 (<code className="font-mono font-bold text-[#15120F]">wallet_sendCalls</code>). GIVER authorization, USDC allowance, and onchain configuration are bundled into a single atomic passkey transaction. Gas sponsorship via Base Paymaster enables 1-tap onboarding with zero upfront ETH required from the borrower.
+              When connected with an EIP-5792 atomic-capable smart wallet (Coinbase Smart Wallet), onboarding bundles GIVER authorization, USDC allowance, and GuardConfig via <code className="font-mono font-bold text-[#15120F]">wallet_sendCalls</code> (paymaster sponsorship only if configured); standard EOA wallets step through 3 transparent signatures.
             </p>
           </div>
         </div>
@@ -683,14 +679,14 @@ export default function DocsPage() {
             </span>
           </div>
           <p className="leading-relaxed text-[#6D6558]">
-            Contains the full end-to-end specification across 13 exhaustive chapters: mathematical proofs, 3-layer valuation mechanics, page-by-page feature catalogs, Base 200ms canonical fast-block MEV defense, Basenames ENSIP-19 resolution, Coinbase Smart Wallet ERC-5792 atomic batch specifications, opcode gas benchmarks (~48.5k gas / $0.00024 USD), and EVM threat vector analyses.
+            Contains architectural design notes covering mathematical models, 3-layer valuation mechanics, page-by-page feature inventories, Basenames ENSIP-19 resolution, EIP-5792 call specifications, and threat vector analyses (note: <code className="font-mono">ShadowGuard.sol</code> mainnet deployment &amp; external audit remain pending).
           </p>
           <div className="grid grid-cols-2 gap-2.5 pt-1 font-mono text-[11px] sm:grid-cols-4">
             {[
-              ['13 Chapters', 'Comprehensive'],
-              ['6 Modules', 'Full Feature Catalog'],
-              ['5 Invariants', 'Formally Verified'],
-              ['9 Claims', '100% Onchain Evidence'],
+              ['10 Chapters', 'Web Docs'],
+              ['6 Pages', 'Full UI Coverage'],
+              ['3 Fuzz + 4 Checks', 'Invariants (Local)'],
+              ['9 Claims', 'Evidence Matrix'],
             ].map(([val, sub]) => (
               <div
                 key={val}

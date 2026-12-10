@@ -12,4 +12,5 @@ foundry/out/
 foundry/cache/
 foundry/broadcast/
 *.log
+*.tsbuildinfo
 projectstyle.md

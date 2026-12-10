@@ -26,6 +26,7 @@ export function SiteHeader() {
   const [blockError, setBlockError] = useState(false);
   const [now, setNow] = useState<number | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [walletPickerOpen, setWalletPickerOpen] = useState(false);
 
   const fetchBlock = useCallback(async () => {
     try {
@@ -135,7 +136,10 @@ export function SiteHeader() {
             <button
               type="button"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-[#15120F] bg-[#FFFAF0] text-xs font-mono font-medium text-[#15120F] hover:bg-[#FBF3E1] transition shadow-[2px_2px_0_#15120F]"
-              onClick={() => disconnect()}
+              onClick={() => {
+                setWalletPickerOpen(false);
+                disconnect();
+              }}
               aria-label="Disconnect wallet"
               title="Disconnect wallet"
             >
@@ -143,15 +147,55 @@ export function SiteHeader() {
               <span>{address?.slice(0, 6)}…{address?.slice(-4)}</span>
             </button>
           ) : (
-            <button
-              type="button"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border-2 border-[#15120F] bg-[#0000FF] text-white text-xs font-semibold hover:bg-[#0000DD] transition active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-[2px_2px_0_#15120F] hover:shadow-[4px_4px_0_#15120F]"
-              disabled={isPending || !connectors.length}
-              onClick={() => connectors[0] && connect({ connector: connectors[0] })}
-            >
-              <Wallet size={14} aria-hidden="true" />
-              <span>{isPending ? 'Connecting…' : 'Connect Wallet'}</span>
-            </button>
+            <div className="relative">
+              <button
+                type="button"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border-2 border-[#15120F] bg-[#0000FF] text-white text-xs font-semibold hover:bg-[#0000DD] transition active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-[2px_2px_0_#15120F] hover:shadow-[4px_4px_0_#15120F]"
+                disabled={isPending || !connectors.length}
+                aria-expanded={walletPickerOpen}
+                onClick={() => {
+                  if (connectors.length === 1) {
+                    connect({ connector: connectors[0] });
+                  } else {
+                    setWalletPickerOpen((prev) => !prev);
+                  }
+                }}
+              >
+                <Wallet size={14} aria-hidden="true" />
+                <span>{isPending ? 'Connecting…' : 'Connect Wallet'}</span>
+              </button>
+              {walletPickerOpen && connectors.length > 1 && (
+                <div
+                  role="menu"
+                  aria-label="Choose wallet connector"
+                  className="absolute right-0 mt-2 w-64 rounded-xl border-2 border-[#15120F] bg-[#FFFAF0] p-2 shadow-[4px_4px_0_#15120F] z-50 space-y-1.5"
+                >
+                  <p className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#6D6558]">
+                    Select Wallet (Connection Only — No Spend)
+                  </p>
+                  {connectors.map((connector) => {
+                    const isCb = connector.id.toLowerCase().includes('coinbase');
+                    return (
+                      <button
+                        key={connector.uid}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setWalletPickerOpen(false);
+                          connect({ connector });
+                        }}
+                        className="flex w-full items-center justify-between rounded-lg border border-[#15120F]/30 bg-[#FBF3E1] px-3 py-2 text-left text-xs font-bold text-[#15120F] hover:border-[#15120F] hover:bg-[#FFFAF0] transition"
+                      >
+                        <span>{isCb ? 'Coinbase / Smart Wallet' : connector.name || 'Browser Wallet'}</span>
+                        <span className="font-mono text-[10px] text-[#0000FF]">
+                          {isCb ? 'ERC-5792' : 'EOA'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           )}
 
           {/* Mobile Menu Toggle Button */}

@@ -116,9 +116,11 @@ export interface BaseTokenizedStock {
   isAaveReserve: boolean;
   aaveReserveId?: number;
   oraclePriceUsd: number | null;
+  tradfiPriceUsd?: number | null;
   dexPriceUsd: number | null;
   dexLiquidityUsd: number | null;
   dexVsOracleSpreadPct?: number | null;
+  dexPriceUpdatedAt?: string | null;
   sector: 'AI & Chips' | 'Tech Giants' | 'Crypto & Disruptive' | 'Consumer & EV' | 'Healthcare' | 'Industrial & Finance';
   multiplier: number;
 }
@@ -184,6 +186,125 @@ let inMemoryRadarCache: { data: RadarPayload; cachedAt: number } | null = null;
 let inFlightRadarPromise: Promise<RadarPayload> | null = null;
 const MEMORY_RADAR_TTL_MS = 20_000;
 
+interface LiveMarketQuote {
+  dexPriceUsd: number | null;
+  dexLiquidityUsd: number | null;
+  tradfiPriceUsd: number | null;
+  updatedAt: string;
+}
+
+const YAHOO_TICKERS: Record<string, string> = {
+  AAPLc: 'AAPL',
+  AMZNc: 'AMZN',
+  GOOGLc: 'GOOGL',
+  METAc: 'META',
+  MSFTc: 'MSFT',
+  NVDAc: 'NVDA',
+  TSLAc: 'TSLA',
+};
+
+let inMemoryMarketQuoteCache: { map: Map<string, LiveMarketQuote>; cachedAt: number } | null = null;
+const MEMORY_MARKET_QUOTE_TTL_MS = 45_000;
+
+async function fetchLiveMarketQuotes(): Promise<Map<string, LiveMarketQuote>> {
+  if (inMemoryMarketQuoteCache && Date.now() - inMemoryMarketQuoteCache.cachedAt < MEMORY_MARKET_QUOTE_TTL_MS) {
+    return inMemoryMarketQuoteCache.map;
+  }
+
+  const nowIso = new Date().toISOString();
+  const map = new Map<string, LiveMarketQuote>();
+  const equityReserves = RESERVE_TOKENS;
+
+  await Promise.all(
+    equityReserves.map(async (token) => {
+      const yahooSym = YAHOO_TICKERS[token.symbol];
+      const [dexPair, tradfiPriceUsd] = await Promise.all([
+        fetch(`https://api.dexscreener.com/token-pairs/v1/base/${token.underlying}`, {
+          headers: { Accept: 'application/json' },
+          signal: AbortSignal.timeout(4_000),
+          cache: 'no-store',
+        })
+          .then(async (res) => {
+            if (!res.ok) return null;
+            const pairs = (await res.json()) as Array<{
+              chainId?: string;
+              baseToken?: { address?: string };
+              priceUsd?: string;
+              liquidity?: { usd?: number };
+            }>;
+            if (!Array.isArray(pairs)) return null;
+            return (
+              pairs
+                .filter(
+                  (p) =>
+                    p.chainId === 'base' &&
+                    p.baseToken?.address?.toLowerCase() === token.underlying.toLowerCase() &&
+                    (p.liquidity?.usd ?? 0) >= 10_000
+                )
+                .sort((a, b) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0))[0] ?? null
+            );
+          })
+          .catch(() => null),
+        yahooSym
+          ? fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSym)}?interval=1m&range=1d`, {
+              headers: {
+                'User-Agent': 'Mozilla/5.0 ShadowGuard-Radar/1.0',
+                Accept: 'application/json',
+              },
+              signal: AbortSignal.timeout(3_500),
+              cache: 'no-store',
+            })
+              .then(async (res) => {
+                if (!res.ok) return null;
+                const d = (await res.json()) as {
+                  chart?: { result?: Array<{ meta?: { regularMarketPrice?: number } }> };
+                };
+                const price = d?.chart?.result?.[0]?.meta?.regularMarketPrice;
+                return typeof price === 'number' && Number.isFinite(price) && price > 0 ? price : null;
+              })
+              .catch(() => null)
+          : Promise.resolve(null),
+      ]);
+
+      const dexPriceUsd =
+        dexPair?.priceUsd && Number.isFinite(Number(dexPair.priceUsd)) && Number(dexPair.priceUsd) > 0
+          ? Number(dexPair.priceUsd)
+          : null;
+      const dexLiquidityUsd =
+        dexPair?.liquidity?.usd && Number.isFinite(Number(dexPair.liquidity.usd))
+          ? Number(dexPair.liquidity.usd)
+          : null;
+
+      map.set(token.symbol.toUpperCase(), {
+        dexPriceUsd,
+        dexLiquidityUsd,
+        tradfiPriceUsd,
+        updatedAt: nowIso,
+      });
+    })
+  );
+
+  // Secondary live fallback: recent (< 2h) worker spread snapshot if DexScreener rate-limited any single ticker
+  const recentSpreads = await readJsonSafe<SpreadsPayload['liveSpreads']>(resolve(CACHE_DIR, 'spreads.json'));
+  const latestSnap = recentSpreads?.snapshots?.[recentSpreads.snapshots.length - 1];
+  if (latestSnap?.timestamp && Date.now() - Date.parse(latestSnap.timestamp) < 2 * 60 * 60 * 1000) {
+    for (const item of latestSnap.items || []) {
+      const key = item.symbol.toUpperCase();
+      const existing = map.get(key);
+      if (existing && existing.dexPriceUsd == null && item.dexPriceUsd != null && item.dexPriceUsd > 0) {
+        existing.dexPriceUsd = item.dexPriceUsd;
+        existing.updatedAt = latestSnap.timestamp;
+      }
+      if (existing && existing.tradfiPriceUsd == null && item.offchainQuoteUsd != null && item.offchainQuoteUsd > 0) {
+        existing.tradfiPriceUsd = item.offchainQuoteUsd;
+      }
+    }
+  }
+
+  inMemoryMarketQuoteCache = { map, cachedAt: Date.now() };
+  return map;
+}
+
 export async function getRadarData(): Promise<RadarPayload> {
   if (inMemoryRadarCache && Date.now() - inMemoryRadarCache.cachedAt < MEMORY_RADAR_TTL_MS) {
     return inMemoryRadarCache.data;
@@ -231,6 +352,7 @@ export async function getRadarData(): Promise<RadarPayload> {
     }>(resolve(DATA_DIR, 'gate1-spoke-probe.json'));
 
     const gate3 = await readJsonSafe<{
+      generatedAt?: string;
       b20Tokens: Array<{
         symbol: string;
         uiMultiplier: string | null;
@@ -292,21 +414,28 @@ export async function getRadarData(): Promise<RadarPayload> {
       return 'Industrial & Finance';
     };
 
-    const buildAllBaseStocks = (activeReserves: RadarPayload['reserves']): BaseTokenizedStock[] => {
+    const buildAllBaseStocks = (
+      activeReserves: RadarPayload['reserves'],
+      opts: { allowHistoricalGate3?: boolean; liveQuotes?: Map<string, LiveMarketQuote> } = {}
+    ): BaseTokenizedStock[] => {
       const reserveMap = new Map(activeReserves.map((r) => [r.symbol.toUpperCase(), r]));
-      const dexPairsMap = new Map(gate3?.b20Tokens?.map((t) => [t.symbol.toUpperCase(), t]) || []);
+      const dexPairsMap = opts.allowHistoricalGate3
+        ? new Map(gate3?.b20Tokens?.map((t) => [t.symbol.toUpperCase(), t]) || [])
+        : new Map();
 
       return (catalogAll?.tokens || []).map((t) => {
         const symUpper = (t.symbol || '').toUpperCase();
         const res = reserveMap.get(symUpper);
+        const liveQ = opts.liveQuotes?.get(symUpper);
         const dex = dexPairsMap.get(symUpper);
         const sup = t.total_supply != null ? Number(t.total_supply) : null;
-        const oracleP = res?.oraclePriceUsd ?? dex?.oracleUsd ?? null;
-        const dexP = dex?.topDexPair?.priceUsd ?? null;
+        const oracleP = res?.oraclePriceUsd ?? (opts.allowHistoricalGate3 ? dex?.oracleUsd ?? null : null);
+        const dexP = liveQ?.dexPriceUsd ?? (opts.allowHistoricalGate3 ? dex?.topDexPair?.priceUsd ?? null : null);
+        const dexLiq = liveQ?.dexLiquidityUsd ?? (opts.allowHistoricalGate3 ? dex?.topDexPair?.liquidityUsd ?? null : null);
         let spreadPct: number | null = null;
         if (oracleP != null && dexP != null && oracleP > 0) {
           spreadPct = Number((((dexP - oracleP) / oracleP) * 100).toFixed(2));
-        } else if (dex?.dexVsOracleSpreadPct != null) {
+        } else if (opts.allowHistoricalGate3 && dex?.dexVsOracleSpreadPct != null) {
           spreadPct = Number(dex.dexVsOracleSpreadPct);
         }
         return {
@@ -322,9 +451,11 @@ export async function getRadarData(): Promise<RadarPayload> {
           isAaveReserve: Boolean(res),
           aaveReserveId: res?.reserveId,
           oraclePriceUsd: oracleP,
+          tradfiPriceUsd: liveQ?.tradfiPriceUsd ?? null,
           dexPriceUsd: dexP,
-          dexLiquidityUsd: dex?.topDexPair?.liquidityUsd ?? null,
+          dexLiquidityUsd: dexLiq,
           dexVsOracleSpreadPct: spreadPct,
+          dexPriceUpdatedAt: liveQ?.updatedAt ?? (opts.allowHistoricalGate3 ? gate3?.generatedAt ?? null : null),
           sector: resolveStockSector(t.symbol, t.name),
           multiplier: t.multiplier ? Number(t.multiplier) : 1,
         };
@@ -418,7 +549,10 @@ export async function getRadarData(): Promise<RadarPayload> {
         };
       });
 
-      const reserves = await Promise.all(reservePromises);
+      const [reserves, liveQuotes] = await Promise.all([
+        Promise.all(reservePromises),
+        fetchLiveMarketQuotes(),
+      ]);
 
       const telemetry =
         cached?.borrowerTelemetryAnonymized && cached.borrowerTelemetryAnonymized.activeBorrowers > 0
@@ -438,7 +572,7 @@ export async function getRadarData(): Promise<RadarPayload> {
               hfHistogram: { lt_1_05: 0, b_1_05_1_15: 0, b_1_15_1_30: 0, b_1_30_1_50: 0, gt_1_50: 0 },
             };
 
-      const stocks = buildAllBaseStocks(reserves);
+      const stocks = buildAllBaseStocks(reserves, { allowHistoricalGate3: false, liveQuotes });
       const catalogTelemetry: RadarPayload['catalogSyncTelemetry'] = {
         lastSyncAt: catalogAll?.fetchedAt || cached?.updatedAt || new Date().toISOString(),
         totalCatalogCount: stocks.length,
@@ -467,7 +601,9 @@ export async function getRadarData(): Promise<RadarPayload> {
       return payload;
     } catch {
       if (cached) {
-        const cachedStocks = (cached as any).allBaseStocks || buildAllBaseStocks((cached as any).reserves || []);
+        const cachedStocks =
+          (cached as any).allBaseStocks ||
+          buildAllBaseStocks((cached as any).reserves || [], { allowHistoricalGate3: false });
         const payload: RadarPayload = {
           source: 'worker-cache',
           ...cached,
@@ -499,7 +635,7 @@ export async function getRadarData(): Promise<RadarPayload> {
             effectiveAt: b20?.effectiveAt ?? null,
           };
         });
-        const baselineStocks = buildAllBaseStocks(baselineReserves as any);
+        const baselineStocks = buildAllBaseStocks(baselineReserves as any, { allowHistoricalGate3: true });
         const payload: RadarPayload = {
           source: 'gate1-baseline',
           updatedAt: gate1.generatedAt,
@@ -532,6 +668,70 @@ export async function getRadarData(): Promise<RadarPayload> {
     return await inFlightRadarPromise;
   } finally {
     inFlightRadarPromise = null;
+  }
+}
+
+async function verifyGuardDeployment(
+  client: ReturnType<typeof getServerPublicClient>,
+  guardAddr: Address
+): Promise<{
+  hasBytecode: boolean;
+  matchesSpoke: boolean;
+  matchesGiver: boolean;
+  matchesUsdc: boolean;
+  matchesUsdcReserveId: boolean;
+  verified: boolean;
+  reason: string;
+}> {
+  try {
+    const code = await client.getBytecode({ address: guardAddr });
+    const hasBytecode = Boolean(code && code !== '0x');
+    if (!hasBytecode) {
+      return {
+        hasBytecode: false,
+        matchesSpoke: false,
+        matchesGiver: false,
+        matchesUsdc: false,
+        matchesUsdcReserveId: false,
+        verified: false,
+        reason: `Address ${guardAddr} has no contract bytecode on Base Mainnet (Chain ID 8453).`,
+      };
+    }
+
+    const [spoke, giver, usdc, reserveId] = await Promise.all([
+      client.readContract({ address: guardAddr, abi: SHADOW_GUARD_ABI, functionName: 'SPOKE' }).catch(() => null),
+      client.readContract({ address: guardAddr, abi: SHADOW_GUARD_ABI, functionName: 'GIVER' }).catch(() => null),
+      client.readContract({ address: guardAddr, abi: SHADOW_GUARD_ABI, functionName: 'USDC' }).catch(() => null),
+      client.readContract({ address: guardAddr, abi: SHADOW_GUARD_ABI, functionName: 'usdcReserveId' }).catch(() => null),
+    ]);
+
+    const matchesSpoke = Boolean(spoke && getAddress(spoke) === getAddress(ADDRESSES.MAG7_SPOKE));
+    const matchesGiver = Boolean(giver && getAddress(giver) === getAddress(ADDRESSES.GIVER_POSITION_MANAGER));
+    const matchesUsdc = Boolean(usdc && getAddress(usdc) === getAddress(ADDRESSES.USDC));
+    const matchesUsdcReserveId = reserveId === USDC_RESERVE_ID;
+    const verified = matchesSpoke && matchesGiver && matchesUsdc && matchesUsdcReserveId;
+
+    return {
+      hasBytecode: true,
+      matchesSpoke,
+      matchesGiver,
+      matchesUsdc,
+      matchesUsdcReserveId,
+      verified,
+      reason: verified
+        ? 'Bytecode present and SPOKE, GIVER, USDC, and usdcReserveId immutables match Base Mainnet targets.'
+        : 'Contract bytecode exists, but immutable Spoke/GIVER/USDC references do not match canonical Base Mainnet targets.',
+    };
+  } catch (err) {
+    return {
+      hasBytecode: false,
+      matchesSpoke: false,
+      matchesGiver: false,
+      matchesUsdc: false,
+      matchesUsdcReserveId: false,
+      verified: false,
+      reason: err instanceof Error ? err.message : 'Unable to verify contract bytecode on Base RPC.',
+    };
   }
 }
 
@@ -572,6 +772,23 @@ export async function getPositionData(rawAddress: string) {
   ]);
 
   let guardAllowance = 0n;
+  let guardVerification: {
+    hasBytecode: boolean;
+    matchesSpoke: boolean;
+    matchesGiver: boolean;
+    matchesUsdc: boolean;
+    matchesUsdcReserveId: boolean;
+    verified: boolean;
+    reason: string;
+  } = {
+    hasBytecode: false,
+    matchesSpoke: false,
+    matchesGiver: false,
+    matchesUsdc: false,
+    matchesUsdcReserveId: false,
+    verified: false,
+    reason: 'Guard contract address is not configured (.env SHADOW_GUARD_ADDRESS is unset).',
+  };
   let guardConfig: {
     enabled: boolean;
     cooldownSec: number;
@@ -597,54 +814,66 @@ export async function getPositionData(rawAddress: string) {
   } | null = null;
 
   if (guardAddr) {
-    const [allow, cfgTuple, prevTuple] = await Promise.all([
-      client.readContract({
-        address: ADDRESSES.USDC,
-        abi: ERC20_ABI,
-        functionName: 'allowance',
-        args: [user, guardAddr],
-      }),
-      client.readContract({
-        address: guardAddr,
-        abi: SHADOW_GUARD_ABI,
-        functionName: 'configs',
-        args: [user],
-      }),
-      client.readContract({
-        address: guardAddr,
-        abi: SHADOW_GUARD_ABI,
-        functionName: 'previewRepay',
-        args: [user],
-      }),
-    ]);
+    guardVerification = await verifyGuardDeployment(client, guardAddr);
+    if (guardVerification.verified) {
+      const [allow, cfgTuple, prevTuple] = await Promise.all([
+        client.readContract({
+          address: ADDRESSES.USDC,
+          abi: ERC20_ABI,
+          functionName: 'allowance',
+          args: [user, guardAddr],
+        }),
+        client.readContract({
+          address: guardAddr,
+          abi: SHADOW_GUARD_ABI,
+          functionName: 'configs',
+          args: [user],
+        }),
+        client.readContract({
+          address: guardAddr,
+          abi: SHADOW_GUARD_ABI,
+          functionName: 'previewRepay',
+          args: [user],
+        }),
+      ]);
 
-    guardAllowance = allow;
-    guardConfig = {
-      enabled: cfgTuple[0],
-      cooldownSec: Number(cfgTuple[1]),
-      windowStartSec: Number(cfgTuple[2]),
-      windowEndSec: Number(cfgTuple[3]),
-      lastExecutedAt: Number(cfgTuple[4]),
-      skipUntil: Number(cfgTuple[5]),
-      holidayStart: Number(cfgTuple[6]),
-      holidayEnd: Number(cfgTuple[7]),
-      maxPerTxUsdc: formatUnits(cfgTuple[8], 6),
-      targetHf: formatUnits(cfgTuple[9], 18),
-      emergencyTriggerHf: formatUnits(cfgTuple[10], 18),
-    };
+      guardAllowance = allow;
+      guardConfig = {
+        enabled: cfgTuple[0],
+        cooldownSec: Number(cfgTuple[1]),
+        windowStartSec: Number(cfgTuple[2]),
+        windowEndSec: Number(cfgTuple[3]),
+        lastExecutedAt: Number(cfgTuple[4]),
+        skipUntil: Number(cfgTuple[5]),
+        holidayStart: Number(cfgTuple[6]),
+        holidayEnd: Number(cfgTuple[7]),
+        maxPerTxUsdc: formatUnits(cfgTuple[8], 6),
+        targetHf: formatUnits(cfgTuple[9], 18),
+        emergencyTriggerHf: formatUnits(cfgTuple[10], 18),
+      };
 
-    const codeNum = Number(prevTuple[1]);
-    const reasonMeta = PREVIEW_REASONS[codeNum] || { code: 'UNKNOWN', summary: 'Unknown status' };
-    preview = {
-      executable: prevTuple[0],
-      reasonCode: codeNum,
-      reasonName: reasonMeta.code,
-      reasonSummary: reasonMeta.summary,
-      neededUsdc: formatUnits(prevTuple[2], 6),
-      executableUsdc: formatUnits(prevTuple[3], 6),
-      currentHf: prevTuple[4] > 10n ** 22n ? 'MAX' : Number(formatUnits(prevTuple[4], 18)).toFixed(4),
-      projectedHf: prevTuple[5] > 10n ** 22n ? 'MAX' : Number(formatUnits(prevTuple[5], 18)).toFixed(4),
-    };
+      const codeNum = Number(prevTuple[1]);
+      const reasonMeta = PREVIEW_REASONS[codeNum] || { code: 'UNKNOWN', summary: 'Unknown status' };
+      preview = {
+        executable: prevTuple[0],
+        reasonCode: codeNum,
+        reasonName: reasonMeta.code,
+        reasonSummary: reasonMeta.summary,
+        neededUsdc: formatUnits(prevTuple[2], 6),
+        executableUsdc: formatUnits(prevTuple[3], 6),
+        currentHf: prevTuple[4] > 10n ** 22n ? 'MAX' : Number(formatUnits(prevTuple[4], 18)).toFixed(4),
+        projectedHf: prevTuple[5] > 10n ** 22n ? 'MAX' : Number(formatUnits(prevTuple[5], 18)).toFixed(4),
+      };
+    } else {
+      guardAllowance = await client
+        .readContract({
+          address: ADDRESSES.USDC,
+          abi: ERC20_ABI,
+          functionName: 'allowance',
+          args: [user, guardAddr],
+        })
+        .catch(() => 0n);
+    }
   }
 
   const borrowCount = Number(acct.borrowCount);
@@ -654,6 +883,7 @@ export async function getPositionData(rawAddress: string) {
   return {
     address: user,
     guardAddress: guardAddr,
+    guardVerification,
     spoke: {
       borrowCount,
       activeCollateralCount: Number(acct.activeCollateralCount),
@@ -697,9 +927,16 @@ export interface SpreadsPayload {
     aggregate?: {
       weekend_fri_mon?: Gate0WindowStats;
       holiday_all?: Gate0WindowStats;
+      holiday_3d_plus?: Gate0WindowStats;
+      overnight_1d?: Gate0WindowStats;
       overnight_all?: Gate0WindowStats;
     };
   } | null;
+  gate1Reserves?: Array<{
+    symbol: string;
+    collateralFactorBps: number;
+    maxLiqBonusBps: number;
+  }>;
   gate3: {
     generatedAt?: string;
     coinbaseCatalogCount?: number;
@@ -735,14 +972,18 @@ export interface SpreadsPayload {
 }
 
 export async function getSpreadsData(): Promise<SpreadsPayload> {
-  const [gate0, gate3, liveSpreads] = await Promise.all([
+  const [gate0, gate1, gate3, liveSpreads] = await Promise.all([
     readJsonSafe<SpreadsPayload['gate0']>(resolve(DATA_DIR, 'gate0-gaps.json')),
+    readJsonSafe<{
+      reserves?: Array<{ symbol: string; collateralFactorBps: number; maxLiqBonusBps: number }>;
+    }>(resolve(DATA_DIR, 'gate1-spoke-probe.json')),
     readJsonSafe<SpreadsPayload['gate3']>(resolve(DATA_DIR, 'gate3-dex-b20.json')),
     readJsonSafe<SpreadsPayload['liveSpreads']>(resolve(CACHE_DIR, 'spreads.json')),
   ]);
 
   return {
     gate0,
+    gate1Reserves: gate1?.reserves || [],
     gate3,
     liveSpreads: liveSpreads || { updatedAt: null, snapshots: [] },
   };
@@ -768,6 +1009,45 @@ export async function getSecurityStatus() {
     }>;
   }>(resolve(CACHE_DIR, 'keeper-state.json'));
 
+  const client = getServerPublicClient();
+  let checkedBlock: string | null = null;
+  let spokeGiverActive: boolean | null = null;
+  let borrowerAggregateTelemetry: {
+    activeBorrowers: number;
+    singleUsdcBorrowCount: number;
+    source: string;
+    generatedAt: string | null;
+  } | null = null;
+
+  const [blockRes, spokeGiverRes, gate1Baseline] = await Promise.all([
+    client.getBlockNumber().then((b) => b.toString()).catch(() => null),
+    client
+      .readContract({
+        address: ADDRESSES.MAG7_SPOKE,
+        abi: SPOKE_ABI,
+        functionName: 'isPositionManagerActive',
+        args: [ADDRESSES.GIVER_POSITION_MANAGER],
+      })
+      .then((v) => Boolean(v))
+      .catch(() => null),
+    readJsonSafe<{
+      generatedAt?: string;
+      borrowerTelemetryAnonymized?: { activeBorrowers: number; singleUsdcBorrowCount: number };
+    }>(resolve(DATA_DIR, 'gate1-spoke-probe.json')),
+  ]);
+
+  checkedBlock = blockRes;
+  spokeGiverActive = spokeGiverRes;
+  if (gate1Baseline?.borrowerTelemetryAnonymized) {
+    borrowerAggregateTelemetry = {
+      activeBorrowers: gate1Baseline.borrowerTelemetryAnonymized.activeBorrowers,
+      singleUsdcBorrowCount: gate1Baseline.borrowerTelemetryAnonymized.singleUsdcBorrowCount,
+      source: 'data/gate1-spoke-probe.json',
+      generatedAt: gate1Baseline.generatedAt || null,
+    };
+  }
+
+  let contractVerification: Awaited<ReturnType<typeof verifyGuardDeployment>> | null = null;
   let onchainInvariants: {
     guardBalanceUsdc: string;
     guardGiverAllowanceUsdc: string;
@@ -777,39 +1057,46 @@ export async function getSecurityStatus() {
   } | null = null;
 
   if (guardAddr) {
-    try {
-      const client = getServerPublicClient();
-      const [bal, allow, giverOk] = await Promise.all([
-        client.readContract({ address: ADDRESSES.USDC, abi: ERC20_ABI, functionName: 'balanceOf', args: [guardAddr] }),
-        client.readContract({
-          address: ADDRESSES.USDC,
-          abi: ERC20_ABI,
-          functionName: 'allowance',
-          args: [guardAddr, ADDRESSES.GIVER_POSITION_MANAGER],
-        }),
-        client.readContract({
-          address: ADDRESSES.MAG7_SPOKE,
-          abi: SPOKE_ABI,
-          functionName: 'isPositionManagerActive',
-          args: [ADDRESSES.GIVER_POSITION_MANAGER],
-        }),
-      ]);
+    contractVerification = await verifyGuardDeployment(client, guardAddr);
+    if (contractVerification.verified) {
+      try {
+        const [bal, allow, giverOk] = await Promise.all([
+          client.readContract({ address: ADDRESSES.USDC, abi: ERC20_ABI, functionName: 'balanceOf', args: [guardAddr] }),
+          client.readContract({
+            address: ADDRESSES.USDC,
+            abi: ERC20_ABI,
+            functionName: 'allowance',
+            args: [guardAddr, ADDRESSES.GIVER_POSITION_MANAGER],
+          }),
+          client.readContract({
+            address: ADDRESSES.MAG7_SPOKE,
+            abi: SPOKE_ABI,
+            functionName: 'isPositionManagerActive',
+            args: [ADDRESSES.GIVER_POSITION_MANAGER],
+          }),
+        ]);
 
-      onchainInvariants = {
-        guardBalanceUsdc: formatUnits(bal, 6),
-        guardGiverAllowanceUsdc: formatUnits(allow, 6),
-        inv1Holds: bal === 0n,
-        inv2Holds: allow === 0n,
-        giverActiveOnSpoke: Boolean(giverOk),
-      };
-    } catch {
-      onchainInvariants = null;
+        onchainInvariants = {
+          guardBalanceUsdc: formatUnits(bal, 6),
+          guardGiverAllowanceUsdc: formatUnits(allow, 6),
+          inv1Holds: bal === 0n,
+          inv2Holds: allow === 0n,
+          giverActiveOnSpoke: Boolean(giverOk),
+        };
+      } catch {
+        onchainInvariants = null;
+      }
     }
   }
 
   return {
     guardAddress: guardAddr,
     builderCode,
+    checkedBlock,
+    checkedAt: new Date().toISOString(),
+    spokeGiverActive,
+    contractVerification,
+    borrowerAggregateTelemetry,
     onchainInvariants,
     auditSummary: {
       unitTests: '32 / 32 PASS',
