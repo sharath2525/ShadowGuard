@@ -3,8 +3,8 @@ import { PHASE_DEVELOPMENT_SERVER } from 'next/constants';
 
 const nextConfig = (phase: string): NextConfig => ({
   reactStrictMode: true,
-  // Keep build checks from replacing assets used by a running development server.
-  distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next-build',
+  // Keep local dev/build separated, while outputting to .next on Vercel.
+  distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : process.env.VERCEL ? '.next' : '.next-build',
   async headers() {
     return [
       {
