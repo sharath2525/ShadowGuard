@@ -10,8 +10,12 @@ contract DeployShadowGuard is Script {
     address constant BASE_USDC = 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913;
 
     function run() external returns (ShadowGuard deployed) {
-        uint256 deployerKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
-        vm.startBroadcast(deployerKey);
+        uint256 deployerKey = vm.envOr("DEPLOYER_PRIVATE_KEY", uint256(0));
+        if (deployerKey != 0) {
+            vm.startBroadcast(deployerKey);
+        } else {
+            vm.startBroadcast();
+        }
         deployed = new ShadowGuard(MAG7_SPOKE, GIVER_POSITION_MANAGER, BASE_USDC);
         vm.stopBroadcast();
 

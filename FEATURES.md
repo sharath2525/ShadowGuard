@@ -170,7 +170,7 @@ Exhaustive inventory of every page, UI control, button, form input, calculation 
 
 ## 7. Page 6 — Protocol Documentation (`/docs` · [`docs/page.tsx`](./web/src/app/docs/page.tsx))
 
-- **10 Whitepaper Chapters & Outline Jump Cards (`data-testid="docs-nav-*"`):** Sections 1–10 covering the 24/7 vs 24/5 problem, 3 math equations, security invariants, 3-layer diagram (`/architecture-3-layer.svg` + SVG & PNG download buttons), 7-dimension table, 4 linked Tooling Suite cards, Empirical Evidence table (`C-01..C-08`), FAQ, Base architecture (`Coinbase ADGM B20` tokens, `MAG7_SPOKE` `Reserve 7` USDC, `3 Fuzz + 4 Checks` verified invariants), 60m autonomous discovery specs, `docs/COMPLETE_ARCHITECTURE_AND_FEATURES.md` card, and CTA footer.
+- **10 Whitepaper Chapters, Outline Jump Cards & Interactive Alex Walkthrough (`data-testid="docs-nav-*"`):** Sections 1–10 covering the 24/7 vs 24/5 problem, 3 math equations, security invariants, 3-layer diagram (`/architecture-3-layer.svg` + SVG & PNG download buttons), 7-dimension table, 4 linked Tooling Suite cards, Empirical Evidence table (`C-01..C-08`), FAQ, Base architecture (`Coinbase ADGM B20` tokens, `MAG7_SPOKE` `Reserve 7` USDC, `3 Fuzz + 4 Checks` verified invariants), 60m autonomous discovery specs, `docs/COMPLETE_ARCHITECTURE_AND_FEATURES.md` card, **Section 11 ([`AlexWalkthroughGuide.tsx`](./web/src/components/AlexWalkthroughGuide.tsx) `#alex-guide`)** embedding the interactive 26-step Alex story reader, illustrative `-25%` (`$2,500` approval vs. `$1,500` cap) slider calculator, and 16 edge-case accordions, and CTA footer.
 
 ---
 

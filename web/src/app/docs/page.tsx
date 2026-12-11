@@ -10,6 +10,7 @@ import {
   Shield,
   ShieldAlert,
 } from 'lucide-react';
+import { AlexWalkthroughGuide } from '@/components/AlexWalkthroughGuide';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,13 +40,22 @@ export default function DocsPage() {
           </p>
         </div>
 
-        <Link
-          href="/security"
-          className="inline-flex shrink-0 items-center gap-1.5 self-start sm:self-auto rounded-lg border-2 border-[#15120F] bg-[#FFFAF0] px-3.5 py-2 text-xs font-bold text-[#15120F] shadow-[2px_2px_0_#15120F] hover:shadow-[4px_4px_0_#15120F] hover:bg-[#FBF3E1] active:translate-x-[1px] active:translate-y-[1px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF]"
-        >
-          <Shield size={14} className="text-[#0000FF]" />
-          <span>Security Workstation →</span>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <a
+            href="#alex-guide"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-[#15120F] bg-[#0000FF] px-3.5 py-2 text-xs font-bold text-white shadow-[2px_2px_0_#15120F] hover:shadow-[4px_4px_0_#15120F] hover:bg-[#0000DD] active:translate-x-[1px] active:translate-y-[1px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF]"
+          >
+            <BookOpen size={14} />
+            <span>Interactive Alex Guide ↓</span>
+          </a>
+          <Link
+            href="/security"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-[#15120F] bg-[#FFFAF0] px-3.5 py-2 text-xs font-bold text-[#15120F] shadow-[2px_2px_0_#15120F] hover:shadow-[4px_4px_0_#15120F] hover:bg-[#FBF3E1] active:translate-x-[1px] active:translate-y-[1px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000FF]"
+          >
+            <Shield size={14} className="text-[#0000FF]" />
+            <span>Security Workstation →</span>
+          </Link>
+        </div>
       </section>
 
       {/* ── Quick Jump Document Outline ───────────────────────────────────── */}
@@ -68,6 +78,7 @@ export default function DocsPage() {
             { href: '#base-native-architecture', label: '8. Base Ecosystem Architecture', accent: 'blue' },
             { href: '#token-discovery', label: '9. Autonomous Token Discovery', accent: 'green' },
             { href: '#master-architecture', label: '10. Master Architecture & Features', accent: 'blue' },
+            { href: '#alex-guide', label: '11. Interactive Guide: Alex Story & Math', accent: 'blue' },
           ].map(({ href, label, accent }) => (
             <a
               key={href}
@@ -699,6 +710,9 @@ export default function DocsPage() {
           </div>
         </div>
       </section>
+
+      {/* ── SECTION 11: Interactive Walkthrough Guide (Alex Example) ──────── */}
+      <AlexWalkthroughGuide />
 
       {/* ── CTA Footer ────────────────────────────────────────────────────── */}
       <section className="rounded-xl border-2 border-[#15120F] bg-[#0000FF] p-6 text-white shadow-[4px_4px_0_#15120F]">
